@@ -1,0 +1,160 @@
+{
+  "course_code": "25CS2207E",
+  "course_name": "Generative AI and AI Platform Engineering (GALE)",
+  "exam": "Mid-Term Examination (Mon, Dec 14, 2026)",
+  "scope": ["CO1", "CO2", "CO3"],
+  "cards": [
+    {
+      "id": "GALE-CO1-01",
+      "co": "CO1",
+      "btl": 2,
+      "topic": "Generative vs Discriminative",
+      "question": "Contrast discriminative and generative models mathematically, and explain why an LLM should not be used for a fixed 4-way topic classifier.",
+      "answer": "Discriminative models learn decision boundaries P(y|x) with deterministic fixed outputs; generative models learn data distributions P(x) or P(x_t|x_<t) with probabilistic open-ended outputs. Using an LLM for fixed 4-way classification is slower, more expensive, non-deterministic, and harder to test than a small discriminative classifier."
+    },
+    {
+      "id": "GALE-CO1-02",
+      "co": "CO1",
+      "btl": 2,
+      "topic": "Hallucinations",
+      "question": "State the two main hypotheses for LLM hallucinations in Chip Huyen's AI Engineering and name three production mitigations.",
+      "answer": "(1) Self-delusion / snowballing: the model cannot distinguish user-provided facts from its own previously generated tokens, so early mistakes compound. (2) SFT knowledge mismatch: human labelers write answers using facts missing from the base model, teaching it to bluff. Mitigations: RAG grounding, explicit abstention instructions, concise max_tokens limits, RL penalties for fabrication."
+    },
+    {
+      "id": "GALE-CO1-03",
+      "co": "CO1",
+      "btl": 2,
+      "topic": "Tokenization Algorithms",
+      "question": "Compare Byte-Level BPE, WordPiece, and SentencePiece (Unigram) by build direction, selection rule, space/continuation marker, and <unk> behavior.",
+      "answer": "Byte-Level BPE (GPT-2/4o, Llama): bottom-up merges most frequent adjacent pair starting from 256 raw bytes, marker 'Ġ', never emits <unk>. WordPiece (BERT): bottom-up merges pair maximizing freq(ab)/(freq(a)*freq(b)), continuation marker '##', uses [UNK]. SentencePiece (T5): language-agnostic raw stream with space marker '▁'; Unigram prunes bottom 10-20% tokens top-down minimizing loss increase."
+    },
+    {
+      "id": "GALE-CO1-04",
+      "co": "CO1",
+      "btl": 2,
+      "topic": "Indian-Language Tokenization",
+      "question": "Why do Telugu (1.83x) and Hindi (1.58x) consume more tokens than English on GPT-4o, and what three engineering dimensions are impacted?",
+      "answer": "UTF-8 encodes Telugu/Devanagari at 3 bytes/char (vs 1 byte for ASCII English) and English-heavy pretraining corpora yield far fewer learned BPE merges for Indic scripts, fragmenting words into many subwords. Triple penalty: +83% API cost, 83% faster context-window exhaustion, and ~83% higher decode latency."
+    },
+    {
+      "id": "GALE-CO1-05",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "Token Economics Numerical",
+      "question": "An English call uses 1,200 input and 300 output tokens at $1.00/1M input and $4.00/1M output. With Hindi multiplier 1.58x, compute the cost of 10,000 Hindi calls and name the OWASP LLM10 defense parameter.",
+      "answer": "English cost/call = (1200/1e6)*1.00 + (300/1e6)*4.00 = $0.0024. Hindi cost/call = $0.0024 * 1.58 = $0.003792. 10,000 Hindi calls = $37.92. Setting max_tokens caps cost/latency and prevents OWASP LLM10 (Unbounded Consumption)."
+    },
+    {
+      "id": "GALE-CO1-06",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "Models as Dependencies",
+      "question": "Which HTTP errors should a provider-agnostic LLM client retry (and how), which should fail fast, and how do you log queries without leaking PII?",
+      "answer": "Retry timeouts, HTTP 429 (rate limits), and HTTP 5xx using exponential backoff with random jitter to prevent thundering herds. Fail fast on 400/401/403 and context-overflow errors. Log provider, model, tokens, latency, cost, and a truncated SHA-256 hash (sha256(prompt)[:10]) instead of raw learner prompts."
+    },
+    {
+      "id": "GALE-CO2-01",
+      "co": "CO2",
+      "btl": 2,
+      "topic": "Positional Information & Prefill vs Decode",
+      "question": "Why do Transformers require positional encodings, and why are output tokens 3-5x more expensive than input tokens?",
+      "answer": "Self-attention is permutation-equivariant (order-blind), so positional encodings distinguish 'stack pops item' from 'item pops stack'. Input tokens run in parallel during one prefill pass (populating KV cache), while generating M output tokens requires M sequential decode passes."
+    },
+    {
+      "id": "GALE-CO2-02",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Scaled Dot-Product Attention",
+      "question": "For B=2, T=20, d_model=512, h=8 heads: compute d_k, the per-head attention score matrix shape, and mathematically justify dividing by sqrt(d_k).",
+      "answer": "d_k = 512/8 = 64. Score matrix shape is (2, 8, 20, 20), scaling O(T^2). If q, k have unit variance, Var(q·k) = d_k; dividing by sqrt(d_k) restores unit variance so softmax does not saturate into near-zero gradients."
+    },
+    {
+      "id": "GALE-CO2-03",
+      "co": "CO2",
+      "btl": 2,
+      "topic": "Causal Mask & Entropy",
+      "question": "How does the causal mask turn an encoder into a decoder, and what does an attention row entropy H = 0 mean?",
+      "answer": "The causal mask sets future positions (j > i) in QK^T/sqrt(d_k) to -inf (-1e9) before softmax so e^(-inf) = 0, blocking future token leakage. Row entropy H = -sum(w_j log w_j) = 0 means 100% of attention weight is concentrated on a single token."
+    },
+    {
+      "id": "GALE-CO2-04",
+      "co": "CO2",
+      "btl": 2,
+      "topic": "Transformer Block",
+      "question": "Contrast the roles of Multi-Head Self-Attention and the Feed-Forward Network (MLP) inside a Transformer block, plus the purpose of residuals and LayerNorm.",
+      "answer": "MHA performs global mixing across token positions; FFN applies non-linear transformations independently at each position to expand capacity. Residual connections create gradient highways across deep stacks; Pre-Norm LayerNorm stabilizes activations across d_model per token independent of batch size."
+    },
+    {
+      "id": "GALE-CO2-05",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Transformer Families",
+      "question": "Compare BERT, GPT, and T5 across attention masking, pre-training objective, and best use case in an AI Tutor.",
+      "answer": "BERT (Encoder-only): bidirectional mask, Masked LM (MLM), best for RAG embeddings/classification. GPT (Decoder-only): causal mask, Causal LM (next-token), best for chat/explanation/code generation. T5/Flan-T5 (Encoder-Decoder): bidirectional encoder + causal cross-attention decoder, span corruption, best for translation/summarization."
+    },
+    {
+      "id": "GALE-CO2-06",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "Decoding Order & Top-p vs Top-k",
+      "question": "State Hugging Face's logits warper order, debunk 'temperature=0 eliminates hallucinations and guarantees API determinism', and explain why top-p beats fixed top-k.",
+      "answer": "When do_sample=True: Temperature -> TopH -> TopK -> TopP (temperature=0.0 raises ValueError; use do_sample=False). Greedy decoding still picks wrong high-probability tokens (hallucinations) and hosted GPU batching causes minor nondeterminism. Top-p dynamically shrinks on peaked distributions and expands on flat distributions, whereas fixed top-k admits junk tokens when confident or prunes good ones when uncertain."
+    },
+    {
+      "id": "GALE-CO2-07",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "Scaling, Alignment & ADR-001",
+      "question": "Contrast Chinchilla training-optimal scaling with Llama inference-optimal scaling, and explain DPO vs RLHF/PPO.",
+      "answer": "Chinchilla shows training-compute optimality at D ≈ 20*N tokens. Llama deliberately over-trains smaller models past 20N to cut serving latency and GPU cost. RLHF/PPO trains a separate reward model + online RL (complex/unstable); DPO uses a closed-form loss directly on (chosen, rejected) preference pairs without a reward model, cutting VRAM and improving stability."
+    },
+    {
+      "id": "GALE-CO3-01",
+      "co": "CO3",
+      "btl": 2,
+      "topic": "Dense vs Sparse Retrieval",
+      "question": "Give a concrete example where BM25 beats dense embeddings, where dense embeddings beat BM25, and how production RAG gets both.",
+      "answer": "BM25 wins on exact identifiers/acronyms (e.g., '25CS2207E', error codes). Dense embeddings win on conceptual meaning (e.g., 'why can binary search overflow' — BM25 wrongly ranks 'stack overflow' #1 on exact word 'overflow', while dense retrieves Binary Search). Hybrid retrieval fuses both via Reciprocal Rank Fusion (RRF)."
+    },
+    {
+      "id": "GALE-CO3-02",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "Ingestion & Chunking",
+      "question": "Why must chunks overlap, what happens when chunks are too small vs too large, and what is the small-to-big pattern?",
+      "answer": "Overlap preserves continuity when a fact crosses a chunk boundary. Too small loses context and inflates index size; too large dilutes the embedding vector and wastes LLM context. Small-to-big embeds small chunks for sharp retrieval while fetching the larger parent window from MongoDB for LLM generation."
+    },
+    {
+      "id": "GALE-CO3-03",
+      "co": "CO3",
+      "btl": 2,
+      "topic": "Two Stores & Vector Databases",
+      "question": "Why does the course architecture pair MongoDB with Chroma, and when would you consider Atlas Vector Search or pgvector instead?",
+      "answer": "MongoDB is the system of record (canonical docs, metadata, content_sha for idempotent re-ingestion, profiles, audit logs); Chroma is the specialized HNSW vector index. Atlas Vector Search ($vectorSearch) or pgvector eliminates dual-store sync drift when you want operational/relational data and vectors in one database."
+    },
+    {
+      "id": "GALE-CO3-04",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "HNSW vs IVF Trade-offs",
+      "question": "Contrast HNSW and IVF indexing structures, their main query-time recall/latency knobs, and RAM footprint.",
+      "answer": "HNSW is a multi-layer proximity graph (Chroma params: M/max_neighbors, ef_construction, ef_search; raising ef_search improves recall at higher latency; high RAM). IVF uses K-means clusters (params: n_lists, nprobe; raising nprobe scans more clusters for higher recall at linear latency cost; lower RAM, pairs with Product Quantization)."
+    },
+    {
+      "id": "GALE-CO3-05",
+      "co": "CO3",
+      "btl": 5,
+      "topic": "Retrieval Metrics Numerical",
+      "question": "Four queries at k=3 have relevant hits at ranks: Q1=[1], Q2=[3], Q3=[none], Q4=[1,2]. Compute Hit Rate@3 and MRR@3. Then compute NDCG@3 for graded retrieved relevances [2, 0, 1].",
+      "answer": "Hit Rate@3 = 3/4 = 0.75. MRR@3 = (1 + 1/3 + 0 + 1)/4 = 2.333/4 = 0.583 (MRR counts only the first hit). For [2,0,1], gains (2^rel - 1) = [3,0,1], ideal [3,1,0]: DCG@3 = 3/1 + 0/1.585 + 1/2 = 3.500; IDCG@3 = 3/1 + 1/1.585 + 0 = 3.631; NDCG@3 = 3.500/3.631 = 0.964."
+    },
+    {
+      "id": "GALE-CO3-06",
+      "co": "CO3",
+      "btl": 6,
+      "topic": "RAG Refusal & Failure Taxonomy",
+      "question": "Name the 5 major RAG failure cases and explain how to implement an unsupported-question refusal path.",
+      "answer": "Failures: (1) Retrieval miss, (2) Lost-in-the-middle / context truncation, (3) Ungrounded generation despite good context, (4) Missing refusal on out-of-scope questions, (5) MongoDB-Chroma sync drift. Refusal path: enforce a calibrated cosine similarity/distance threshold before calling the LLM, instruct strict abstention in system prompt, and test out-of-corpus questions in the Golden Set."
+    }
+  ]
+}

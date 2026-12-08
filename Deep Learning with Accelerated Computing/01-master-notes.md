@@ -1,215 +1,113 @@
-# Deep Learning with Accelerated Computing — Mid-Semester Master Study Guide
+# Deep Learning with Accelerated Computing — Final Mid-Semester Master Study Guide
 
-> **Standalone Study Guarantee:** Self-contained exam preparation guide covering **100% of Modules M1–M3 (CO1–CO3)** for the **Thu, Dec 17, 2026 Mid-Term Examination** (90 minutes · 45 marks · 15 marks per CO · 12% weightage). Verified against KLH handout & session slides (`M1-S1`–`M2-S5`), *Drishti* SLM, Goodfellow *Deep Learning*, PyTorch AMP/DDP docs (Context7 `/pytorch/pytorch`), and NVIDIA Triton/TensorRT internals (DeepWiki `triton-inference-server/server`).
+> **Standalone Study Guarantee:** Self-contained exam preparation guide covering **100% of Modules M1–M3 (CO1–CO3)** for the **Thu, Dec 17, 2026 Mid-Term Examination** (90 minutes · 45 marks · 3 × 15-mark scenario questions). Verified against KLH Handout, ALL classroom slides (`M1-S1` through `M2-S8 Complete`), *Drishti* SLM, Goodfellow *Deep Learning*, PyTorch AMP/DDP docs (Context7), and NVIDIA Triton/TensorRT internals (DeepWiki).
 
 ---
 
 # CO1 · Module M1: The Deep Learning System as a Whole (15 Marks · BTL 2–4)
 
-## 1. Canonical Deep-Learning Serving Stack (VisionPort)
+## 1. VisionPort Stack, Codebase & End-to-End Request Trace
 
-DLAC uses an **outside-in** approach starting from **VisionPort**, a live Indian-traffic object-detection service. Its second law: *"a speedup you did not profile is a rumour."*
+DLAC's second law: *"a speedup you did not profile is a rumour."*
 
 ```text
-Client (Traffic Camera / Browser)
-  ──► HTTP/gRPC Request (JPEG Image)
-  ──► API Gateway (Auth, Rate-Limit, Validation, Routing)
-  ──► Image Preprocessing (Decode, Resize/Letterbox, Normalize, HWC → CHW)
-  ──► Triton Inference Server (Per-Model Scheduler, Dynamic Tensor Batching)
-  ──► Optimized TensorRT Engine (.plan compiled from ONNX: fused kernels, FP16/INT8)
-  ──► GPU Execution (CUDA / Tensor Core Kernels on HBM → SRAM)
+Client (Traffic Camera / JPEG)
+  ──► API Gateway (Auth, Rate-Limit, Validation)
+  ──► Image Preprocess (Decode, Letterbox Resize, Normalize, HWC → CHW)
+  ──► Triton Inference Server (Model Repository + Dynamic Tensor Batching)
+  ──► TensorRT Engine (.plan compiled from ONNX for target GPU)
+  ──► GPU Execution (CUDA Grid → Thread Blocks → Threads / Tensor Cores)
   ──► Postprocessing (Confidence Thresholding, Coordinate Unscaling, NMS)
   ──► JSON Response (Bounding Boxes + Class Labels + Scores)
 ```
 
-### VisionPort Six-Component Codebase Map
-1. **Data pipeline:** Dataset loading, augmentations, bounding-box transforms, `DataLoader`.
-2. **Architecture file:** Neural network backbone, neck, and detection head definition.
-3. **Training loop:** Forward pass, loss, `backward()`, optimizer step, LR schedule, checkpointing.
-4. **Evaluation harness:** mAP / precision-recall computation on fixed validation split.
-5. **Optimisation script:** Export PyTorch → ONNX → TensorRT engine (`FP16`/`INT8`).
-6. **Triton config (`config.pbtxt`):** Input/output tensor shapes, `max_batch_size`, dynamic batching queue delay, GPU instance counts.
+* **VisionPort 6 Codebase Modules:** (1) Data pipeline, (2) Architecture file, (3) Training loop, (4) Evaluation harness (mAP), (5) Optimisation script (`PyTorch → ONNX → TensorRT` via `trtexec`), (6) Triton `config.pbtxt` & model repository (`model_repo/<name>/config.pbtxt` + `1/model.plan`, with dynamic dimensions such as `dims: [-1, 6]` where `-1` allows variable detection count/batch).
+* **Why a TensorRT `.plan` Engine Is Tied to a Target GPU:** During build time, TensorRT benchmarks candidate kernels against the exact GPU's SM count, Tensor Core generation, SRAM/shared memory, and memory layout—an engine compiled on L40S will not run optimally (or at all) on H100/A100.
 
-## 2. Training vs. Inference & The Deep-Learning Lifecycle
+## 2. Training vs. Inference, GPU Economics & Amdahl's Law
 
-| Dimension | Training | Inference (Serving) |
+| Dimension | Training | Inference |
 | :--- | :--- | :--- |
-| **Goal** | Optimize weights $\theta$ to minimize empirical loss | Serve accurate predictions under strict SLOs |
-| **Passes Required** | Forward + **Backward pass** + Optimizer state updates | **Forward pass only** (`torch.no_grad()` / `inference_mode()`) |
-| **Memory Footprint** | High: Weights + Gradients + Optimizer states (2× for Adam) + **Saved Activations** | Low: Weights + temporary intermediate buffers |
-| **Primary Metric** | Throughput (samples/sec), time-to-convergence, scaling efficiency | **Tail Latency** (`p50`/`p99` ms), Throughput (req/s), **Throughput/$**, Power (W) |
-| **Batch Size** | Large batches (32–4096) to saturate GPU compute | Small/variable online batches (1–32) or dynamic batching |
-| **Precision** | FP32 / AMP (FP16/BF16 + FP32 master weights) | FP16 / INT8 / INT4 (PTQ or QAT) |
+| **Passes & Memory** | Fwd + **Bwd** + Optimizer states + Saved Activations (high VRAM) | **Fwd only** (`inference_mode()`), low VRAM |
+| **Optimization Goal** | Throughput (samples/s), convergence | **`p99` tail latency**, **Throughput/$**, Power (W) |
+| **Batch & Precision** | Large batches (32–4096); FP32 / AMP | Small/dynamic batches (1–32); FP16 / INT8 / INT4 |
 
-* **Lifecycle Ripple Effect:** `Data Preparation → Architecture → Training → Validation → Optimization (Quant/Compile) → Deployment (Triton) → Monitoring`. Changing an upstream stage (e.g., input resolution or normalization) ripples downstream and causes silent accuracy collapse unless training and serving transforms match identically.
-
-## 3. GPU Economics & Throughput-per-Dollar Reasoning
-
-| GPU | Architecture | VRAM | Key Precisions | Illustrative Cost ($/hr) | Ideal Workload Fit |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **NVIDIA H100** | Hopper | 80 GB HBM3 | FP8, FP16, BF16, TF32 | $2.00 – $8.00 | Large-scale foundation model training & extreme-load serving |
-| **NVIDIA A100** | Ampere | 40 / 80 GB HBM2e | FP16, BF16, TF32, INT8 | $1.00 – $5.00 | Enterprise DL training & heavy production inference |
-| **NVIDIA L40S** | Ada Lovelace | 48 GB GDDR6 | FP8, FP16, BF16, INT8 | $0.70 – $3.00 | High-value production CV & GenAI inference (often beats H100 in throughput/$) |
-| **RTX 4090** | Ada Lovelace | 24 GB GDDR6X | FP8, FP16, BF16, INT8 | $0.30 – $1.50 | Student experiments, small-scale training/prototyping |
-
-$$\text{Throughput per Dollar} = \frac{\text{Throughput (images/sec)} \times 3600}{\text{Hourly Cost (\$/hr)}} \quad \text{or} \quad \text{Cost per 1M Inferences} = \frac{\text{Hourly Cost}}{\text{req/sec} \times 3600} \times 10^6$$
-
-* **4-Step GPU Selection Rule:** (1) Check **VRAM fit** (model + activations + batch) → (2) Benchmark real **throughput & p99 latency** → (3) Compute **throughput-per-dollar** → (4) Pick the **cheapest GPU** that satisfies the latency SLO.
-
-### Worked Numerical 1.1 — GPU Throughput-per-Dollar Selection
-*Problem:* VisionPort requires `p99 <= 25 ms`. On **H100 ($4.00/hr)** it achieves **400 img/s** (`p99 = 12 ms`). On **L40S ($1.20/hr)** it achieves **180 img/s** (`p99 = 19 ms`). Which GPU wins economically?
-* **H100:** $\frac{400 \times 3600}{4.00} = \mathbf{360,000\text{ img/\$}}$.
-* **L40S:** $\frac{180 \times 3600}{1.20} = \mathbf{540,000\text{ img/\$}}$ (**50% more work per dollar!**).
-* **Verdict:** Both satisfy `p99 <= 25 ms`, so **L40S** wins on cost efficiency. Never buy the fastest GPU blindly.
-
-## 4. Course Boundaries (Exam Differentiator)
-* **DLAC:** Deep-learning fundamentals (CNNs, detection, transformers), GPU architecture, CUDA kernels, TensorRT, Triton, training at scale, profiling.
-* **NLPL / GALE:** Language tokenization, LLM prompting, RAG pipelines, PEFT/LoRA, LLM application platforms.
-* **EATM (Embedded AI / TinyML):** Deploying ultra-compact AI models onto resource-constrained edge/MCU hardware (ESP32, STM32).
+* **GPU Economics (`H100` / `A100` / `L40S` / `RTX 4090`):**
+  $$\text{Throughput per Dollar} = \frac{\text{Throughput (img/sec)} \times 3600}{\text{Hourly Cost (\$/hr)}}$$
+  * **Classroom M1-S3 Numerical:** GPU A (`1,500 img/s @ $3.00/h`) = $\mathbf{1,800,000\text{ img/\$}}$; GPU B (`600 img/s @ $0.90/h`) = $\mathbf{2,400,000\text{ img/\$}}$ → **GPU B delivers 33.3% higher throughput/$**. Always check: (1) VRAM fit → (2) `p99` latency SLO → (3) highest throughput/$.
+* **Classroom M1-S4 Postprocessing & Amdahl Numericals:**
+  * **Confidence Thresholding (`0.50`) + NMS:** On scores `[0.95, 0.49, 0.50, 0.12]`, `>= 0.50` keeps **`0.95` and `0.50`** (`0.49` and `0.12` discarded); **NMS** then sorts kept boxes by confidence and suppresses overlapping boxes of the same class whose IoU exceeds a threshold.
+  * **End-to-End Pipeline Amdahl Law:** Stages `[8, 20, 4, 9, 14, 5] ms` → Total = **60 ms**. Making a `14 ms` GPU stage 3× faster (`4.67 ms`) drops total only to **50.67 ms** (`1.18×` speedup)—because preprocessing (`20 ms`) dominates! *Drishti* tail-latency rule (`p50=8 ms, p99=190 ms`): check dynamic-batch queue delay, CPU decode/GC spikes, and host-device PCIe contention before touching the model!
+* **Course Boundaries:** **DLAC** (CV/DL depth, GPU/CUDA, TensorRT, Triton, training scale) · **NLPL / GALE** (tokenization, LLMs, RAG, PEFT) · **EATM** (TinyML on MCUs: ESP32/STM32).
 
 ---
 
 # CO2 · Module M2: Inference Optimisation (15 Marks · BTL 2–3)
 
-## 1. The Inference-Cost Equation & Numerical Precision
+## 1. Inference-Cost Equation, Precision & Affine Quantization
 
-Every deployment optimizes four coupled variables: **Latency** (time per request, ms), **Throughput** (requests/sec), **GPU Memory** (VRAM footprint, GB), and **Power** (Watts / energy per inference).
+Optimizes four coupled variables: **Latency · Throughput · GPU Memory · Power**.
+* **Footprint:** FP32 (`4 B`, 1×) → FP16/BF16 (`2 B`, 2×) → INT8 (`1 B`, 4×) → INT4 (`0.5 B`, 8×). (7B weights: 28 GB → 14 GB → 7 GB → 3.5 GB.)
+* **Affine Quantization:** $S = \frac{\beta-\alpha}{q_{\max}-q_{\min}}$, $Z = \text{round}(q_{\min}-\alpha/S)$, $q = \text{clamp}(\text{round}(x/S)+Z, q_{\min}, q_{\max})$, $\hat{x}=S(q-Z)$.
+* **Per-Tensor vs. Per-Channel:** Per-channel assigns distinct $(S_c, Z_c)$ per output filter so one outlier channel does not widen $[\alpha, \beta]$ and crush precision in all other channels.
 
-| Format | Bits / Bytes | Memory Savings vs FP32 | Key Characteristics & Trade-offs |
-| :--- | :--- | :--- | :--- |
-| **FP32** | 32-bit / **4 B** | $1\times$ (baseline) | Full training precision; highest memory bandwidth cost |
-| **FP16** | 16-bit / **2 B** | **$2\times$** | 5-bit exponent (narrow range, risk of underflow in training); 2× Tensor Core speedup |
-| **BF16** | 16-bit / **2 B** | **$2\times$** | 8-bit exponent (same dynamic range as FP32, fewer mantissa bits); drop-in safe |
-| **INT8** | 8-bit / **1 B** | **$4\times$** | 2–4× speedup on INT8 Tensor Cores; requires scale/zero-point calibration |
-| **INT4** | 4-bit / **0.5 B** | **$8\times$** | Extreme compression (weight-only or W4A16/W4A8); needs group/per-channel scaling or QAT |
+## 2. PTQ (Static vs. Dynamic) vs. QAT (STE), Pruning & Distillation
 
-### Affine Quantization Math & Granularity
-Maps floating-point values $x \in [\alpha, \beta]$ into integer grid $[q_{\min}, q_{\max}]$ (e.g., $[-128, 127]$ for signed INT8):
-$$S = \frac{\beta - \alpha}{q_{\max} - q_{\min}}, \qquad Z = \text{round}\!\left(q_{\min} - \frac{\alpha}{S}\right)$$
-$$q = \text{clamp}\!\left(\text{round}\!\left(\frac{x}{S}\right) + Z,\; q_{\min},\; q_{\max}\right), \qquad \hat{x} = S \cdot (q - Z)$$
+* **PTQ Types (`M2-S6`):**
+  * **Dynamic PTQ:** Weights pre-quantized; activation ranges computed on-the-fly during inference (best for FC/RNN layers).
+  * **Static PTQ:** Representative **calibration dataset** pre-computes fixed activation scales & zero-points (standard for CNN INT8 inference).
+* **QAT + Straight-Through Estimator (STE):** Triggered when PTQ drops below required accuracy (e.g., **FP32 `95%` → INT8 PTQ `90%` < required `≥ 94%`**). Inserts **fake-quantization** nodes during training/fine-tuning; **STE** passes gradients straight through non-differentiable rounding ($\frac{\partial \hat{x}}{\partial x} \approx 1$ inside clamp bounds).
+* **Pruning & Knowledge Distillation (`M2-S7`):**
+  * **Structured Pruning** (drop filters/channels/heads) → immediate dense-GEMM GPU speedup. **Unstructured Pruning** (zero individual weights) → needs hardware sparsity (**NVIDIA 2:4 Tensor Core sparsity**).
+  * **Knowledge Distillation:** Compact student learns from teacher's softened probabilities ($T > 1$) via $\mathcal{L} = \alpha\mathcal{L}_{\text{CE}} + (1-\alpha)T^2\text{KL}(\sigma(z_t/T)\|\sigma(z_s/T))$.
+* **5 Official Classroom Compression Scenarios (`M2-S7_Updated.pptx`):**
+  1. **Mobile Image Classification** → Quantization + Knowledge Distillation
+  2. **Autonomous Vehicle Real-Time Object Detection** → Structured Pruning + FP16/INT8 Quantization + Fine-Tuning
+  3. **Medical Image Classification (accuracy-critical)** → Mild Structured Pruning + Knowledge Distillation
+  4. **IoT Smart Agriculture** → Knowledge Distillation + INT8 Quantization
+  5. **Large Language Model Deployment** → Quantization (INT8 / INT4)
 
-* **Per-Tensor vs. Per-Channel Quantization:**
-  * **Per-Tensor:** One $(S, Z)$ pair for the entire weight tensor. A single outlier channel widens $[\alpha, \beta]$ and destroys resolution for all other channels.
-  * **Per-Channel:** Distinct $(S, Z)$ per output channel/filter—isolates outliers and preserves accuracy at negligible overhead (standard for weights).
+## 3. TensorRT Compilation & Triton Batching (`M2-S8 Complete`)
 
-## 2. PTQ vs. QAT (Straight-Through Estimator)
-
-| Feature | Post-Training Quantization (**PTQ**) | Quantization-Aware Training (**QAT**) |
-| :--- | :--- | :--- |
-| **When Applied** | **After** training finishes (no retraining loop) | **During** training / fine-tuning |
-| **Mechanism** | Runs a small **calibration dataset** through the model to measure activation min/max ranges (or KL divergence/entropy) and compute $(S, Z)$ | Inserts **fake-quantization** nodes (quantize → dequantize in FP32) in the forward pass so weights adapt to rounding noise |
-| **Backward Pass** | N/A | Uses **Straight-Through Estimator (STE)**: since $\frac{d}{dx}\text{round}(x) = 0$ almost everywhere, STE passes $\frac{\partial \mathcal{L}}{\partial x} \approx \frac{\partial \mathcal{L}}{\partial \hat{x}}$ straight through inside the clamp range |
-| **Cost vs Accuracy** | Fast (minutes), tiny data needed; slight accuracy drop at INT8/INT4 | Expensive (needs training data + GPU epochs); recovers nearly full FP32 accuracy even at INT8/INT4 |
-
-## 3. Pruning & Knowledge Distillation
-
-* **Structured vs. Unstructured Pruning:**
-  * **Unstructured Pruning:** Zeroes individual low-magnitude weights anywhere in a matrix. Achieves high compression ratios (e.g., 80% zeros), **but** standard dense GPU kernels still multiply zeros unless hardware supports structured sparsity (e.g., NVIDIA Ampere/Hopper **2:4 structured sparsity** = 2 zeros in every 4 contiguous values → up to 2× Tensor Core speedup).
-  * **Structured Pruning:** Removes entire convolution channels, filters, or Transformer attention heads. Shrinks tensor dimensions directly → **immediate, hardware-exploitable speedup** on any GPU/CPU with zero special kernels.
-* **Knowledge Distillation (Teacher → Student):**
-  * Trains a compact **student** (e.g., 1B) to mimic a large **teacher** (e.g., 7B) using **soft probability labels** softened by temperature $T > 1$ (revealing "dark knowledge" about inter-class similarities, e.g., a dog looks more like a wolf than a truck):
-    $$\mathcal{L}_{\text{distill}} = \alpha\,\mathcal{L}_{\text{CE}}(y, \sigma(z_s)) + (1 - \alpha)\,T^2\,\text{KL}\!\left(\sigma(z_t / T)\;\|\;\sigma(z_s / T)\right)$$
-  * Can also distill intermediate feature maps or use teacher pseudo-labels on unlabeled data.
-
-## 4. Compilation Pipeline & Serving Infrastructure
-
-```text
-PyTorch (.pt) ──► ONNX (.onnx, framework-neutral graph) ──► TensorRT Builder ──► GPU Engine (.plan)
-                                                              ├── Layer / Kernel Fusion (Conv+BN+ReLU → 1 kernel)
-                                                              ├── Precision Calibration (FP16 / INT8)
-                                                              └── Target-GPU Kernel Auto-Tuning
-```
-
-* **Why Kernel Fusion Creates Huge Speedups:** Running `Conv → BatchNorm → ReLU` as three separate PyTorch eager ops writes and reads intermediate tensors to slow global **HBM** three times. TensorRT fuses them into **one GPU kernel**, keeping intermediates in fast on-chip registers/SRAM—often giving **3×–6× speedups** over eager PyTorch.
-* **Serving Frameworks:**
-  * **NVIDIA Triton Inference Server:** Multi-framework production server (TensorRT, ONNX, PyTorch, Python backends), HTTP/gRPC endpoints, concurrent model execution, Prometheus/DCGM metrics, dynamic batching.
-  * **ONNX Runtime:** Cross-platform lightweight runtime (CPU, edge, DirectML, CUDA).
-  * **vLLM (preview):** Specialized LLM serving engine using PagedAttention and **continuous batching**.
-* **Batching Dynamics (Verified via DeepWiki `triton-inference-server/server`):**
-  1. **Static Batching:** Fixed batch size $B$ set at compile/launch; wastes compute if fewer than $B$ requests arrive.
-  2. **Dynamic Batching (Triton):** Auto-enabled for TensorRT when `max_batch_size > 1`; merges concurrent incoming requests up to `max_queue_delay_microseconds`. **Trade-off:** Dramatically increases GPU utilization & throughput at the expense of bounded queueing delay.
-  3. **Continuous (Iteration-Level) Batching (vLLM):** For autoregressive LLMs with varying output lengths—as soon as one sequence emits `<EOS>`, a new waiting request slots into that batch position on the very next decode step, eliminating padding waste.
-
-### Worked Numerical 2.1 — Quantization Memory Reduction
-*Problem:* A 7B-parameter model is stored in FP32, FP16, INT8, and INT4. Compute raw weight VRAM and check whether it fits on an RTX 4090 (24 GB VRAM) leaving 4 GB for activations/KV cache (20 GB budget).
-* **FP32 (4 B/param):** $7 \times 10^9 \times 4\text{ B} = \mathbf{28\text{ GB}}$ → OOM.
-* **FP16/BF16 (2 B/param):** $7 \times 10^9 \times 2\text{ B} = \mathbf{14\text{ GB}} \le 20\text{ GB}$ → Fits!
-* **INT8 (1 B/param):** $\mathbf{7\text{ GB}}$ ($4\times$ smaller) → Fits with large batch headroom.
-* **INT4 (0.5 B/param):** $\mathbf{3.5\text{ GB}}$ ($8\times$ smaller) → Fits easily on edge/consumer GPUs.
+* **Workflow:** `PyTorch (.pt) → ONNX (.onnx) → Validate ONNX → TensorRT Builder (trtexec --onnx=m.onnx --saveEngine=m.plan --fp16/--int8) → Triton Inference Server`.
+* **4 Major TensorRT Optimizations:** (1) **Layer/Kernel Fusion** (`Conv + BN + ReLU` → 1 kernel, cutting slow HBM round-trips for 3–6× speedup), (2) **Precision Optimization** (FP16/BF16/INT8), (3) **Kernel Auto-Selection** (by shape, batch, GPU), (4) **Memory Optimization** (tensor buffer reuse).
+* **Batching:** **Static** (fixed $B$) · **Dynamic (Triton)** (merges concurrent requests up to `max_queue_delay_microseconds` → ↑throughput, slight ↑queue delay) · **Continuous (vLLM)** (iteration-level slot reuse for variable-length LLMs).
 
 ---
 
 # CO3 · Module M3: Training Deep Networks (15 Marks · BTL 2–3)
 
-## 1. PyTorch Autograd & Dynamic Computation Graph
+## 1. PyTorch Autograd, Optimizers & LR Schedules
 
-* **Define-by-Run (Dynamic DAG):** Whenever operations run on tensors with `requires_grad=True`, PyTorch records a directed acyclic graph (DAG) on the fly. Each output tensor stores a `grad_fn` pointing to the backward function that created it.
-* **Backward Mechanics:** Calling `loss.backward()` traverses the DAG in reverse topological order via the chain rule, **accumulating** (`+=`) partial derivatives into leaf tensors' `.grad` attributes (which is why you must call `optimizer.zero_grad(set_to_none=True)` before each optimizer update).
-* **Custom `torch.autograd.Function`:** Subclass with `@staticmethod def forward(ctx, ...)` (saving needed tensors via `ctx.save_for_backward(...)`) and `@staticmethod def backward(ctx, grad_output)` — essential for implementing **STE (QAT)** or custom fused CUDA kernels!
+* **Autograd:** Dynamic DAG (`define-by-run`), `grad_fn` backward pointers; `.backward()` **accumulates** (`+=`) into `.grad` → must call `optimizer.zero_grad(set_to_none=True)`. Custom ops subclass `torch.autograd.Function` (`forward`/`backward` — used for STE).
+* **Optimizers:** **SGD + Momentum** (1 state, strong CNN generalization) · **AdamW** (2 states, **decoupled weight decay**—fixes Adam+L2 dividing decay by $\sqrt{\hat{v}_t}$, Transformer default) · **Lion** (1 state, sign-based momentum, **half AdamW optimizer VRAM**).
+* **LR Schedules:** Linear **warmup** (stabilizes early Adam variance) → **Cosine annealing** or **One-Cycle** super-convergence.
 
-## 2. Modern Optimizers & Learning-Rate Scheduling
+## 2. AMP (`autocast` + `GradScaler`), Gradient Accumulation, Clipping & DDP
 
-| Optimizer | Core Update Idea | Memory State / Param | When to Choose |
-| :--- | :--- | :--- | :--- |
-| **SGD + Momentum** | Exponential moving average of past gradients ($v_t = \mu v_{t-1} + g_t$); smooths oscillations in ravines | 1 state ($v$) | Vision CNNs (ResNet/YOLO) where flat-minima generalization shines |
-| **AdamW** | Adaptive per-parameter 1st ($m$) & 2nd ($v$) moments + **decoupled weight decay** ($\theta \leftarrow \theta - \eta\lambda\theta$) | 2 states ($m, v$) | **Default workhorse** for Transformers, ViTs, and general DL |
-| **Lion** | Uses only the **sign** of momentum ($\text{sign}(\beta_1 m + (1-\beta_1)g)$) with decoupled decay | **1 state** ($m$ only — half AdamW optimizer VRAM!) | Large-batch vision/LLM training where optimizer memory is tight (needs smaller LR, larger weight decay) |
+* **FP16 vs. BF16 AMP:** FP16 has **5 exponent bits** (small gradients underflow → requires **`GradScaler`** + **FP32 master weights**). BF16 has **8 exponent bits** (FP32 range → no loss scaling needed).
+* **Effective Batch Size:** $\text{micro\_batch} \times \text{accum\_steps} \times N_{\text{GPUs}}$. Divide micro-batch loss by `accum_steps`.
+* **Mandatory Order:** `autocast` forward → `loss / accum` → `scaler.scale(loss).backward()` (outside autocast) → **`scaler.unscale_(optimizer)` BEFORE `clip_grad_norm_`** → `scaler.step(optimizer)` → `scaler.update()` → `zero_grad()`.
+* **DDP vs. `DataParallel` & Checkpointing:** **DP** = single process (Python GIL bottleneck + GPU-0 gather/scatter hotspot). **DDP** = 1 process/GPU (`torchrun`), NCCL ring/tree **All-Reduce overlapped with backward buckets**, multi-node capable. Resumable checkpoints save `model`, `optimizer`, `scheduler`, `scaler`, `epoch/step`, and RNG states (**full** on rank 0 vs **sharded** per rank for huge FSDP/ZeRO models).
 
-> **Why AdamW Beats Adam + L2 (Course Key Insight):** In vanilla Adam with L2 regularization, weight decay is added inside the gradient and gets **divided by $\sqrt{\hat{v}_t}$**, causing decay strength to swing arbitrarily by curvature instead of staying uniform. **AdamW** decouples weight decay directly onto $\theta$.
+---
 
-* **LR Schedules:**
-  * **Linear Warmup:** Gently ramps LR from $0 \to \eta_{\max}$ over the first 2–5% of steps so large initial Adam variance estimates don't destabilize early weights.
-  * **Cosine Annealing:** Smoothly decays $\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max}-\eta_{\min})(1 + \cos(\frac{\pi t}{T}))$ for fine convergence into wide minima.
-  * **One-Cycle Policy:** Ramps LR up to a high peak (acts as regularizer) then anneals down below initial LR while cycling momentum inversely → fast super-convergence.
+# KL University Mid-Term Scenario Playbook (3 × 15 Marks · CFAI Blueprint)
 
-## 3. Mixed Precision (AMP), Gradient Accumulation & Gradient Clipping
+### Q1 · CO1 Scenario (15M): VisionPort Campus Traffic Deployment
+*Scenario:* VisionPort serves 500 concurrent students with `p99 <= 25 ms`. Pipeline stages measure `[8 ms gateway, 20 ms CPU preprocess, 4 ms batching, 9 ms TensorRT GPU, 14 ms NMS/post, 5 ms serialize]`. Two GPUs are quoted: GPU A (`1,500 img/s @ $3.00/h, p99=11 ms`) and GPU B (`600 img/s @ $0.90/h, p99=18 ms`).
+* **(a) [5M · BTL3] Latency & Throughput/$ Computation:** Total latency = $8+20+4+9+14+5 = \mathbf{60\text{ ms}}$. Making GPU 3× faster (`9 → 3 ms`) reduces total only to **54 ms** (1.11× speedup — Amdahl's Law). GPU A = $1.8\text{M img/\$}$; GPU B = $2.4\text{M img/\$}$ → **GPU B** wins economically (+33.3% img/$) while meeting the 25 ms SLO.
+* **(b) [6M · BTL4] Bottleneck Localization & Request Trace:** Map each stage to VisionPort's 6 codebase modules; show CPU preprocessing (`20 ms`, 33.3%) and postprocessing (`14 ms`, 23.3%) dominate 56.7% of latency—optimizing GPU alone cannot hit 25 ms; move resize/normalize & NMS onto GPU and explain why `.plan` must be built on GPU B itself.
+* **(c) [4M · BTL5] Tail-Latency Critique:** If `p50=8 ms` but `p99=190 ms`, list 3 measurable hypotheses (dynamic-batch queue delay, CPU decode contention, host-device PCIe stalls) and how to profile them before modifying model weights.
 
-* **How AMP Works (`torch.autocast` + FP32 Master Weights + `GradScaler`):**
-  1. Forward pass runs matrix multiplications/convolutions in **FP16/BF16** (Tensor Core speedup + halved activation VRAM), while numerically sensitive ops (softmax, LayerNorm, reductions) stay in **FP32**.
-  2. Optimizer maintains **FP32 master weights** so tiny gradient updates ($\eta \cdot g \sim 10^{-6}$) don't vanish under FP16 rounding.
-  3. **Why FP16 Needs `GradScaler` (and BF16 Does Not):** FP16 has only **5 exponent bits** (smallest normal $\approx 6 \times 10^{-5}$), so small gradients underflow to `0`. `GradScaler` multiplies the loss by a large dynamic factor (e.g., $2^{16}$) before `.backward()`, then unscales gradients before `optimizer.step()` (skipping the step and halving the scale if `inf`/`NaN` appears). **BF16** has **8 exponent bits** (identical range to FP32), avoiding underflow without loss scaling.
-* **Gradient Accumulation & Effective Batch Size:**
-  $$\text{Effective Batch Size} = \text{Micro-Batch Size} \times \text{Accumulation Steps} \times N_{\text{GPUs}}$$
-  Divide each micro-batch loss by `iters_to_accumulate` so summed gradients match a true large batch without needing extra activation VRAM.
-* **Gradient Clipping:** Prevents exploding gradients (RNNs, deep Transformers): **by norm** (`clip_grad_norm_` — rescales full gradient vector preserving direction, preferred) vs. **by value** (`clip_grad_value_` — clamps individual elements, distorts direction). **Always call `scaler.unscale_(optimizer)` BEFORE clipping!**
+### Q2 · CO2 Scenario (15M): Autonomous Vehicle Real-Time Detector Compression
+*Scenario:* An FP32 detector (`95%` mAP, `28 GB` equivalent scaling or `240 MB` edge budget) drops to `90%` mAP under Static INT8 PTQ, violating the safety floor (`≥ 94%` mAP).
+* **(a) [5M · BTL3] Quantization Diagnosis & Calibration:** Explain per-channel vs per-tensor quantization (outlier filter protection), Static vs Dynamic PTQ, and write affine `(S, Z)` equations.
+* **(b) [6M · BTL4] QAT + Structured Pruning Design:** Combine **structured pruning** (removes whole conv filters for immediate GEMM speedup, unlike unstructured pruning which needs 2:4 sparse Tensor Cores) with **QAT + STE** (fake-quantization nodes adapt weights; STE passes gradients through rounding to recover `≥ 94%`).
+* **(c) [4M · BTL5] TensorRT + Triton Serving Trade-off:** Detail `PyTorch → ONNX → TensorRT` (`Conv+BN+ReLU` layer fusion) and explain why autonomous vehicles use minimal/zero dynamic-batch queue delay (`max_queue_delay_microseconds`) compared to offline throughput servers.
 
-### Canonical PyTorch AMP + Gradient Accumulation + Clipping Loop (Verified via Context7)
-
-```python
-scaler = torch.amp.GradScaler("cuda")
-optimizer.zero_grad(set_to_none=True)
-
-for step, (x, y) in enumerate(loader):
-    with torch.autocast(device_type="cuda", dtype=torch.float16):
-        loss = loss_fn(model(x), y) / accum_steps
-    scaler.scale(loss).backward()  # Always call backward() OUTSIDE autocast
-
-    if (step + 1) % accum_steps == 0:
-        scaler.unscale_(optimizer)  # Mandatory BEFORE clipping!
-        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-        scaler.step(optimizer)      # Skips update automatically if inf/NaN
-        scaler.update()             # Adjusts dynamic scale factor
-        optimizer.zero_grad(set_to_none=True)
-```
-
-## 4. Distributed Data Parallel (DDP) vs. `DataParallel` & Checkpointing
-
-| Dimension | `nn.DataParallel` (DP — Legacy) | `DistributedDataParallel` (**DDP — Standard**) |
-| :--- | :--- | :--- |
-| **Process Model** | **Single process**, multi-threaded → severely bottlenecked by **Python GIL** | **Multi-process** (`torchrun` / `mp.spawn`), 1 dedicated process per GPU (zero GIL contention) |
-| **Communication** | Replicates model from GPU-0 every step, gathers outputs on GPU-0 → severe **GPU-0 memory & bandwidth imbalance** | Peer-to-peer **Ring/Tree All-Reduce** via **NCCL**, bucketed and **overlapped with backward pass** |
-| **Multi-Node Support** | Single machine only | Scales seamlessly across multiple nodes/machines |
-
-* **Checkpointing Discipline ("Always Be Able to Resume"):**
-  * Save complete resumable state: `model.state_dict()`, `optimizer.state_dict()`, `scheduler.state_dict()`, `scaler.state_dict()`, `epoch/step`, and RNG seeds.
-  * **Full Checkpointing:** Rank 0 writes full consolidated weights (simple, works for DDP).
-  * **Sharded Checkpointing:** Each rank writes its own shard in parallel (essential for huge FSDP/ZeRO models to avoid CPU RAM OOM and I/O stalls).
-
-## 5. CO1–CO3 Solved Exam Question Bank
-
-* **Q1 (5M — CO1 BTL 4):** Trace a single Indian-traffic JPEG inference request through VisionPort from HTTP arrival to bounding-box response, naming what happens at each layer.
-  * *Marking points:* HTTP POST → API Gateway (auth/validation) → Preprocess (JPEG decode, letterbox resize, normalize, CHW) → Triton dynamic batcher groups concurrent tensors → TensorRT `.plan` fused kernels execute on GPU → Postprocess (confidence filter, coordinate unscale, NMS) → JSON bounding boxes.
-* **Q2 (5M — CO2 BTL 3):** Why does per-channel INT8 quantization outperform per-tensor quantization, and how does QAT backpropagate through non-differentiable rounding?
-  * *Marking points:* Per-tensor lets one outlier channel stretch $[\alpha, \beta]$ and crush precision in all other channels; per-channel assigns independent $(S_c, Z_c)$ per output filter. QAT inserts fake-quantize nodes and applies the **Straight-Through Estimator (STE)**, approximating $\frac{\partial \hat{x}}{\partial x} = 1$ within the clipping range.
-* **Q3 (5M — CO3 BTL 3):** Explain why `DDP` outperforms `DataParallel` on a 2-GPU node and why `scaler.unscale_(optimizer)` must precede gradient clipping in FP16 AMP.
-  * *Marking points:* DP uses 1 process (Python GIL bottleneck + GPU-0 gather/scatter imbalance); DDP spawns 1 process/GPU with NCCL All-Reduce overlapped with backward buckets. In FP16 AMP, gradients are inflated by `GradScaler`'s scale factor; clipping before `unscale_()` clips against the wrong threshold (almost always clipping valid gradients!).
+### Q3 · CO3 Scenario (15M): 2-GPU Reproducible AMP + DDP Training Failure
+*Scenario:* A 2-GPU FP16 training job (`micro_batch=8`, target `effective_batch=64`) produces `NaN` losses and scales poorly under `nn.DataParallel`.
+* **(a) [5M · BTL3] Accumulation & AMP Fix:** Required `accum_steps = 64 / (8 × 2) = 4`. Divide micro-batch loss by `4`. Explain why FP16's 5-bit exponent underflows without `GradScaler` + FP32 master weights (unlike 8-bit BF16).
+* **(b) [6M · BTL4] Clipping Bug & Code Snippet:** Show the exact 8-line PyTorch loop placing `scaler.unscale_(optimizer)` strictly **before** `clip_grad_norm_` and calling `backward()` outside `autocast`.
+* **(c) [4M · BTL5] DDP & Checkpointing Justification:** Explain why DDP (1 process/GPU, zero GIL, overlapped NCCL All-Reduce) beats DP (GIL + GPU-0 hotspot) and specify all 6 fields required in a resumable checkpoint (`model, optimizer, scheduler, scaler, step, RNG`).

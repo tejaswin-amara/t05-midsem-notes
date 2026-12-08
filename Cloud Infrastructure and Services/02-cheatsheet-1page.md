@@ -1,33 +1,30 @@
 # Cloud Infrastructure and Services — 1-Page Exam-Morning Cheat Sheet (CO1–CO3)
-**Exam:** Fri, Dec 18, 2026 · 10:00–11:30 AM · Descriptive · Tri-Cloud Parity
+**Exam:** Fri, Dec 18, 2026 · 10:00–11:30 AM · 45 Marks (3 × 15M Scenarios) · Tri-Cloud Parity
 
 ---
 
-## CO1 · Cloud Foundations & Well-Architected (Weeks 01–02)
-* **5 NIST Traits:** On-demand self-service · Broad network access · Resource pooling · Rapid elasticity · Measured service.
-* **Service Models & Shared Responsibility:** **IaaS** (customer patches OS/runtime/app) · **PaaS** (provider patches OS/runtime; customer owns app/data) · **SaaS** (customer owns users/data) · **Serverless** (per-invocation).
-* **5 Deployment Models:** Public · Private · Hybrid · Community · Multicloud. *(Cloud bursting = elasticity behavior, NOT a deployment model.)*
-* **Canonical Multi-Tier Trace:** `Client → DNS → CDN/WAF → L4/L7 LB → Compute → Cache → DB + Async Queue → Telemetry`.
-* **Well-Architected 6 Pillars:** Operational Excellence · Security · Reliability · Performance Efficiency · Cost Optimization · Sustainability *(pillars trade off by design—read the final discriminator word in exam stems!)*.
-* **Migration 7 Rs:** Rehost · Replatform · Repurchase · Refactor · Relocate · Retain · Retire. *Cloud economics:* cheaper for spiky/variable load, dearer for flat 100%-utilized owned capacity.
-* **Tri-Cloud Parity (AWS / Azure / GCP):** VM (`EC2 / VM / Compute Engine`) · Autoscale (`ASG / VMSS / MIG`) · K8s (`EKS / AKS / GKE`) · Serverless Containers (`Fargate / Container Apps / Cloud Run`) · Functions (`Lambda / Azure Functions / Cloud Run Functions`) · Network (`VPC / VNet / Global VPC`) · DNS/CDN (`Route 53 + CloudFront / Azure DNS + Front Door / Cloud DNS + Cloud CDN`).
+## CO1 · Cloud Foundations, Virtualization & Architecture (15M)
+* **NIST 5 Traits:** On-demand self-service · Broad network access · Resource pooling · Rapid elasticity · Measured service.
+* **Responsibility & Models:** **IaaS** (unpatched EC2 OS = Customer fault!) · **PaaS** (provider patches OS/runtime) · **SaaS** (deleted data past retention = Customer; single- vs multi-tenant) · **FaaS** (servers abstracted). **5 Deployment Models:** Public, Private, Hybrid, Community, Multicloud *(cloud bursting = elasticity behavior)*.
+* **Popek–Goldberg 3 VMM Properties:** **Equivalence · Resource Control · Efficiency**. Timeline: `IBM CP-40 → x86 VT-x/AMD-V → Containers → Firecracker microVMs`.
+* **Trace & TCO:** `trace` / `span` / `trace ID` / `parent span ID` → parallel critical path $= \sum\text{serial} + \max(\text{parallel})$. **TCO** = direct + indirect costs; **ROI** = Net Benefit / Investment. **6 AWS Pillars** (Azure has 5): OpEx, Sec, Rel, Perf, Cost, Sust (trade off!). **7 Rs:** Rehost, Replatform, Repurchase, Refactor, Relocate, Retain, Retire.
+* **Tri-Cloud Parity (AWS / Azure / GCP):** `EC2 / VM / Compute Engine` · `EKS / AKS / GKE` · `Fargate / Container Apps / Cloud Run` · `Lambda / Azure Func / Cloud Run Func` · `VPC / VNet / Global VPC` · `NLB+ALB / Azure LB+AppGW / NetLB+AppLB` · `Route53+CF / AzureDNS+FrontDoor / CloudDNS+CDN` · `DirectConnect / ExpressRoute / Interconnect`.
 
 ---
 
-## CO2 · Compute Sizing, Containers, Serverless & Pricing (Weeks 03–04)
-* **Machine Families (vCPU:RAM Ratio):** General (`m7i`, 1:4) · Compute (`c7i`, 1:2) · Memory (`r7i`, 1:8+) · Storage (`i4i`, NVMe) · Accelerated (`p5`/`g5`, GPU).
-* **Virtualization:** Type-1 hypervisor (bare-metal) vs Type-2; overcommitment + memory ballooning; **Affinity** (co-locate for low latency) vs **Anti-Affinity** (spread across hosts/AZs for fault tolerance).
-* **N+1 AZ Sizing Formula:** For 3 AZs surviving 1 AZ loss, remaining 2 AZs must carry 100% peak load → `instances_per_AZ = ceil(active_needed / 2)`, `total = 3 * instances_per_AZ`.
-* **Compute Trade-off:** **VMs** (full OS, min boot) · **Containers** (shared kernel, sec boot, dense packing) · **Serverless** (ms scale, cold starts, spiky/event-driven). Horizontal scaling requires **stateless** tiers.
-* **Pricing & FinOps:** **On-Demand** (flexible) · **Savings Plans / RIs / CUDs** (1–3 yr steady-state, 20–70% off; **ISF** covers sizes in family; watch SP allocation across high-discount EC2 vs low-discount Lambda!) · **Spot / Preemptible** (up to 90% off, ~2-min reclaim → stateless/checkpointed batch only).
+## CO2 · Compute Sizing, Containers, Serverless & FinOps (15M)
+* **Families (vCPU:RAM):** `m7i` (1:4) · `c7i` (1:2) · `r7i` (1:8+) · `i4i` (NVMe) · `p5/g5` (GPU). **Affinity** (latency) vs **Anti-Affinity** (HA); **memory ballooning** reclaims idle guest RAM.
+* **3-AZ N+1 Sizing:** `per_AZ = ceil(active_needed / 2)`, `total = 3 × per_AZ`. Horizontal scaling needs **stateless** tiers.
+* **Serverless Realities:** **Cold starts** (large pkg, heavy runtime, VPC ENI), execution/concurrency/payload limits → fix with **provisioned concurrency**, slim pkgs, **init outside handler**.
+* **Pricing & FinOps:** On-Demand vs **SP/RI/CUD** (20–70%, ISF; **Trap:** SP hits purchasing account first—don't waste on ~17% Lambda instead of ~75% EC2!) vs **Spot** (90%, 2-min reclaim, batch only).
 
 ---
 
-## CO3 · Cloud Networking: VPC, Filters, LB & Edge (Weeks 05–06)
-* **VPC Rules:** **1 Subnet = 1 AZ** (1 AZ can hold multiple subnets). AWS reserves **5 IPs/subnet** (`usable = 2^(32-n) - 5`; `/24` = 251). **Non-overlapping CIDRs** required for Peering/VPN/TGW.
-* **Public vs Private Subnet:** Public = route `0.0.0.0/0 → IGW`. Private = `0.0.0.0/0 → NAT Gateway` (NAT GW lives in public subnet!).
-* **VPC Endpoints:** **Gateway Endpoint** (S3/DynamoDB — free, route-table based, eliminates NAT per-GB fees!) vs **Interface Endpoint** (PrivateLink ENI).
-* **Security Group vs NACL (Memorize Cold!):**
-  * **SG:** **Stateful** · **Allow-only** · **ENI/Instance-level** · Evaluates **all rules** · Can reference **other SG IDs**.
-  * **NACL:** **Stateless** (must allow return ephemeral ports `1024–65535`!) · **Allow + Explicit Deny** · **Subnet-level** · **Numbered ascending first-match-wins** · **CIDRs only**.
-* **LB, DNS & CDN:** **NLB (L4)** TCP/UDP ultra-low latency vs **ALB / Cloudflare (L7)** HTTP path/host routing + TLS + WAF/DDoS. **Route 53** Public vs Private Hosted Zones. **CDN** caches at edge PoPs, cuts latency & egress.
+## CO3 · Cloud Networking, Filtering & Diagnostics (15M)
+* **VPC Math:** **1 Subnet = 1 AZ** · **AWS reserves 5 IPs/subnet** (`usable = 2^(32-n)-5`: `/24`=251, `/25`=123, `/26`=59, `/27`=27, `/28`=11). **Non-overlapping CIDRs** mandatory for VPN/Peering/TGW!
+* **Subnets & Endpoints:** Public = `0.0.0.0/0 → IGW`; Private = `0.0.0.0/0 → NAT GW` (in public subnet). **S3/DynamoDB Gateway Endpoint** = free private route, eliminates NAT per-GB fees!
+* **SG vs NACL + Tri-Cloud Caveat:**
+  * **AWS SG:** **Stateful** · Allow-only · ENI-level · All rules · Accepts SG IDs.
+  * **AWS NACL:** **Stateless** (**Return-Rule Trap:** allow Outbound TCP **`1024–65535`**!) · Allow + **Explicit Deny** · Subnet-level · Ascending first-match · CIDRs only.
+  * **Trap:** **Azure NSG** and **GCP VPC Firewall** are **STATEFUL** (NOT direct equivalents of AWS stateless NACLs!).
+* **Diagnostic Order (`resolve → route → reach → respond`):** **`Connection refused`** = arrived & rejected by host/port; **`Timeout`** = dropped silently (SG/NACL/route). `aws s3 ls`: **`AccessDenied`** = IAM/policy; **`timeout`** = network/endpoint. Use **VPC Flow Logs**, **Reachability Analyzer**, client-side `nslookup`/`dig`.

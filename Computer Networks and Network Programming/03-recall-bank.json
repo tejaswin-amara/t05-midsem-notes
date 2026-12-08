@@ -1,0 +1,87 @@
+{
+  "subject": "Computer Networks and Network Programming",
+  "exam": "Mid-Term Examination (Wed, Dec 16, 2026)",
+  "scope": ["CO1", "CO2", "CO3"],
+  "cards": [
+    {
+      "id": "CNNP-CO1-01",
+      "co": "CO1",
+      "btl": 2,
+      "topic": "MTU & Silent Black Holes",
+      "question": "How does a silent MTU black hole occur, and why do headers reduce usable payload?",
+      "answer": "Each protocol layer adds header/trailer overhead, shrinking payload inside a link's MTU. If a packet exceeds a downstream MTU with DF=1 and ICMP 'Fragmentation Needed' is blocked/dropped, the sender never receives the MTU feedback and packets silently fail, causing transfers to stall."
+    },
+    {
+      "id": "CNNP-CO1-02",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "Delay Equation & Min-Cut Throughput",
+      "question": "List the four terms of the packet delay equation and explain why end-to-end throughput equals the bottleneck min-cut rather than the average link speed.",
+      "answer": "Delay = d_proc + d_queue + d_trans (L/R) + d_prop (dist/s). Throughput along a path is limited by the narrowest link (min_i R_i) because faster links cannot force packets through a slower bottleneck link faster than its capacity."
+    },
+    {
+      "id": "CNNP-CO1-03",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "Little's Law, M/M/1 Knee & BDP",
+      "question": "State Little's Law, explain why M/M/1 delay spikes near rho -> 1 with a knee around rho ≈ 0.80, and define BDP.",
+      "answer": "Little's Law: L = lambda * W. In M/M/1, W_q = (rho/(1-rho))*(1/mu), rising sharply past the knee near rho ≈ 0.80 and blowing up as rho -> 1. BDP = Bandwidth * RTT is bytes in flight needed to fill the pipe; if window < BDP, throughput is capped at window/RTT."
+    },
+    {
+      "id": "CNNP-CO1-04",
+      "co": "CO1",
+      "btl": 4,
+      "topic": "Tail Percentiles & Bufferbloat",
+      "question": "Why are p50/p99 and jitter preferred over mean latency, and what causes bufferbloat?",
+      "answer": "Mean latency masks tail spikes experienced by high-percentile users; p50 and p99 (plus jitter = p99 - p50) capture typical vs tail behavior. Bufferbloat occurs when overly large buffers stay full under load, adding high queueing delay and jitter without improving throughput."
+    },
+    {
+      "id": "CNNP-CO2-01",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Sockets & Network Code Traps",
+      "question": "Explain the two queues behind listen(), name four common stream-socket bugs, and state why framing is required over TCP.",
+      "answer": "listen() backlog relates to kernel SYN (half-open) and Accept (completed handshake) queues sized via Little's Law. TCP is a byte stream without message boundaries, so apps need framing (length-prefix or delimiter) and must handle partial read/write loops, EAGAIN on non-blocking fds, SIGPIPE, half-close (SHUT_WR), and timeouts."
+    },
+    {
+      "id": "CNNP-CO2-02",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "select vs poll vs epoll (LT vs ET)",
+      "question": "Compare select(), poll(), and epoll() for C10K scale, and contrast Level-Triggered vs Edge-Triggered epoll.",
+      "answer": "select() scans O(N), copies fd sets each call, and hits FD_SETSIZE (1024); poll() scans O(N) and copies array each call without the 1024 cap; epoll() uses O(1) kernel ready notifications. LT re-notifies while unread data remains; ET notifies only on state change and requires non-blocking reads drained to EAGAIN plus backpressure."
+    },
+    {
+      "id": "CNNP-CO2-03",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "TCP State Machine, 32-bit Wrap & RTO",
+      "question": "Why does TCP have TIME_WAIT (2*MSL), how does Karn's algorithm work, and compute RTO when SRTT=100ms, RTTVAR=20ms, G=10ms, and R=140ms.",
+      "answer": "TIME_WAIT (2*MSL) handles stray delayed segments from old connections and final ACK loss. Karn's algorithm avoids updating RTT from retransmitted packets due to ambiguity. With alpha=0.125, beta=0.25: SRTT=105ms, RTTVAR=25ms, RTO = 105 + max(10, 100) = 205ms."
+    },
+    {
+      "id": "CNNP-CO2-04",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "Congestion Control, Mathis & TLS 1.3",
+      "question": "Contrast Slow Start and AIMD congestion avoidance, state the Mathis throughput relationship, and name key TLS 1.3 handshake/protocol features.",
+      "answer": "Slow Start grows cwnd exponentially per RTT until ssthresh; AIMD grows ~+1 MSS/RTT and halves cwnd on loss (with Fast Retransmit on 3 dup ACKs). Mathis relates congestion-limited throughput inversely to RTT and sqrt(loss rate). TLS 1.3 uses a 1-RTT handshake (0-RTT with replay risk), forward secrecy, SNI, and ALPN."
+    },
+    {
+      "id": "CNNP-CO3-01",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "VLSM, Summarization & DHCP Relay",
+      "question": "How do VLSM and route summarization work together, and why is a DHCP relay agent needed?",
+      "answer": "VLSM allocates appropriately sized subnets (with growth margin like +60%) so address space isn't wasted; route summarization aggregates contiguous prefixes into a shorter prefix to shrink routing tables. DHCP broadcasts don't cross routers by default, so a DHCP relay forwards requests across L3 subnets to a centralized DHCP server."
+    },
+    {
+      "id": "CNNP-CO3-02",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "Control vs Data Plane, OSPF, BGP & NAT",
+      "question": "Distinguish control plane from data plane (LPM & ARP), compare DV vs OSPF, and explain BGP policy routing, NAT, and overlay MTU.",
+      "answer": "Control plane builds routing tables; data plane forwards packets via Longest-Prefix Match (LPM), decrements TTL, and resolves L2 MACs via ARP. DV can hit count-to-infinity (mitigated by split horizon, poison reverse, hold-down), whereas OSPF is link-state for fast convergence; route lookup prioritizes LPM, then AD, then metric. BGP applies policy across ASes; NAT conserves IPv4/breaks end-to-end IP; overlays add header overhead that reduces effective MTU."
+    }
+  ]
+}

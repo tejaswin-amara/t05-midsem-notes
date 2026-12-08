@@ -1,55 +1,104 @@
 {
   "subject": "Insights to Sustainable Development Goals",
-  "exam": "Mid-Term Examination (Tue, Dec 15, 2026)",
+  "exam": "Mid-Term Examination (Tue, Dec 15, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
+  "total_cards": 12,
   "cards": [
     {
       "id": "ISDG-CO1-01",
       "co": "CO1",
       "btl": 2,
       "topic": "Brundtland Definition & Three Pillars",
-      "question": "State the 1987 Brundtland definition of sustainable development and explain the three pillars.",
-      "answer": "Development that meets the needs of the present without compromising the ability of future generations to meet their own needs. Three pillars: Environmental (protecting ecosystems/climate/resources), Social (equity, health, education, dignity), and Economic (inclusive livelihoods and growth without ecological harm)."
+      "question": "State the 1987 Brundtland definition, explain intra- vs inter-generational equity, and name the three pillars (plus what happens if only two are balanced).",
+      "answer": "Development that meets the needs of the present without compromising the ability of future generations to meet their own needs (balances intragenerational equity for the poor today with intergenerational ecological limits). Three pillars: Environmental, Social, Economic (only 2 = Viable / Equitable / Bearable; all 3 = Sustainable)."
     },
     {
       "id": "ISDG-CO1-02",
       "co": "CO1",
       "btl": 2,
-      "topic": "MDGs vs SDGs & Planetary Boundaries",
-      "question": "List four key differences between MDGs and SDGs, and define Planetary Boundaries.",
-      "answer": "MDGs (2000-2015, 8 goals, developing-country focus, top-down) vs SDGs (2015-2030, 17 goals/169 targets, universal across 193 nations, participatory, integrated 3-pillar framework with 'Leave No One Behind'). Planetary Boundaries define 9 quantitative Earth-system thresholds representing a safe operating space for humanity before irreversible tipping points."
+      "topic": "Planetary Boundaries & Weak vs Strong Sustainability",
+      "question": "Define Planetary Boundaries, contrast Weak vs Strong Sustainability, and distinguish Relative vs Absolute Decoupling.",
+      "answer": "Planetary Boundaries define 9 Earth-system thresholds for a safe operating space before irreversible tipping points. Weak sustainability assumes manufactured capital can substitute natural capital; Strong sustainability treats critical natural capital as irreplaceable. Relative decoupling = emissions grow slower than GDP; Absolute decoupling = emissions fall while GDP grows."
+    },
+    {
+      "id": "ISDG-CO1-03",
+      "co": "CO1",
+      "btl": 2,
+      "topic": "UN Milestones & MDGs vs SDGs",
+      "question": "Trace the UN milestone timeline (1992-2024), compare MDGs vs SDGs on 4 dimensions, and state whether SDGs are legally binding.",
+      "answer": "Rio 1992 (Agenda 21) -> 2000 MDGs -> Rio+20 (2012) -> Sept 2015 SDGs (with Paris, Sendai, Addis Ababa) -> 2024 Pact for the Future. MDGs (8 goals, 2000-15, developing nations, top-down) vs SDGs (17 goals, 169 targets, ~231 indicators, universal 193 states, participatory, 3-pillar, LNOB). SDGs are NOT legally binding (monitored via HLPF & VNRs)."
+    },
+    {
+      "id": "ISDG-CO1-04",
+      "co": "CO1",
+      "btl": 4,
+      "topic": "Dam & Highway 3-Pillar Trade-Off Scenario",
+      "question": "Audit a 600 MW dam + highway submerging 1,200 ha of forest and displacing 8 tribal villages across the 3 pillars and propose 4 mitigations.",
+      "answer": "Economic (+power/GDP) vs Environmental (-biodiversity/freshwater boundary, methane) vs Social (-displacement, violates LNOB). Mitigations: run-of-the-river design, wildlife overpasses, participatory land-for-land resettlement + skill/royalty sharing, and verified compensatory afforestation."
     },
     {
       "id": "ISDG-CO2-01",
       "co": "CO2",
       "btl": 2,
-      "topic": "SDG Wedding Cake Model",
-      "question": "Describe the three layers of the SDG Wedding Cake model and explain its core takeaway.",
-      "answer": "Biosphere base (SDGs 6, 13, 14, 15) supports the Society middle layer (SDGs 1, 2, 3, 4, 5, 7, 11, 16), which supports the Economy top layer (SDGs 8, 9, 10, 12), all linked vertically by SDG 17 (Partnerships). Takeaway: economies depend on healthy societies, and both depend on a stable biosphere."
+      "topic": "5 Ps & SDG Wedding Cake Model",
+      "question": "Group the 17 SDGs into the 5 Ps and describe the 3 layers of the SDG Wedding Cake model.",
+      "answer": "5 Ps: People (1-5), Planet (6,12-15), Prosperity (7-11), Peace (16), Partnership (17). Wedding Cake: Biosphere base (6,13,14,15) -> Society middle (1-5,7,11,16) -> Economy top (8,9,10,12), vertically united by SDG 17. Takeaway: the economy depends on society, which depends on a stable biosphere."
     },
     {
       "id": "ISDG-CO2-02",
       "co": "CO2",
+      "btl": 3,
+      "topic": "Clean Energy Synergies & Trade-Offs",
+      "question": "Trace 4 synergies and 1 trade-off of deploying rural solar microgrids + PM Ujjwala LPG (SDG 7).",
+      "answer": "Synergies: SDG 3 (less indoor smoke + vaccine cold storage), SDG 4 (evening study + digital classrooms), SDG 5 (cuts women's 2.5x unpaid firewood drudgery), SDG 8/9 (micro-enterprise power), SDG 13 (lower emissions). Trade-off: end-of-life solar battery e-waste (SDG 12/15) and LPG refill affordability for poorest households."
+    },
+    {
+      "id": "ISDG-CO2-03",
+      "co": "CO2",
       "btl": 2,
-      "topic": "Synergies vs Trade-Offs",
-      "question": "Give one concrete example of an SDG synergy and one example of an SDG trade-off.",
-      "answer": "Synergy: Clean energy access (SDG 7 — solar microgrids & clean LPG cooking) improves health (SDG 3), study hours (SDG 4), women's time/safety (SDG 5), and climate (SDG 13). Trade-off: Rapid coal-powered industrial growth (SDG 8/9) increases greenhouse emissions (SDG 13) and urban air pollution (SDG 3)."
+      "topic": "UN 2026 Progress & NITI Aayog Index Methodology",
+      "question": "Cite UN 2026 global SDG progress gaps, and explain NITI Aayog's SDG India Index indicator count, excluded goal, and 4 performance tiers.",
+      "answer": "UN 2026: only 36% of targets on track, 15% regressing, ~$4T annual developing-world financing gap, women do 2.5x unpaid care. NITI Aayog tracks 113 MoSPI NIF indicators across 16 SDGs (Goal 14 excluded — coastal states only). Tiers: Aspirant (0-49), Performer (50-64), Front Runner (65-99), Achiever (100)."
     },
     {
       "id": "ISDG-CO3-01",
       "co": "CO3",
       "btl": 4,
-      "topic": "India SDG India Index 2023-24 Progress",
-      "question": "Cite India's SDG India Index composite score progression (2018 to 2023-24) and four verified People & Prosperity indicators.",
-      "answer": "India's composite score rose 57 (2018) -> 66 (2020-21) -> 71 (2023-24, Front Runner; 32 States/UTs in Front Runner). Key indicators: SDG 1 rose 60->72 (4 Cr+ PMAY houses, ₹34L Cr DBT), SDG 3 rose 52->77 (MMR 97, 93.23% immunization, 30 Cr+ PMJAY), SDG 4 elementary ANER 96.5% & PTR 18, SDG 8 unemployment down 6.2%->3.40%, SDG 9 99.70% PMGSY road connectivity."
+      "topic": "SDG India Index 2023-24 Overall & SDG 1/2",
+      "question": "Give India's overall SDG score trajectory (2018-2024), Front Runner count, fastest-moving state, and key SDG 1 & SDG 2 benchmarks.",
+      "answer": "Overall: 57 (2018) -> 66 (2020-21) -> 71 (2023-24); States 57-79; 32 Front Runners (+10 new); fastest mover UP (+25). SDG 1 (60->72): MPI 24.8%->14.96%->11.28% (24.8 Cr lifted), 4 Cr+ PMAY, ₹34L Cr DBT, 99.7% MGNREGA. SDG 2 (Aspirant->Performer): 99.01% NFSA (80 Cr+), 3,052 kg/ha grain yield."
     },
     {
       "id": "ISDG-CO3-02",
       "co": "CO3",
       "btl": 4,
-      "topic": "Indian Social Initiative Case Analysis",
-      "question": "Analyze Ayushman Bharat (PMJAY) or PM Jan Dhan Yojana across primary SDG, cross-goal synergies, and remaining gaps.",
-      "answer": "Ayushman Bharat targets SDG 3 (universal health coverage for 30 Cr+ beneficiaries + 150k Ayushman Arogya Mandirs), creates synergies with SDG 1 (prevents catastrophic medical poverty), SDG 5/10 (equitable access), and SDG 9 (digital health stack). Remaining gaps include rural specialist shortages, out-of-pocket outpatient costs, and uneven state-level hospital density."
+      "topic": "India SDG 3 (Health) & SDG 4 (Education) Benchmarks",
+      "question": "Cite India's verified 2023-24 benchmarks for SDG 3 (Good Health) and SDG 4 (Quality Education).",
+      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 87.13% TB notification, 30 Cr+ Ayushman Bharat-PMJAY beneficiaries & 150k Ayushman Arogya Mandirs. SDG 4: elementary ANER 87.26%->96.5%, PTR 18 (beats 30), 88.65% schools with electricity+water, 100% higher-ed gender parity."
+    },
+    {
+      "id": "ISDG-CO3-03",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "Lagging SDG 5 (Gender Equality) Analysis",
+      "question": "Why does SDG 5 remain in the Aspirant tier in India (score 49), and what key indicators track its progress?",
+      "answer": "SDG 5 improved from 36 (2018) to 49 (2023-24) — 1 point short of Performer. Indicators: sex ratio at birth 929, female-to-male regular earnings 0.74->0.76, female-to-male LFPR 0.33->0.48, 53.9% women own/use mobile phones, 88.7% married women in household decisions; lags due to unpaid care, safety, and formal job barriers."
+    },
+    {
+      "id": "ISDG-CO3-04",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "India SDG 8, SDG 9 & SDG 10 Benchmarks",
+      "question": "Cite India's verified 2023-24 benchmarks across SDG 8 (Decent Work), SDG 9 (Infra), and SDG 10 (Reduced Inequalities).",
+      "answer": "SDG 8: unemployment down 6.2%->3.40%, LFPR up 53.6%->61.60%, 95.7% households banked, 55.63% PMJDY accounts held by women, 43 Cr Mudra loans (₹22.5L Cr). SDG 9 (41->61): 99.70% PMGSY rural roads, 95.08% villages 3G/4G, 97% data cost drop. SDG 10: 45.61% women in PRIs, 28.57% SC/ST in state assemblies."
+    },
+    {
+      "id": "ISDG-CO3-05",
+      "co": "CO3",
+      "btl": 5,
+      "topic": "State Gap Intervention (SDG 2 & SDG 5)",
+      "question": "A Front-Runner state on SDG 1/3 lags on SDG 2 (52) and SDG 5 (46). Diagnose the structural gap and design a coupled multi-SDG intervention.",
+      "answer": "99% NFSA grain calories alone don't fix anemia/stunting (SDG 2), and banking/education parity haven't closed formal female LFPR gaps (SDG 5). Intervention: pair fortified Anganwadi/mid-day meals (SDG 2+4) with women's SHG/Mudra micro-credit, safe rural transit/childcare, and digital upskilling (SDG 5+8+9)."
     }
   ]
 }

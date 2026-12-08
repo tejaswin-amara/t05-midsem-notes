@@ -1,87 +1,152 @@
 {
   "subject": "Computer Networks and Network Programming",
-  "exam": "Mid-Term Examination (Wed, Dec 16, 2026)",
+  "exam": "Mid-Term Examination (Wed, Dec 16, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
+  "total_cards": 18,
   "cards": [
     {
       "id": "CNNP-CO1-01",
       "co": "CO1",
       "btl": 2,
       "topic": "MTU & Silent Black Holes",
-      "question": "How does a silent MTU black hole occur, and why do headers reduce usable payload?",
-      "answer": "Each protocol layer adds header/trailer overhead, shrinking payload inside a link's MTU. If a packet exceeds a downstream MTU with DF=1 and ICMP 'Fragmentation Needed' is blocked/dropped, the sender never receives the MTU feedback and packets silently fail, causing transfers to stall."
+      "question": "Calculate max TCP payload over a 1500 B Ethernet MTU and explain why a transfer stops at 1.2 MB (silent MTU black hole).",
+      "answer": "Max TCP payload (MSS) = 1500 - 20 (IPv4) - 20 (TCP) = 1460 B. When DF=1 and an intermediate router drops an oversized packet while a firewall blocks ICMP 'Fragmentation Needed', small handshakes succeed but full-sized data segments silently disappear, stalling the transfer."
     },
     {
       "id": "CNNP-CO1-02",
       "co": "CO1",
       "btl": 3,
-      "topic": "Delay Equation & Min-Cut Throughput",
-      "question": "List the four terms of the packet delay equation and explain why end-to-end throughput equals the bottleneck min-cut rather than the average link speed.",
-      "answer": "Delay = d_proc + d_queue + d_trans (L/R) + d_prop (dist/s). Throughput along a path is limited by the narrowest link (min_i R_i) because faster links cannot force packets through a slower bottleneck link faster than its capacity."
+      "topic": "Hyderabad-Bengaluru Encapsulation Numerical",
+      "question": "For a 12,000 B file with 1500 B MTU, L4=20 B, L3=20 B, L2=18 B: compute packets sent, header overhead/packet, and total wire bytes.",
+      "answer": "Payload/pkt = 1460 B; packets = ceil(12000/1460) = 9 (8x1460 + 1x320). Overhead/pkt = 20+20+18 = 58 B. Total wire bytes = 12,000 + 9*58 = 12,522 B (4.17% overhead)."
     },
     {
       "id": "CNNP-CO1-03",
       "co": "CO1",
       "btl": 3,
-      "topic": "Little's Law, M/M/1 Knee & BDP",
-      "question": "State Little's Law, explain why M/M/1 delay spikes near rho -> 1 with a knee around rho ≈ 0.80, and define BDP.",
-      "answer": "Little's Law: L = lambda * W. In M/M/1, W_q = (rho/(1-rho))*(1/mu), rising sharply past the knee near rho ≈ 0.80 and blowing up as rho -> 1. BDP = Bandwidth * RTT is bytes in flight needed to fill the pipe; if window < BDP, throughput is capped at window/RTT."
+      "topic": "Series Links, Min-Cut, Little's Law & BDP",
+      "question": "Series links 100/50/80 Mbps carry 40 Mbps; L=200 pkts, lambda=100 pkt/s, RTT=20 ms. Compute bottleneck utilization, average sojourn time W, and bottleneck BDP (also 100 Mbps @ 40 ms).",
+      "answer": "Min-cut = 50 Mbps -> utilization rho = 40/50 = 80% (M/M/1 knee). Little's Law W = L/lambda = 200/100 = 2.0 s. BDP (at 20ms RTT) = 50 Mbps * 0.020 s = 1 Mbit = 125 KB (250 KB if 20ms is one-way). For 100 Mbps @ 40ms: BDP = 4 Mbit = 500 KB."
     },
     {
       "id": "CNNP-CO1-04",
       "co": "CO1",
+      "btl": 3,
+      "topic": "Data Centre Queueing Numerical",
+      "question": "A 200 Mbps link carries 120 Mbps of 1,000 B packets with an average queue of 50 packets. Compute utilization, packet rate lambda, and Little's Law queueing delay W_q.",
+      "answer": "Utilization = 120/200 = 60%. lambda = (120e6 bits/s) / (8000 bits/pkt) = 15,000 pkt/s. W_q = 50 / 15,000 = 3.33 ms."
+    },
+    {
+      "id": "CNNP-CO1-05",
+      "co": "CO1",
       "btl": 4,
-      "topic": "Tail Percentiles & Bufferbloat",
-      "question": "Why are p50/p99 and jitter preferred over mean latency, and what causes bufferbloat?",
-      "answer": "Mean latency masks tail spikes experienced by high-percentile users; p50 and p99 (plus jitter = p99 - p50) capture typical vs tail behavior. Bufferbloat occurs when overly large buffers stay full under load, adding high queueing delay and jitter without improving throughput."
+      "topic": "Bufferbloat ('Dashboard Green All Night') & Tail Percentiles",
+      "question": "Compute the standing queueing delay of a 200-packet (1500 B) buffer on a 10 Mbit/s link, and explain why 0% loss and high throughput hide user pain.",
+      "answer": "Standing delay = (200 * 1500 * 8 bits) / 10e6 bps = 2.4 Mbit / 10 Mbps = 240 ms. Oversized buffers absorb bursts at 0% loss while keeping queues full, inflating p99 latency and jitter (p99 - p50) even while average utilization/loss dashboards stay green."
     },
     {
       "id": "CNNP-CO2-01",
       "co": "CO2",
       "btl": 3,
-      "topic": "Sockets & Network Code Traps",
-      "question": "Explain the two queues behind listen(), name four common stream-socket bugs, and state why framing is required over TCP.",
-      "answer": "listen() backlog relates to kernel SYN (half-open) and Accept (completed handshake) queues sized via Little's Law. TCP is a byte stream without message boundaries, so apps need framing (length-prefix or delimiter) and must handle partial read/write loops, EAGAIN on non-blocking fds, SIGPIPE, half-close (SHUT_WR), and timeouts."
+      "topic": "Sockets, listen() Queues & Six Bugs",
+      "question": "Explain the two queues behind listen(), why TCP requires framing, and list the 6 classic stream-socket bugs.",
+      "answer": "listen() uses a SYN queue (half-open) and Accept queue (completed handshakes awaiting accept()). TCP is a byte stream (1 send != 1 recv), needing fixed, delimiter, or length-prefixed framing. Six bugs: partial read/write, missing framing, EAGAIN on non-blocking fds, SIGPIPE, half-close (SHUT_WR), and missing timeouts/deadlines."
     },
     {
       "id": "CNNP-CO2-02",
       "co": "CO2",
       "btl": 4,
-      "topic": "select vs poll vs epoll (LT vs ET)",
-      "question": "Compare select(), poll(), and epoll() for C10K scale, and contrast Level-Triggered vs Edge-Triggered epoll.",
-      "answer": "select() scans O(N), copies fd sets each call, and hits FD_SETSIZE (1024); poll() scans O(N) and copies array each call without the 1024 cap; epoll() uses O(1) kernel ready notifications. LT re-notifies while unread data remains; ET notifies only on state change and requires non-blocking reads drained to EAGAIN plus backpressure."
+      "topic": "DNS Failover ('Failover That Took a Day')",
+      "question": "Why did a DNS health-check failover still break 40% of clients for 19 hours, and how does a proxied L7 load balancer fix it?",
+      "answer": "Downstream recursive resolvers and client stubs cache old A/AAAA records for the TTL (or ignore very short TTLs). A proxied L7 load balancer (e.g., Cloudflare/ALB) keeps the public edge IP stable and steers traffic to healthy origins immediately without waiting on DNS caches."
     },
     {
       "id": "CNNP-CO2-03",
       "co": "CO2",
-      "btl": 3,
-      "topic": "TCP State Machine, 32-bit Wrap & RTO",
-      "question": "Why does TCP have TIME_WAIT (2*MSL), how does Karn's algorithm work, and compute RTO when SRTT=100ms, RTTVAR=20ms, G=10ms, and R=140ms.",
-      "answer": "TIME_WAIT (2*MSL) handles stray delayed segments from old connections and final ACK loss. Karn's algorithm avoids updating RTT from retransmitted packets due to ambiguity. With alpha=0.125, beta=0.25: SRTT=105ms, RTTVAR=25ms, RTO = 105 + max(10, 100) = 205ms."
+      "btl": 4,
+      "topic": "C10K: select vs poll vs epoll/kqueue & Backpressure",
+      "question": "Compare select(), poll(), and epoll()/kqueue() at 10,000 connections, contrast LT vs ET, and define backpressure.",
+      "answer": "select() scans O(N), copies sets, and caps at FD_SETSIZE=1024; poll() scans O(N) without the 1024 cap; epoll()/kqueue() returns ready fds in O(1). LT re-notifies while ready; ET notifies only on transition and requires non-blocking drain to EAGAIN. Backpressure pauses reads/bounds queues so fast producers don't OOM slow consumers."
     },
     {
       "id": "CNNP-CO2-04",
       "co": "CO2",
+      "btl": 3,
+      "topic": "TCP TIME_WAIT, RTO & Karn's Rule",
+      "question": "Why does TCP use TIME_WAIT (2*MSL), what is Karn's algorithm, and compute RTO for SRTT=100ms, RTTVAR=20ms, G=10ms, R=140ms.",
+      "answer": "TIME_WAIT (2*MSL) absorbs stray delayed segments from old connections and ensures final ACK retransmission. Karn's algorithm skips RTT updates on retransmitted packets due to ambiguity. SRTT = 0.875(100)+0.125(140) = 105ms; RTTVAR = 0.75(20)+0.25(40) = 25ms; RTO = 105 + max(10, 100) = 205ms."
+    },
+    {
+      "id": "CNNP-CO2-05",
+      "co": "CO2",
       "btl": 4,
-      "topic": "Congestion Control, Mathis & TLS 1.3",
-      "question": "Contrast Slow Start and AIMD congestion avoidance, state the Mathis throughput relationship, and name key TLS 1.3 handshake/protocol features.",
-      "answer": "Slow Start grows cwnd exponentially per RTT until ssthresh; AIMD grows ~+1 MSS/RTT and halves cwnd on loss (with Fast Retransmit on 3 dup ACKs). Mathis relates congestion-limited throughput inversely to RTT and sqrt(loss rate). TLS 1.3 uses a 1-RTT handshake (0-RTT with replay risk), forward secrecy, SNI, and ALPN."
+      "topic": "TCP Window Scale ('Transfer at Exactly 13 Mbit/s')",
+      "question": "Why can a 1 Gbit/s link with 40 ms RTT stall at ~13.1 Mbit/s, and when is TCP Window Scaling negotiated?",
+      "answer": "An unscaled 16-bit TCP receive window maxes at 65,535 B -> (65,535 * 8) / 0.040 s = 13.11 Mbit/s (far below the 5 MB BDP). TCP Window Scaling is negotiated ONLY during the initial SYN handshake; if omitted or stripped, the connection is permanently capped."
+    },
+    {
+      "id": "CNNP-CO2-06",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "Congestion Control, Mathis, CUBIC, BBR & ECN",
+      "question": "Contrast Slow Start, AIMD + Fast Retransmit, Mathis bound, CUBIC, BBR, and ECN.",
+      "answer": "Slow Start doubles cwnd/RTT until ssthresh; AIMD adds ~1 MSS/RTT and halves cwnd on loss (Fast Retransmit on 3 dup ACKs). Mathis: Throughput ~ MSS / (RTT * sqrt(p)). CUBIC uses a cubic growth curve for high-BDP paths; BBR models bottleneck BW & min RTT instead of waiting for loss; ECN marks packets before queue overflow."
+    },
+    {
+      "id": "CNNP-CO2-07",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "TLS 1.3 Validation, SNI, ALPN & Interop Gate",
+      "question": "List the key TLS 1.3 handshake features and certificate validation checks, and define the CO2 Interop Gate.",
+      "answer": "TLS 1.3 uses a 1-RTT handshake (0-RTT has replay risk), mandatory forward secrecy, SNI (virtual hostname), and ALPN (negotiates h2/http/1.1 in handshake). Cert validation checks chain to trusted root CA, expiry/validity window, and hostname/SAN match. CO2 Interop Gate: 1 MB bidirectional transfer against an unmodified Linux kernel TCP peer under injected delay and loss."
     },
     {
       "id": "CNNP-CO3-01",
       "co": "CO3",
       "btl": 3,
-      "topic": "VLSM, Summarization & DHCP Relay",
-      "question": "How do VLSM and route summarization work together, and why is a DHCP relay agent needed?",
-      "answer": "VLSM allocates appropriately sized subnets (with growth margin like +60%) so address space isn't wasted; route summarization aggregates contiguous prefixes into a shorter prefix to shrink routing tables. DHCP broadcasts don't cross routers by default, so a DHCP relay forwards requests across L3 subnets to a centralized DHCP server."
+      "topic": "VLSM Allocation & +60% Growth Rule",
+      "question": "Allocate Sales (50), HR (25), IT (10) from 192.168.10.0/24 with a single summary route, and explain how to size a 100-host subnet for +60% growth.",
+      "answer": "Sales /26 (.0-.63, 62 usable), HR /27 (.64-.95, 30 usable), IT /28 (.96-.111, 14 usable); summary = 192.168.10.0/25 (.0-.127). For +60% growth on 100 hosts: ceil(100*1.6)=160 hosts -> needs /24 (254 usable) instead of /25."
     },
     {
       "id": "CNNP-CO3-02",
       "co": "CO3",
+      "btl": 3,
+      "topic": "IPv6 Subnets, Compression & Neighbor Solicitation",
+      "question": "How many /64 subnets fit inside a /48 IPv6 prefix, compress 2001:0db8:abcd:0002:0000:0000:0000:0010, and explain how IPv6 replaces ARP.",
+      "answer": "64 - 48 = 16 subnet bits -> 2^16 = 65,536 /64 subnets (each with 64-bit IID). Compressed: 2001:db8:abcd:2::10 (drop leading zeros, collapse one longest zero run with ::). IPv6 uses multicast Neighbor Solicitation (NDP) instead of broadcast ARP."
+    },
+    {
+      "id": "CNNP-CO3-03",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "DHCP Relay & DNS Zone Types",
+      "question": "Why is a DHCP relay agent required across subnets, and distinguish Forward, Reverse, Primary, Secondary, and Stub DNS zones.",
+      "answer": "DHCP Discover is broadcast and blocked by routers; a DHCP relay forwards it as unicast to the central DHCP server. DNS zones: Forward (name->IP, A/AAAA), Reverse (IP->name, PTR), Primary (read-write master), Secondary (read-only replica), Stub (only SOA/NS/glue pointers)."
+    },
+    {
+      "id": "CNNP-CO3-04",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "LPM, Administrative Distance & DV vs OSPF",
+      "question": "State the 3-step route selection order, explain why OSPF beats RIP for the same prefix, and list 3 DV count-to-infinity mitigations.",
+      "answer": "Order: (1) Longest-Prefix Match, (2) Lower Administrative Distance (OSPF 110 < RIP 120), (3) Lower metric. DV mitigations: split horizon, poison reverse, hold-down / triggered updates. OSPF floods LSAs into a common LSDB and runs Dijkstra SPF for sub-5s convergence."
+    },
+    {
+      "id": "CNNP-CO3-05",
+      "co": "CO3",
       "btl": 4,
-      "topic": "Control vs Data Plane, OSPF, BGP & NAT",
-      "question": "Distinguish control plane from data plane (LPM & ARP), compare DV vs OSPF, and explain BGP policy routing, NAT, and overlay MTU.",
-      "answer": "Control plane builds routing tables; data plane forwards packets via Longest-Prefix Match (LPM), decrements TTL, and resolves L2 MACs via ARP. DV can hit count-to-infinity (mitigated by split horizon, poison reverse, hold-down), whereas OSPF is link-state for fast convergence; route lookup prioritizes LPM, then AD, then metric. BGP applies policy across ASes; NAT conserves IPv4/breaks end-to-end IP; overlays add header overhead that reduces effective MTU."
+      "topic": "Merger Collision ('Merger That Could Not Be Routed')",
+      "question": "Company A uses 10.0.0.0/24..10.0.119.0/24 and Company B uses 10.0.60.0/24..10.0.189.0/24 (3 person-days/segment). Count collisions and compare re-addressing only collisions vs all of B.",
+      "answer": "Collisions are .60 through .119 inclusive = 60 segments (180 person-days vs 390 for all 130 of B). Re-addressing only collisions fragments prefixes and breaks route summarization; moving all of B into 10.1.0.0/16 enables clean single-route summarization."
+    },
+    {
+      "id": "CNNP-CO3-06",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "PAT, FHRP, BGP Dual-Uplink & Overlay MTU",
+      "question": "How do PAT, FHRP (HSRP/VRRP), and BGP prevent dual-uplink black-holing, and what MTU problem do 50 B overlay headers create?",
+      "answer": "PAT shares public IPs via ports; FHRP gives hosts a redundant VIP default gateway; BGP steers outbound/inbound ISP paths via policy (Local Preference, AS-Path prepending) and withdraws dead routes. A 50 B tunnel header shrinks 1500 B MTU to 1450 B, requiring PMTUD (don't block ICMP Type 3 Code 4) and TCP MSS clamping."
     }
   ]
 }

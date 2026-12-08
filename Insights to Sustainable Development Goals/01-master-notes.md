@@ -50,8 +50,8 @@
 ```
 
 * **Synergies vs. Trade-Offs:**
-  * **Synergy:** **SDG 7 (Clean Energy — solar microgrids & PM Ujjwala LPG)** accelerates **SDG 3** (cuts indoor smoke + powers cold chains), **SDG 4** (evening study light/digital classrooms), **SDG 5** (frees women from firewood), and **SDG 13** (cuts emissions).
-  * **Trade-Off:** Coal-powered industrial growth (**SDG 8/9**) degrades **SDG 13** (climate) & **SDG 3** (air quality); chemical-heavy monoculture (**SDG 2**) degrades **SDG 6/15** (water/soil).
+  * **Synergy:** **SDG 7 (Clean Energy — India's highest-scoring SDG: `51 → 96`, 100% Saubhagya electricity, `96.35%` clean cooking LPG+PNG, 10 Cr Ujjwala connections)** accelerates **SDG 3** (cuts indoor smoke + powers cold chains), **SDG 4** (evening study light/digital classrooms), **SDG 5** (frees women from firewood), and **SDG 13** (cuts emissions).
+  * **Trade-Off:** Coal-powered industrial growth (**SDG 8/9**) degrades **SDG 13** (climate) & **SDG 3** (air quality); chemical-heavy monoculture (**SDG 2**) degrades **SDG 6/15** (water/soil); end-of-life solar battery e-waste pressures **SDG 12/15**.
 * **Global Reality Check (UN 2026 Progress):** Only **36%** of SDG targets are on track/modest gains, ~half too slow, **15% regressing**; global annual financing gap in developing nations is **~$4 trillion** (Sevilla Commitment 2025); electricity reached 92% and internet 74%, yet 826M face extreme poverty/hunger and women do 2.5× unpaid care work.
 * **SDG India Index Methodology & Tiers (NITI Aayog / MoSPI NIF):** Tracks **113 indicators** across **16 SDGs** (**Goal 14 excluded** from composite score because it applies only to 9 coastal states). Tiers: **Aspirant (0–49)** · **Performer (50–64)** · **Front Runner (65–99)** · **Achiever (100)**.
 
@@ -61,14 +61,14 @@
 
 ## Verified NITI Aayog SDG India Index 2023–24 Benchmarks (PIB Release ID `2032857`)
 
-* **Overall Trajectory:** India composite score rose **57 (2018) → 66 (2020–21) → 71 (2023–24, Front Runner)**. States range **57–79** (up from 42–69); **32 States/UTs** are Front Runners (10 new entrants including UP, MP, Rajasthan, Odisha, Assam, WB). Fastest gainers (2018–2024): **UP (+25)**, J&K (+21), Uttarakhand (+19).
+* **Overall Trajectory:** India composite score rose **57 (2018) → 66 (2020–21) → 71 (2023–24, Front Runner)**. States range **57–79** (UTs `65–77`); **32 States/UTs** are Front Runners (up from 22; 10 new entrants including UP, MP, Rajasthan, Odisha, Assam, WB). Fastest gainers (2018–2024): **UP (+25)**, J&K (+21), Uttarakhand (+19).
 * **SDG 1 (No Poverty — `60 → 72`, Front Runner):** Multidimensional poverty halved **24.8% (2015–16) → 14.96% (2019–21) → ~11.28% (2022–23)** (**24.8 crore people** lifted out); **4 Cr+** PMAY houses (95.4% pucca/semi-pucca); **₹34 lakh crore** DBT via PMJDY; **99.7%** MGNREGA work offered; 41% households with health scheme coverage.
 * **SDG 2 (Zero Hunger — `Aspirant → Performer`):** **99.01%** NFSA coverage (**80 Cr+** people); rice/wheat yield `2,995 → 3,052.25 kg/ha`; agri GVA/worker `₹0.71L → ₹0.86L`.
-* **SDG 3 (Good Health — `52 → 77`):** **MMR = 97**; **U5MR `36 → 32`**; **93.23%** full child immunization; **97.18%** institutional deliveries; **87.13%** TB notification; **30 Cr+** Ayushman Bharat–PMJAY beneficiaries + **150,000** Ayushman Arogya Mandirs.
-* **SDG 4 (Quality Education):** Elementary **ANER `87.26% → 96.5%`** (14 States/UTs at 100%); **PTR = 18** (beats target 30); **88.65%** schools with electricity & drinking water; **100%** gender parity in Higher Education.
-* **SDG 5 (Gender Equality — `36 → 49`, still Aspirant/borderline!):** Sex ratio at birth `929`; female-to-male regular earnings `0.74 → 0.76`; female-to-male LFPR ratio `0.33 → 0.48`; **88.70%** married women in household decisions; 53.9% women own/use a mobile phone.
+* **SDG 3 (Good Health — `52 → 77`):** **MMR = 97**; **U5MR `36 → 32`**; **93.23%** full child immunization (9–11 months); **97.18%** institutional deliveries; **87.13%** TB notification; **30 Cr+** Ayushman Bharat–PMJAY beneficiaries + **150,000** Ayushman Arogya Mandirs.
+* **SDG 4 (Quality Education):** Elementary **ANER `87.26% → 96.5%`** (14 States/UTs at 100%); **PTR = 18** (beats target 30); **88.65%** schools with electricity & drinking water; **100%** gender parity in Higher Education (18–23 yrs).
+* **SDG 5 (Gender Equality — `36 → 49`, still Aspirant!):** Sex ratio at birth `929`; female-to-male regular earnings `0.74 → 0.76`; female-to-male LFPR ratio `0.33 → 0.48`; **88.70%** married women in 3 household decisions; 53.9% women own/use a mobile phone.
 * **SDG 8 (Decent Work & Growth):** GDP/capita growth `5.88%`; unemployment (15–59 yrs) fell **`6.2% → 3.40%`**; LFPR rose **`53.6% → 61.60%`**; **95.70%** households banked; **55.63%** PMJDY accounts held by women; **43 Cr** PM Mudra loans (`₹22.5L Cr`); 1.4 Cr+ youth trained (Skill India).
-* **SDG 9 (Industry & Infra — `41 → 61`):** **99.70%** PMGSY all-weather rural roads (up from 47.38%); **95.08%** villages with 3G/4G; **97%** mobile data cost drop.
+* **SDG 9 (Industry & Infra — `41 → 61`):** **99.70%** PMGSY all-weather rural roads (up from 47.38%); **93.3%** households own a mobile phone; **95.08%** villages with 3G/4G; **97%** mobile data cost drop.
 * **SDG 10 (Reduced Inequalities):** **45.61%** Panchayati Raj seats held by women; **28.57%** SC/ST in state legislative assemblies.
 
 ---
@@ -83,8 +83,8 @@
 
 ### Q2 · CO2 Scenario (15M): Rural Clean Energy & Wedding-Cake Interlinkages
 *Scenario:* A rural district installs decentralized solar microgrids alongside 100% PM Ujjwala LPG connections across 120 off-grid villages.
-* **(a) [5M · BTL3] Wedding-Cake Mapping:** Draw the 3-tier Wedding Cake (`Biosphere 6,13,14,15 → Society 1–5,7,11,16 → Economy 8,9,10,12`, vertical glue `17`) and place solar microgrids + LPG at the Society/Biosphere interface.
-* **(b) [6M · BTL4] Interlinkage Map (Synergies + Trade-Offs):** Trace 4 quantified synergies from **SDG 7** → **SDG 3** (less indoor smoke + vaccine cold storage), **SDG 4** (evening study + digital classrooms), **SDG 5** (reduces women's 2.5× unpaid firewood drudgery), **SDG 8/9** (micro-enterprise power). Identify 1 realistic trade-off (e.g., end-of-life solar battery e-waste affecting **SDG 12/15** + LPG refill affordability for bottom-decile households).
+* **(a) [5M · BTL3] Wedding-Cake Mapping:** Draw the 3-tier Wedding Cake (`Biosphere 6,13,14,15 → Society 1–5,7,11,16 → Economy 8,9,10,12`, vertical glue `17`) and place solar microgrids + LPG (SDG 7 — India's top-scoring goal at `96`) at the Society/Biosphere interface.
+* **(b) [6M · BTL4] Interlinkage Map (Synergies + Trade-Offs):** Trace 4 quantified synergies from **SDG 7** → **SDG 3** (less indoor smoke + vaccine cold storage), **SDG 4** (evening study + digital classrooms), **SDG 5** (reduces women's 2.5× unpaid firewood drudgery), **SDG 8/9** (micro-enterprise power). Identify 1 realistic trade-off (end-of-life solar battery e-waste affecting **SDG 12/15** + LPG refill affordability for bottom-decile households).
 * **(c) [4M · BTL5] Indicator Tracking & LNOB Safeguards:** Propose 3 measurable district indicators (hours/day uptime, LPG refill rate among bottom 20%, girls' secondary attendance) and targeted refill subsidies so poorest households are not left behind.
 
 ### Q3 · CO3 Scenario (15M): Diagnosing a State's People & Prosperity SDG Gaps

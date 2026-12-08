@@ -1,6 +1,6 @@
 # Cloud Infrastructure and Services — Final Mid-Semester Master Study Guide
 
-> **Standalone Study Guarantee:** Self-contained exam preparation guide covering **100% of Modules M1–M3 (CO1–CO3)** for the **Fri, Dec 18, 2026 Mid-Term Examination** (90 minutes · 45 marks · 3 × 15-mark scenario questions). Grounded in ALL CIS notebook sources including newly uploaded **`CO1_Cloud_Foundations-Notes (1).pdf`**, **`CO1_Cloud_Foundations Updated (2).pptx`**, **`CO 3 PPT -updated.pptx`**, **`Handout-CDIS (7).pdf`**, KLEF CDIS SLM, AWS Well-Architected Framework, SAA-C03 / CLF-C02, CompTIA Cloud+, *Cloud FinOps*, and Cloudflare Load Balancing Docs.
+> **Standalone Study Guarantee:** Self-contained exam preparation guide covering **100% of Modules M1–M3 (CO1–CO3)** for the **Fri, Dec 18, 2026 Mid-Term Examination** (90 minutes · 45 marks · 3 × 15-mark scenario questions). Grounded in ALL CIS notebook sources including uploaded **`CO1_Cloud_Foundations-Notes (1).pdf`**, **`CO1_Cloud_Foundations Updated (2).pptx`**, **`CO 3 PPT -updated.pptx`**, **`Handout-CDIS (7).pdf`**, KLEF CDIS SLM, AWS Well-Architected Framework, SAA-C03 / CLF-C02, CompTIA Cloud+, *Cloud FinOps*, and Cloudflare Load Balancing Docs.
 
 ---
 
@@ -76,31 +76,39 @@ Client ──► DNS (Route 53) ──► Edge CDN + WAF (CloudFront / Cloudflar
 
 * **The Return-Rule Trap (`CO 3 PPT`):** Browser `198.51.100.25:51514` connects to Web Server `10.40.1.20:443`. A stateless NACL allowing only Inbound TCP 443 + Outbound TCP 443 **drops the reply to port `51514`** → checkout timeout! *Fix:* Allow **Outbound TCP `1024–65535` (ephemeral ports)** on the NACL.
 
-## 3. Diagnostic Toolkit (`resolve → route → reach → respond`)
+## 3. Load Balancing, DNS Failover Lower Bound & Diagnostics (`resolve → route → reach → respond`)
 
-1. **Resolve:** Does DNS return the expected IP? (`nslookup`, `dig`, check Route 53 Public vs Private Hosted Zones & client-side TTL caching—measure DNS failover *from a client, not the console!*).
-2. **Route:** Does the subnet route table point to IGW / NAT / Endpoint / Peering with no overlapping CIDR?
-3. **Reach:** Does TCP port accept connections? (**Key Cloud+ Rule:** *"Connection refused means you arrived and were told no [app/port closed]; timeout means nothing answered [SG/NACL/route black hole]!"*). Inspect **VPC Flow Logs** (`ACCEPT`/`REJECT`) and **AWS Reachability Analyzer**.
-4. **Respond:** Does the app/service return valid HTTP/API data? *(e.g., `aws s3 ls` returning **`AccessDenied`** = IAM/bucket policy fault; **`timeout`** = network/route/SG/NACL/endpoint fault!).*
+* **DNS Failover Lower Bound (Session 10 & Cloudflare Docs):**
+  $$\text{Worst-Case DNS Failover Time} \ge (\text{Health Check Interval} \times \text{Unhealthy Threshold}) + \text{DNS Record TTL}$$
+  *(Example: 30 s interval × 3 retries + 300 s TTL = **390 s minimum**, or longer if downstream resolvers ignore short TTLs! Proxied L7 Load Balancers keep the edge IP constant and eliminate DNS-cache failover lag.)*
+* **Four-Step Diagnostic Order:**
+  1. **Resolve:** `nslookup` / `dig` from a **client** (check Public vs Private Hosted Zones & cached TTL).
+  2. **Route:** Verify route tables (IGW / NAT / Endpoint / Peering; zero overlapping CIDRs).
+  3. **Reach:** **Key Cloud+ Rule:** *"Connection refused means you arrived and were told no [app/port closed]; timeout means nothing answered [SG/NACL/route black hole]!"* Inspect **VPC Flow Logs** (`ACCEPT`/`REJECT`) and **AWS Reachability Analyzer**.
+  4. **Respond:** Check HTTP/API response *(e.g., `aws s3 ls` **`AccessDenied`** = IAM/bucket policy fault; **`timeout`** = network/route/SG/NACL/endpoint fault!).*
 
 ---
 
-# KL University Official Solved Scenario Bank (Uploaded CO1 & CO3 Problems)
+# KL University Official Solved Scenario Bank (CO1–CO3 · 3 × 15M Blueprint)
 
-### CO1 Solved Numerical & Case Scenarios (from `CO1_Cloud_Foundations-Notes (1).pdf`)
-1. **Breakeven CapEx vs. Cloud (15M-style):** Server CapEx `$250,000` + `$0.60/hr` power/maint vs Cloud `$30.60/hr` on-demand (`730 hrs/mo`).
-   * **(a) 24h/day:** Hourly cloud premium $= \$30.60 - \$0.60 = \$30.00/\text{hr} \implies \frac{250,000}{30} = \mathbf{8,333.3\text{ hours}} = \frac{8333.3}{730} = \mathbf{11.42\text{ months}}$.
-   * **(b) 12h/day (cloud stopped 12h/day):** At `365 active hrs/mo` (if `$0.60/hr` active only) = $\mathbf{22.83\text{ months}}$; if on-prem burns `$0.60 × 24 = $14.40/day` vs cloud `$30.60 × 12 = $367.20/day` (net `$352.80/day`), breakeven = $250,000 / 352.80 = 708.6\text{ days} \approx \mathbf{23.3\text{ months}}$.
-2. **4-Year TCO Crossover:** On-prem `$1.2M/yr` vs Cloud `$0.9M/yr + $0.6M` one-time migration:
-   * Yr 1: `$1.2M` vs `$1.5M` · Yr 2: `$2.4M` vs `$2.4M` (**breakeven end of Yr 2**) · **Yr 3: `$3.6M` vs `$3.3M` (Cloud becomes cheaper in Year 3!)** · Yr 4: `$4.8M` vs `$4.2M`.
-3. **Distributed Trace Critical Path:** Gateway `120 ms` → Order `180 ms` → Parallel `{Payment 900 ms, Inventory 350 ms}` → DB `250 ms` after both complete:
-   * End-to-end latency = $120 + 180 + \max(900, 350) + 250 = \mathbf{1,450\text{ ms}}$. Critical path = **`Gateway → Order → Payment → DB`** (optimizing Inventory saves 0 ms!).
-4. **EC2 Unpatched OS Compromise:** Shared Responsibility misattribution — on IaaS (EC2), guest OS patching belongs to the **Customer** (along with runtime, app, SG/NACL, IAM, data). Four preventive controls: automated patch orchestration (SSM Patch Manager), immutable golden AMIs in CI/CD, least-privilege SGs/no public SSH, and vulnerability scanning (Inspector) + GuardDuty.
+### Q1 · CO1 Solved Scenarios (`CO1_Cloud_Foundations-Notes (1).pdf`)
+1. **Breakeven CapEx vs. Cloud:** Server CapEx `$250,000` + `$0.60/hr` power/maint vs Cloud `$30.60/hr` (`730 hrs/mo`):
+   * **(a) 24h/day:** Net premium = `$30.60 - $0.60 = $30.00/hr` $\implies \frac{250,000}{30} = \mathbf{8,333.3\text{ hrs}} = \mathbf{11.42\text{ months}}$.
+   * **(b) 12h/day (cloud stopped 12h/day):** `365 active hrs/mo` → $\mathbf{22.83\text{ months}}$ (or if on-prem burns `$14.40/day` 24/7 vs cloud `$367.20/day` for 12h, net `$352.80/day` → `708.6 days ≈ 23.3 months`).
+2. **4-Year TCO Crossover:** On-prem `$1.2M/yr` vs Cloud `$0.9M/yr + $0.6M` migration: Yr1 `$1.2M vs $1.5M` · Yr2 `$2.4M vs $2.4M` (breakeven) · **Yr3 `$3.6M vs $3.3M` (Cloud cheaper in Year 3!)** · Yr4 `$4.8M vs $4.2M`.
+3. **Distributed Trace Critical Path:** Gateway `120 ms` → Order `180 ms` → Parallel `{Payment 900 ms, Inventory 350 ms}` → DB `250 ms`:
+   * End-to-end = $120 + 180 + \max(900, 350) + 250 = \mathbf{1,450\text{ ms}}$; critical path = **`Gateway → Order → Payment → DB`**.
+4. **EC2 Unpatched OS Compromise:** Customer responsibility on IaaS; 4 controls: SSM Patch Manager, immutable golden AMIs, least-privilege SGs (no public SSH), Inspector + GuardDuty.
 
-### CO3 Solved Networking Scenarios (from `CO 3 PPT -updated.pptx`)
-1. **CIDR Overlap Check (`10.0.0.0/16`):**
-   * S1 `10.0.1.0/25` (`10.0.1.0–.127`, 128 total, 123 AWS usable) · S2 `10.0.1.128/25` (`10.0.1.128–.255`, no overlap) · S3 `10.0.2.0/26` (`10.0.2.0–.63`, 64 total, 59 AWS usable) · S4 `10.0.2.32/27` (`10.0.2.32–.63`) → **S3 and S4 OVERLAP!** Fix: move S4 to `10.0.2.64/27`.
-2. **500 GB/mo S3 Reads + College Portal (8,000 Students) + DB Isolation:**
-   * Span 2 AZs (`10.40.1.0/24`, `10.40.2.0/24` Public for ALB+NAT; `10.40.11.0/24`, `10.40.12.0/24` Private App; `10.40.21.0/24`, `10.40.22.0/24` Private DB).
-   * Attach free **S3 Gateway VPC Endpoint** to private route tables → keeps 500 GB/mo S3 reads off NAT Gateway ($0 NAT processing fee, private AWS backbone).
-   * **DB Tier SG:** Allow inbound DB port (`5432/3306`) **strictly from `App-SG` ID** (never `0.0.0.0/0`); NACL is optional defense-in-depth unless explicitly denying a rogue CIDR.
+### Q2 · CO2 Solved Scenario (15M): *"Break-Fix 2 — It Will Not Scale"* + FinOps SP Trap (`Handout-CDIS` Session 8)
+*Scenario:* A flash-sale API peaking at `2,400 RPS` (`c7i.xlarge` handles `600 RPS` at 70% CPU) must survive losing 1 full AZ across 3 AZs. During the sale, the ASG stalls at 2 instances despite 95% CPU, a Lambda payment webhook spikes latency on cold bursts, and a newly purchased Compute Savings Plan only saves 17% instead of 70%.
+* **(a) [5M · BTL3] 3-AZ N+1 Sizing Arithmetic:** Active needed = `ceil(2400 / 600) = 4`; surviving 1 AZ failure means 2 remaining AZs carry all 4 → `per_AZ = ceil(4 / 2) = 2` → **6 total instances** (`3 × 2`).
+* **(b) [6M · BTL4] Break-Fix 2 Diagnosis ("It Will Not Scale"):** Audit 5 evidence dimensions: (1) **ASG `max_size` / AWS vCPU quota ceiling** capping fleet at 2, (2) **Instance warm-up / cooldown** too long for sudden bursts, (3) **Subnet IP exhaustion** preventing launches in an AZ, (4) **Stateful local sessions** preventing horizontal scale-out (externalize to Redis), (5) **Lambda cold starts** → enable provisioned concurrency, shrink bundle, move DB/SDK init outside handler.
+* **(c) [4M · BTL5] FinOps Savings Plan & Spot Fix:** Move the Compute SP to a dedicated payer/EC2 account so it covers high-discount steady-state EC2 (up to 75% off) before low-discount Lambda (~17% off); offload asynchronous post-sale invoice/analytics batch jobs to **Spot instances** (up to 90% off, checkpointed for 2-min reclaim).
+
+### Q3 · CO3 Solved Scenarios (`CO 3 PPT -updated.pptx`)
+1. **CIDR Overlap Check (`10.0.0.0/16`):** S1 `10.0.1.0/25` (`.0–.127`, 123 usable), S2 `10.0.1.128/25` (`.128–.255`), S3 `10.0.2.0/26` (`.0–.63`, 59 usable), S4 `10.0.2.32/27` (`.32–.63`) → **S3 & S4 OVERLAP!** Fix: move S4 to `10.0.2.64/27`.
+2. **500 GB/mo S3 Reads + Checkout NACL Timeout + DB Isolation:**
+   * 2-AZ VPC (`10.40.1.0/24`, `10.40.2.0/24` Public ALB+NAT; `10.40.11.0/24`, `10.40.12.0/24` Private App; `10.40.21.0/24`, `10.40.22.0/24` Private DB).
+   * Attach free **S3 Gateway VPC Endpoint** to private route tables ($0 NAT data-processing fee).
+   * Fix NACL checkout timeout by allowing **Outbound TCP `1024–65535`** (stateless return-rule trap); chain DB SG inbound strictly from `App-SG` ID; note that Azure NSGs and GCP VPC Firewalls are stateful (not stateless NACL clones).

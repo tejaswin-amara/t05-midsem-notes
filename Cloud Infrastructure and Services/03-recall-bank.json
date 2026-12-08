@@ -56,9 +56,9 @@
       "id": "CIS-CO2-01",
       "co": "CO2",
       "btl": 3,
-      "topic": "Auto-Scaling: 4 Policies & Warm-Up vs Ramp Trap",
-      "question": "Compare the 4 auto-scaling policies, explain why reactive scaling fails when warm-up (3 min) > ramp (1 min), and explain the holiday-return cascading health-check outage.",
-      "answer": "Target Tracking (hold CPU ~50%, default), Step Scaling (alarm thresholds), Scheduled (known calendar spikes like results day), Predictive (ML on >=1 day history). When warm-up > ramp, no reactive policy wins — use Scheduled/Predictive scaling, Warm Pool, or pre-baked AMI. Deep dependency health checks fail during saturation, causing ASG to terminate healthy VMs and bottleneck provisioning."
+      "topic": "Auto-Scaling: 4 Policies, Availability-First & Warm-Up Trap",
+      "question": "Compare the 4 auto-scaling policies, explain Target Tracking's availability-first rule, and explain why reactive scaling fails when warm-up (3 min) > ramp (1 min).",
+      "answer": "Target Tracking (thermostat; scales out if ANY policy triggers and rounds fractional VMs up, scales in only if ALL agree), Step Scaling, Scheduled (known calendar spikes), Predictive (ML >=1 day). When warm-up > ramp, no reactive policy wins — use Scheduled/Predictive scaling, Warm Pool, or pre-baked AMI. Avoid deep dependency health checks that cause cascading terminations."
     },
     {
       "id": "CIS-CO2-02",
@@ -96,9 +96,9 @@
       "id": "CIS-CO3-01",
       "co": "CO3",
       "btl": 3,
-      "topic": "CIDR Formulas & The AWS 5-IP Reservation Rule",
-      "question": "Write total, traditional usable, and AWS cloud usable IP formulas; name the 5 AWS reserved IPs; and give AWS usable counts for /24, /25, /26, /27, /28, and /30.",
-      "answer": "H = 32-P; Total = 2^H; Trad = 2^H - 2; AWS = 2^H - 5 (reserves .0 network, .1 VPC router, .2 DNS, .3 future use, and broadcast). AWS usable: /24=251, /25=123, /26=59, /27=27, /28=11, /30=-1 (unusable in AWS!)."
+      "topic": "CIDR Formulas & Tri-Cloud Subnet Reservations/Minimums",
+      "question": "Compare subnet IP reservations and minimum allowed prefix sizes across AWS, Azure, and GCP, and state AWS usable counts for /24, /25, /26, /27, /28, and /29.",
+      "answer": "AWS reserves 5 IPs (.0 net, .1 router, .2 DNS, .3 future, broadcast) with min /28 (11 usable; /29 and /30 are REJECTED outright!). Azure reserves 5 IPs with min /29 (3 usable). GCP reserves 4 IPs (first 2 + last 2) with min /29 (4 usable; /24=252). AWS usable: /24=251, /25=123, /26=59, /27=27, /28=11."
     },
     {
       "id": "CIS-CO3-02",
@@ -128,9 +128,9 @@
       "id": "CIS-CO3-05",
       "co": "CO3",
       "btl": 4,
-      "topic": "NACL Numbered Rule Evaluation & Return-Rule Trap",
-      "question": "How are NACL rules evaluated (including default vs custom NACL), and trace why allowing only Inbound+Outbound TCP 443 breaks browser 198.51.100.25:51514 checkout.",
-      "answer": "NACLs are stateless subnet filters evaluated in ascending rule-number order (first match wins, implicit * DENY at bottom; default NACL allows all, custom NACL denies all). Server replies go from port 443 to client ephemeral port 51514, which hits * DENY unless Outbound TCP 1024-65535 is explicitly allowed."
+      "topic": "NACL Evaluation, Limitations & Return-Rule Trap",
+      "question": "How are NACL rules evaluated (including rule range & services NACLs cannot block), and trace why allowing only Inbound+Outbound TCP 443 breaks browser 198.51.100.25:51514 checkout.",
+      "answer": "Stateless subnet filters numbered 1-32766 evaluated ascending (first match wins, implicit * DENY; cannot block AWS DNS .2, DHCP, IMDS, or VPC router). Server replies go from port 443 to client ephemeral port 51514, which hits * DENY unless Outbound TCP 1024-65535 is explicitly allowed."
     },
     {
       "id": "CIS-CO3-06",

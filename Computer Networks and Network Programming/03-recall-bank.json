@@ -2,7 +2,7 @@
   "subject": "Computer Networks and Network Programming",
   "exam": "Mid-Term Examination (Wed, Dec 16, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 18,
+  "total_cards": 20,
   "cards": [
     {
       "id": "CNNP-CO1-01",
@@ -17,8 +17,8 @@
       "co": "CO1",
       "btl": 3,
       "topic": "Hyderabad-Bengaluru Encapsulation Numerical",
-      "question": "For a 12,000 B file with 1500 B MTU, L4=20 B, L3=20 B, L2=18 B: compute packets sent, header overhead/packet, and total wire bytes.",
-      "answer": "Payload/pkt = 1460 B; packets = ceil(12000/1460) = 9 (8x1460 + 1x320). Overhead/pkt = 20+20+18 = 58 B. Total wire bytes = 12,000 + 9*58 = 12,522 B (4.17% overhead)."
+      "question": "For a 12,000 B file with 1500 B MTU, L4=20 B, L3=20 B, L2=18 B: compute packets sent, header overhead/packet, total wire bytes, and overhead percentage.",
+      "answer": "Payload/pkt = 1460 B; packets = ceil(12000/1460) = 9 (8x1460 + 1x320; last frame 378 B >= 64 B Ethernet min). Overhead/pkt = 20+20+18 = 58 B (total headers = 522 B). Total wire bytes = 12,522 B (4.17% of total wire bytes / 4.35% over app payload)."
     },
     {
       "id": "CNNP-CO1-03",
@@ -40,9 +40,9 @@
       "id": "CNNP-CO1-05",
       "co": "CO1",
       "btl": 4,
-      "topic": "Bufferbloat ('Dashboard Green All Night') & Tail Percentiles",
-      "question": "Compute the standing queueing delay of a 200-packet (1500 B) buffer on a 10 Mbit/s link, and explain why 0% loss and high throughput hide user pain.",
-      "answer": "Standing delay = (200 * 1500 * 8 bits) / 10e6 bps = 2.4 Mbit / 10 Mbps = 240 ms. Oversized buffers absorb bursts at 0% loss while keeping queues full, inflating p99 latency and jitter (p99 - p50) even while average utilization/loss dashboards stay green."
+      "topic": "Bufferbloat ('Dashboard Green All Night') & AQM Fix",
+      "question": "Compute the standing queueing delay of a 200-packet (1500 B) buffer on a 10 Mbit/s link, explain why 0% loss hides user pain, and name the real fix.",
+      "answer": "Standing delay = (200 * 1500 * 8 bits) / 10e6 bps = 2.4 Mbit / 10 Mbps = 240 ms. Oversized buffers absorb bursts at 0% loss while keeping queues full, inflating p99 latency and jitter (p99 - p50) even while dashboards stay green. Fix: Active Queue Management (RED, CoDel, FQ-CoDel) — NOT adding buffer memory!"
     },
     {
       "id": "CNNP-CO2-01",
@@ -56,12 +56,20 @@
       "id": "CNNP-CO2-02",
       "co": "CO2",
       "btl": 4,
+      "topic": "Server vs Network Timeouts PBQ ('Service Fine Until It Wasn't')",
+      "question": "Users see intermittent timeouts while server CPU, RAM, and app errors look normal. State the 3 checks that isolate server vs network faults.",
+      "answer": "(1) Capture simultaneously at client & server (SYN reaches server + SYN-ACK sent but never arrives = return path; handshake finishes + nothing follows = server fault). (2) Read accept-queue & listen-overflow counters (ss -lnt) — discarded handshakes look like packet loss to clients. (3) Check firewall/NAT connection-tracking (conntrack) table utilization — a full table drops new connections while existing ones continue."
+    },
+    {
+      "id": "CNNP-CO2-03",
+      "co": "CO2",
+      "btl": 4,
       "topic": "DNS Failover ('Failover That Took a Day')",
       "question": "Why did a DNS health-check failover still break 40% of clients for 19 hours, and how does a proxied L7 load balancer fix it?",
       "answer": "Downstream recursive resolvers and client stubs cache old A/AAAA records for the TTL (or ignore very short TTLs). A proxied L7 load balancer (e.g., Cloudflare/ALB) keeps the public edge IP stable and steers traffic to healthy origins immediately without waiting on DNS caches."
     },
     {
-      "id": "CNNP-CO2-03",
+      "id": "CNNP-CO2-04",
       "co": "CO2",
       "btl": 4,
       "topic": "C10K: select vs poll vs epoll/kqueue & Backpressure",
@@ -69,31 +77,31 @@
       "answer": "select() scans O(N), copies sets, and caps at FD_SETSIZE=1024; poll() scans O(N) without the 1024 cap; epoll()/kqueue() returns ready fds in O(1). LT re-notifies while ready; ET notifies only on transition and requires non-blocking drain to EAGAIN. Backpressure pauses reads/bounds queues so fast producers don't OOM slow consumers."
     },
     {
-      "id": "CNNP-CO2-04",
-      "co": "CO2",
-      "btl": 3,
-      "topic": "TCP TIME_WAIT, RTO & Karn's Rule",
-      "question": "Why does TCP use TIME_WAIT (2*MSL), what is Karn's algorithm, and compute RTO for SRTT=100ms, RTTVAR=20ms, G=10ms, R=140ms.",
-      "answer": "TIME_WAIT (2*MSL) absorbs stray delayed segments from old connections and ensures final ACK retransmission. Karn's algorithm skips RTT updates on retransmitted packets due to ambiguity. SRTT = 0.875(100)+0.125(140) = 105ms; RTTVAR = 0.75(20)+0.25(40) = 25ms; RTO = 105 + max(10, 100) = 205ms."
-    },
-    {
       "id": "CNNP-CO2-05",
       "co": "CO2",
-      "btl": 4,
-      "topic": "TCP Window Scale ('Transfer at Exactly 13 Mbit/s')",
-      "question": "Why can a 1 Gbit/s link with 40 ms RTT stall at ~13.1 Mbit/s, and when is TCP Window Scaling negotiated?",
-      "answer": "An unscaled 16-bit TCP receive window maxes at 65,535 B -> (65,535 * 8) / 0.040 s = 13.11 Mbit/s (far below the 5 MB BDP). TCP Window Scaling is negotiated ONLY during the initial SYN handshake; if omitted or stripped, the connection is permanently capped."
+      "btl": 3,
+      "topic": "TCP TIME_WAIT, RTO (RFC 6298) & Karn's Rule",
+      "question": "Why does TCP use TIME_WAIT (2*MSL), what is Karn's algorithm, and compute RTO for SRTT=100ms, RTTVAR=20ms, G=10ms, R=140ms.",
+      "answer": "TIME_WAIT (2*MSL) absorbs stray delayed segments from old connections and ensures final ACK retransmission. Karn's algorithm skips RTT updates on retransmitted packets due to ambiguity. SRTT = 0.875(100)+0.125(140) = 105ms; RTTVAR = 0.75(20)+0.25(40) = 25ms; RTO = 105 + max(10, 100) = 205ms."
     },
     {
       "id": "CNNP-CO2-06",
       "co": "CO2",
       "btl": 4,
-      "topic": "Congestion Control, Mathis, CUBIC, BBR & ECN",
-      "question": "Contrast Slow Start, AIMD + Fast Retransmit, Mathis bound, CUBIC, BBR, and ECN.",
-      "answer": "Slow Start doubles cwnd/RTT until ssthresh; AIMD adds ~1 MSS/RTT and halves cwnd on loss (Fast Retransmit on 3 dup ACKs). Mathis: Throughput ~ MSS / (RTT * sqrt(p)). CUBIC uses a cubic growth curve for high-BDP paths; BBR models bottleneck BW & min RTT instead of waiting for loss; ECN marks packets before queue overflow."
+      "topic": "TCP Window Scale (RFC 7323) — 'Transfer at 13 Mbit/s'",
+      "question": "Why can a 1 Gbit/s link with 40 ms RTT stall at ~13.1 Mbit/s, and when is TCP Window Scaling negotiated?",
+      "answer": "An unscaled 16-bit TCP receive window maxes at 65,535 B -> (65,535 * 8) / 0.040 s = 13.11 Mbit/s (far below the 5 MB BDP). TCP Window Scaling (RFC 7323) is negotiated ONLY during the initial SYN handshake; if omitted or stripped, the connection is permanently capped."
     },
     {
       "id": "CNNP-CO2-07",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "Congestion Control, Mathis Unfairness, CUBIC, BBR & ECN",
+      "question": "Contrast Slow Start, AIMD + Fast Retransmit, Mathis RTT unfairness, CUBIC, BBR, and ECN.",
+      "answer": "Slow Start doubles cwnd/RTT until ssthresh; AIMD adds ~1 MSS/RTT and halves cwnd on loss (Fast Retransmit on 3 dup ACKs). Mathis: Throughput ~ MSS / (RTT * sqrt(p)) -> a 10ms flow takes ~10x bandwidth of a 100ms flow (RTT unfairness!). CUBIC uses cubic growth for high-BDP pipes; BBR models bottleneck BW & min RTT; ECN marks packets before queue overflow."
+    },
+    {
+      "id": "CNNP-CO2-08",
       "co": "CO2",
       "btl": 4,
       "topic": "TLS 1.3 Validation, SNI, ALPN & Interop Gate",
@@ -130,10 +138,18 @@
       "btl": 3,
       "topic": "LPM, Administrative Distance & DV vs OSPF",
       "question": "State the 3-step route selection order, explain why OSPF beats RIP for the same prefix, and list 3 DV count-to-infinity mitigations.",
-      "answer": "Order: (1) Longest-Prefix Match, (2) Lower Administrative Distance (OSPF 110 < RIP 120), (3) Lower metric. DV mitigations: split horizon, poison reverse, hold-down / triggered updates. OSPF floods LSAs into a common LSDB and runs Dijkstra SPF for sub-5s convergence."
+      "answer": "Order: (1) Longest-Prefix Match, (2) Lower Administrative Distance (OSPF 110 < RIP 120), (3) Lower metric. DV mitigations: split horizon, poison reverse, hold-down / triggered updates. OSPF (RFC 2328) floods LSAs into a common LSDB and runs Dijkstra SPF for sub-5s convergence."
     },
     {
       "id": "CNNP-CO3-05",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "'The Summary That Was Never Advertised'",
+      "question": "Why does an OSPF ABR or BGP router sometimes refuse to advertise a configured summary route, and why is a Null0 discard route installed with summaries?",
+      "answer": "OSPF/BGP only advertises a summary prefix if at least one more-specific constituent route is active in its RIB/area (wrong area boundary, mismatched prefix mask, or missing active subnet suppresses the summary!). A local Null0 discard route drops packets destined to unallocated holes inside the summary instead of bouncing them back to a default route in a routing loop."
+    },
+    {
+      "id": "CNNP-CO3-06",
       "co": "CO3",
       "btl": 4,
       "topic": "Merger Collision ('Merger That Could Not Be Routed')",
@@ -141,7 +157,7 @@
       "answer": "Collisions are .60 through .119 inclusive = 60 segments (180 person-days vs 390 for all 130 of B). Re-addressing only collisions fragments prefixes and breaks route summarization; moving all of B into 10.1.0.0/16 enables clean single-route summarization."
     },
     {
-      "id": "CNNP-CO3-06",
+      "id": "CNNP-CO3-07",
       "co": "CO3",
       "btl": 4,
       "topic": "PAT, FHRP, BGP Dual-Uplink & Overlay MTU",

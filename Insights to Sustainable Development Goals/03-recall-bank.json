@@ -2,7 +2,7 @@
   "subject": "Insights to Sustainable Development Goals",
   "exam": "Mid-Term Examination (Tue, Dec 15, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 12,
+  "total_cards": 14,
   "cards": [
     {
       "id": "ISDG-CO1-01",
@@ -16,9 +16,9 @@
       "id": "ISDG-CO1-02",
       "co": "CO1",
       "btl": 2,
-      "topic": "Planetary Boundaries & Weak vs Strong Sustainability",
-      "question": "Define Planetary Boundaries, contrast Weak vs Strong Sustainability, and distinguish Relative vs Absolute Decoupling.",
-      "answer": "Planetary Boundaries define 9 Earth-system thresholds for a safe operating space before irreversible tipping points. Weak sustainability assumes manufactured capital can substitute natural capital; Strong sustainability treats critical natural capital as irreplaceable. Relative decoupling = emissions grow slower than GDP; Absolute decoupling = emissions fall while GDP grows."
+      "topic": "Planetary Boundaries (7/9 Transgressed) & Weak vs Strong Sustainability",
+      "question": "Define Planetary Boundaries, state how many of the 9 boundaries are transgressed (including the 7th added in 2025), and contrast Weak vs Strong Sustainability.",
+      "answer": "Planetary Boundaries define 9 Earth-system thresholds for humanity's safe operating space. By 2025-2026, 7 of 9 are transgressed — Ocean Acidification was assessed as the 7th transgressed boundary in 2025 (only atmospheric aerosols and stratospheric ozone remain within safe limits). Weak sustainability assumes manufactured capital substitutes natural capital; Strong sustainability treats critical natural capital as irreplaceable."
     },
     {
       "id": "ISDG-CO1-03",
@@ -64,41 +64,57 @@
       "id": "ISDG-CO3-01",
       "co": "CO3",
       "btl": 4,
-      "topic": "SDG India Index 2023-24 Overall & SDG 1/2",
-      "question": "Give India's overall SDG score trajectory (2018-2024), Front Runner count, fastest-moving state, and key SDG 1 & SDG 2 benchmarks.",
-      "answer": "Overall: 57 (2018) -> 66 (2020-21) -> 71 (2023-24); States 57-79; 32 Front Runners (+10 new); fastest mover UP (+25). SDG 1 (60->72): MPI 24.8%->14.96%->11.28% (24.8 Cr lifted), 4 Cr+ PMAY, ₹34L Cr DBT, 99.7% MGNREGA. SDG 2 (Aspirant->Performer): 99.01% NFSA (80 Cr+), 3,052 kg/ha grain yield."
+      "topic": "SDG India Index 2023-24 Overall & State Extremes",
+      "question": "Give India's overall SDG score trajectory (2018-2024), top/lowest states and UT, Front Runner count, and fastest-moving state.",
+      "answer": "Overall: 57 (2018) -> 66 (2020-21) -> 71 (2023-24). Top States: Kerala & Uttarakhand (79); Top UT: Chandigarh (77); Lowest States: Bihar (57), Jharkhand (62). 32 States/UTs are Front Runners (+10 new). Fastest mover (2018-24): Uttar Pradesh (+25), followed by J&K (+21) and Uttarakhand (+19)."
     },
     {
       "id": "ISDG-CO3-02",
       "co": "CO3",
       "btl": 4,
-      "topic": "India SDG 3 (Health) & SDG 4 (Education) Benchmarks",
-      "question": "Cite India's verified 2023-24 benchmarks for SDG 3 (Good Health) and SDG 4 (Quality Education).",
-      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 87.13% TB notification, 30 Cr+ Ayushman Bharat-PMJAY beneficiaries & 150k Ayushman Arogya Mandirs. SDG 4: elementary ANER 87.26%->96.5%, PTR 18 (beats 30), 88.65% schools with electricity+water, 100% higher-ed gender parity."
+      "topic": "SDG 1 (No Poverty) & SDG 2 (Hidden Hunger / NFHS-5)",
+      "question": "Cite India's verified SDG 1 and SDG 2 benchmarks, and explain with NFHS-5 anemia data why SDG 2 lags despite 99.01% NFSA coverage.",
+      "answer": "SDG 1 (60->72): MPI 24.8%->14.96%->11.28% (24.8 Cr lifted), 4 Cr+ PMAY, ₹34L Cr DBT, 99.7% MGNREGA. SDG 2 (Aspirant->Performer): 99.01% NFSA (80 Cr+), 3,052 kg/ha grain yield. Yet per NFHS-5, 57% of women (15-49 yrs) and 67.1% of children (6-59 mo) are anemic — calorie-focused grain coverage alone does not fix micronutrient deficiency."
     },
     {
       "id": "ISDG-CO3-03",
       "co": "CO3",
       "btl": 4,
-      "topic": "Lagging SDG 5 (Gender Equality) Analysis",
-      "question": "Why does SDG 5 remain in the Aspirant tier in India (score 49), and what key indicators track its progress?",
-      "answer": "SDG 5 improved from 36 (2018) to 49 (2023-24) — 1 point short of Performer. Indicators: sex ratio at birth 929, female-to-male regular earnings 0.74->0.76, female-to-male LFPR 0.33->0.48, 53.9% women own/use mobile phones, 88.7% married women in household decisions; lags due to unpaid care, safety, and formal job barriers."
+      "topic": "India SDG 3 (Health) & SDG 4 (Education Quality Gap)",
+      "question": "Cite India's verified 2023-24 benchmarks for SDG 3 and SDG 4 (including Goal 4's score of 61 and its core bottleneck).",
+      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 30 Cr+ Ayushman Bharat-PMJAY & 150k Ayushman Arogya Mandirs. SDG 4 (score 61, +4, Performer): elementary ANER 96.5%, PTR 18 (beats 30), 100% higher-ed parity — access is high, so learning quality is the primary bottleneck."
     },
     {
       "id": "ISDG-CO3-04",
       "co": "CO3",
       "btl": 4,
-      "topic": "India SDG 8, SDG 9 & SDG 10 Benchmarks",
-      "question": "Cite India's verified 2023-24 benchmarks across SDG 8 (Decent Work), SDG 9 (Infra), and SDG 10 (Reduced Inequalities).",
-      "answer": "SDG 8: unemployment down 6.2%->3.40%, LFPR up 53.6%->61.60%, 95.7% households banked, 55.63% PMJDY accounts held by women, 43 Cr Mudra loans (₹22.5L Cr). SDG 9 (41->61): 99.70% PMGSY rural roads, 95.08% villages 3G/4G, 97% data cost drop. SDG 10: 45.61% women in PRIs, 28.57% SC/ST in state assemblies."
+      "topic": "Lagging SDG 5 (Sole National Goal Below 50)",
+      "question": "Which single SDG remains below 50 nationally in India (2023-24), and what key indicators explain its lag?",
+      "answer": "SDG 5 (Gender Equality) is the ONLY goal nationally below 50 (36 in 2018 -> 49 in 2023-24, Aspirant). Indicators: sex ratio at birth 929, female-to-male regular earnings 0.74->0.76, female-to-male LFPR 0.33->0.48, 53.9% women own/use mobile phones, 88.7% household decisions — held back by unpaid care, safety, and formal workforce barriers."
     },
     {
       "id": "ISDG-CO3-05",
       "co": "CO3",
+      "btl": 4,
+      "topic": "SDG 10 — The ONLY Goal That Declined (67 -> 65)",
+      "question": "Which single SDG saw a score DECREASE in SDG India Index 2023-24, what were its scores, and what structural trend does it signal?",
+      "answer": "Goal 10 (Reduced Inequalities) was the ONLY goal to decrease, dropping from 67 (2020-21) to 65 (2023-24). Despite 45.61% women in Panchayati Raj and 28.57% SC/ST state assembly representation, wealth concentration and lower-spectrum employment/gender workforce gaps pulled the score down."
+    },
+    {
+      "id": "ISDG-CO3-06",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "India SDG 8 (Decent Work) & SDG 9 (Infra)",
+      "question": "Cite India's verified 2023-24 benchmarks across SDG 8 and SDG 9.",
+      "answer": "SDG 8: GDP/capita growth 5.88%, unemployment down 6.2%->3.40%, LFPR up 53.6%->61.60%, 95.7% households banked, 55.63% PMJDY accounts held by women, 43 Cr Mudra loans (₹22.5L Cr). SDG 9 (41->61): 99.70% PMGSY all-weather rural roads, 93.3% mobile ownership, 95.08% villages 3G/4G, 97% mobile data cost drop."
+    },
+    {
+      "id": "ISDG-CO3-07",
+      "co": "CO3",
       "btl": 5,
       "topic": "State Gap Intervention (SDG 2 & SDG 5)",
       "question": "A Front-Runner state on SDG 1/3 lags on SDG 2 (52) and SDG 5 (46). Diagnose the structural gap and design a coupled multi-SDG intervention.",
-      "answer": "99% NFSA grain calories alone don't fix anemia/stunting (SDG 2), and banking/education parity haven't closed formal female LFPR gaps (SDG 5). Intervention: pair fortified Anganwadi/mid-day meals (SDG 2+4) with women's SHG/Mudra micro-credit, safe rural transit/childcare, and digital upskilling (SDG 5+8+9)."
+      "answer": "99% NFSA grain calories alone leave high anemia/stunting (SDG 2), and banking/education parity haven't closed formal female LFPR gaps (SDG 5). Intervention: pair micronutrient-fortified Anganwadi/mid-day meals (SDG 2+4) with women's SHG/Mudra micro-credit, safe rural transit/childcare, and digital upskilling (SDG 5+8+9+10)."
     }
   ]
 }

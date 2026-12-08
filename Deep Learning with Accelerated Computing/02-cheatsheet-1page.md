@@ -19,13 +19,13 @@
 * **PTQ vs QAT:** **Dynamic PTQ** (on-the-fly activations, FC/RNN) vs **Static PTQ** (calibration set, CNN INT8). If PTQ misses accuracy (e.g. `95%→90% < 94%`), use **QAT** (fake-quantize + **STE** passes grad $\approx 1$ through `round()`).
 * **Pruning & Distillation:** **Structured** (drop filters/heads → immediate GPU speedup) vs **Unstructured** (needs **2:4 sparse Tensor Cores**). **Distillation:** CE + $T^2\cdot\text{KL}$ soft teacher labels.
 * **5 Official Compression Recipes:** Mobile → Quant+Distill · Autonomous Vehicle → Structured Pruning+Quant+FT · Medical → Mild Struct Prune+Distill · IoT Agri → Distill+INT8 · LLM → Quant.
-* **TensorRT & Triton:** `PyTorch → ONNX → TensorRT` (`trtexec`): **4 Pillars** = Layer Fusion (`Conv+BN+ReLU` → 1 kernel), Precision Opt, Kernel Auto-Selection, Memory Opt. Batching: **Static** · **Triton Dynamic** (`max_queue_delay_microseconds`: ↑throughput, ↑queue delay) · **vLLM Continuous** (iteration-level).
+* **TensorRT & Triton:** `PyTorch → ONNX → TensorRT` (`trtexec`): **4 Pillars** = Layer Fusion (`Conv+BN+ReLU` → 1 kernel), Precision Opt, Kernel Auto-Selection, Memory Opt. Batching: **Static** · **Triton Dynamic** (auto-enabled for TRT when `max_batch_size > 1` & no scheduler set; `max_queue_delay_microseconds` is an upper bound) · **vLLM Continuous** (iteration-level).
 
 ---
 
 ## CO3 · Training Deep Networks (15M)
 * **Autograd:** Dynamic DAG (`grad_fn`), gradients **accumulate (`+=`)** → `zero_grad(set_to_none=True)`. Custom ops = `torch.autograd.Function`.
 * **Optimizers & LR:** **SGD+Mom** (1 state, CNNs) · **AdamW** (2 states, **decoupled weight decay**) · **Lion** (1 state, sign-based, half AdamW VRAM). LR: **Warmup → Cosine** or **One-Cycle**.
-* **AMP & Clipping Order:** FP16 (5-bit exp → needs **`GradScaler`** + FP32 master weights) vs BF16 (8-bit exp → no scaling). **Exact Order:** `autocast` fwd → `loss/accum` → `scaler.scale(loss).backward()` (outside autocast) → **`scaler.unscale_(opt)` BEFORE `clip_grad_norm_`** → `scaler.step(opt)` → `scaler.update()` → `zero_grad()`.
+* **AMP & Clipping Order:** FP16 (5-bit exp → needs **`GradScaler`** + FP32 master weights) vs BF16 (8-bit exp → no scaling). **Exact Order:** `autocast` fwd → `loss/accum` → `scaler.scale(loss).backward()` (outside autocast) → **`scaler.unscale_(opt)` ONCE BEFORE `clip_grad_norm_`** (at effective-batch boundary!) → `scaler.step(opt)` → `scaler.update()` → `zero_grad()`.
 * **Effective Batch:** $\text{micro} \times \text{accum} \times N_{\text{GPUs}}$.
 * **DDP vs DP & Checkpointing:** **DP** = 1 proc (GIL + GPU-0 bottleneck). **DDP** = 1 proc/GPU (`torchrun`), overlapped NCCL **All-Reduce**. Checkpoints: `model + opt + sched + scaler + step + RNG` (**full** vs **sharded**).

@@ -15,7 +15,7 @@
 ## CO2 · Compute Sizing, Containers, Serverless & FinOps (15M)
 * **Families (vCPU:RAM):** `m7i` (1:4) · `c7i` (1:2) · `r7i` (1:8+) · `i4i` (NVMe) · `p5/g5` (GPU). **Affinity** (latency) vs **Anti-Affinity** (HA); **memory ballooning** reclaims idle guest RAM.
 * **3-AZ N+1 Sizing:** `per_AZ = ceil(active_needed / 2)`, `total = 3 × per_AZ`. Horizontal scaling needs **stateless** tiers.
-* **Serverless Realities:** **Cold starts** (large pkg, heavy runtime, VPC ENI), execution/concurrency/payload limits → fix with **provisioned concurrency**, slim pkgs, **init outside handler**.
+* **Break-Fix 2 ("It Will Not Scale"):** Check ASG `max_size`/vCPU quotas · warm-up/cooldown · subnet IP exhaustion · stateful sessions. **Serverless Cold Starts:** fix with provisioned concurrency, slim packages, init outside handler.
 * **Pricing & FinOps:** On-Demand vs **SP/RI/CUD** (20–70%, ISF; **Trap:** SP hits purchasing account first—don't waste on ~17% Lambda instead of ~75% EC2!) vs **Spot** (90%, 2-min reclaim, batch only).
 
 ---
@@ -27,4 +27,4 @@
   * **AWS SG:** **Stateful** · Allow-only · ENI-level · All rules · Accepts SG IDs.
   * **AWS NACL:** **Stateless** (**Return-Rule Trap:** allow Outbound TCP **`1024–65535`**!) · Allow + **Explicit Deny** · Subnet-level · Ascending first-match · CIDRs only.
   * **Trap:** **Azure NSG** and **GCP VPC Firewall** are **STATEFUL** (NOT direct equivalents of AWS stateless NACLs!).
-* **Diagnostic Order (`resolve → route → reach → respond`):** **`Connection refused`** = arrived & rejected by host/port; **`Timeout`** = dropped silently (SG/NACL/route). `aws s3 ls`: **`AccessDenied`** = IAM/policy; **`timeout`** = network/endpoint. Use **VPC Flow Logs**, **Reachability Analyzer**, client-side `nslookup`/`dig`.
+* **DNS Failover & Diagnostics (`resolve → route → reach → respond`):** $\text{Failover} \ge (\text{HC Interval}\times\text{Threshold})+\text{TTL}$ (proxied L7 LB avoids DNS-cache lag). **`Connection refused`** = arrived & rejected; **`Timeout`** = dropped silently (SG/NACL/route). `aws s3 ls`: **`AccessDenied`** = IAM/policy; **`timeout`** = network/endpoint. Use **VPC Flow Logs**, **Reachability Analyzer**, client `nslookup`/`dig`.

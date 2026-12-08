@@ -34,7 +34,7 @@
       "btl": 2,
       "topic": "Tokenization Algorithms",
       "question": "Compare Byte-Level BPE, WordPiece, and SentencePiece (Unigram) by direction, merge/prune rule, space/subword marker, and <unk> handling.",
-      "answer": "Byte-Level BPE (GPT-2 |V|=50,257, GPT-4o, Llama): bottom-up merges most frequent pair from 256 raw bytes, marker 'Ġ', zero <unk>. WordPiece (BERT): bottom-up maximizes freq(ab)/(freq(a)*freq(b)), continuation marker '##', uses [UNK]. SentencePiece (T5): raw stream with '▁' space marker; Unigram prunes lowest-loss tokens top-down."
+      "answer": "Byte-Level BPE (GPT-2 Small = 124M params, |V|=50,257; GPT-4o, Llama): bottom-up merges most frequent pair from 256 raw bytes, marker 'Ġ', zero <unk>. WordPiece (BERT): bottom-up maximizes freq(ab)/(freq(a)*freq(b)), continuation marker '##', uses [UNK]. SentencePiece (T5): raw stream with '▁' space marker; Unigram prunes lowest-loss tokens top-down."
     },
     {
       "id": "GALE-CO1-05",
@@ -59,6 +59,14 @@
       "topic": "Provider-Agnostic Client & OWASP LLM10",
       "question": "Which HTTP errors should an LLMProvider adapter retry vs fail fast on, how do you log without leaking PII, and what defends against OWASP LLM10?",
       "answer": "Retry ONLY timeouts, HTTP 429, and HTTP 5xx using exponential backoff + random jitter; fail fast on 400/401/403 and context overflow. Log truncated SHA-256 prompt hash (sha256(prompt)[:10]) with tokens, latency, and cost. Always enforce max_tokens + budget guards to prevent OWASP LLM10 (Unbounded Consumption)."
+    },
+    {
+      "id": "GALE-CO1-08",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "Hybrid Local + Hosted Routing",
+      "question": "When should an AI Tutor route queries to local open-weight models (Ollama) vs hosted frontier APIs?",
+      "answer": "Route routine, high-volume, or privacy-sensitive (DPDP) queries to local open-weight models behind LLMProvider for predictable cost and data residency; route complex reasoning to hosted APIs, verifying quality parity on the fixed Golden Question Set."
     },
     {
       "id": "GALE-CO2-01",
@@ -117,6 +125,14 @@
       "answer": "Training compute C ≈ 6ND FLOPs. Chinchilla training-optimal is D ≈ 20N; Llama inference-optimal over-trains smaller models to cut serving cost. DPO optimizes a closed-form loss directly on (chosen, rejected) pairs without RLHF/PPO's separate reward model. ADR-001 locks clamped generation defaults backed by a Golden Set sweep and failure counts."
     },
     {
+      "id": "GALE-CO2-08",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "BloomLens Logits [4,3,2,0] Top-p Shrinkage",
+      "question": "For logits A:4, B:3, C:2, D:0 and top_p=0.90, show step-by-step how lowering T from 1.0 to 0.5 shrinks the nucleus.",
+      "answer": "T=1.0: shifted [0,-1,-2,-4] -> exp [1.000, 0.368, 0.135, 0.018] (sum 1.522) -> P=[65.7%, 24.2%, 8.9%, 1.2%]; 65.7+24.2=89.9%<90% -> nucleus {A,B,C}. T=0.5: shifted [0,-2,-4,-8] -> exp [1.000, 0.135, 0.018, 0.0003] (sum 1.154) -> P=[86.7%, 11.7%, 1.6%, 0.03%]; 86.7+11.7=98.4%>=90% -> nucleus shrinks to {A,B}."
+    },
+    {
       "id": "GALE-CO3-01",
       "co": "CO3",
       "btl": 2,
@@ -138,7 +154,7 @@
       "btl": 3,
       "topic": "Chroma HNSW Configuration Keys & Defaults",
       "question": "What are Chroma's current Python HNSW configuration keys and defaults, why must space be set explicitly for text RAG, and how does HNSW compare to IVF?",
-      "answer": "Current keys in configuration={'hnsw': ...}: space (default 'l2' -> must set 'cosine' for normalized text embeddings), max_neighbors (default 16, legacy hnsw:M), ef_construction (100), ef_search (100, legacy hnsw:search_ef). HNSW is a multi-layer graph (high RAM, fastest high-recall); IVF uses K-means clusters (n_lists, nprobe; lower RAM, pairs with PQ)."
+      "answer": "Current keys in configuration={'hnsw': ...}: space (default 'l2' -> must set 'cosine' for normalized text embeddings), max_neighbors (default 16, legacy hnsw:M), ef_construction (100), ef_search (100, legacy hnsw:search_ef, editable post-creation). HNSW is a multi-layer graph (high RAM, fastest high-recall); IVF uses K-means clusters (n_lists, nprobe; lower RAM, pairs with PQ)."
     },
     {
       "id": "GALE-CO3-04",
@@ -163,22 +179,6 @@
       "topic": "Five RAG Failures & Refusal Gate",
       "question": "List the 5 classic RAG failure modes and design an unsupported-question refusal path.",
       "answer": "5 failures: (1) Retrieval miss, (2) Lost-in-the-middle / truncation, (3) Ungrounded generation, (4) Missing refusal on out-of-corpus queries, (5) MongoDB-Chroma sync drift. Refusal gate: check top similarity score against a calibrated threshold before calling the LLM, instruct strict abstention with inline [S#] citations, and test out-of-scope queries in the Golden Set."
-    },
-    {
-      "id": "GALE-CO2-08",
-      "co": "CO2",
-      "btl": 4,
-      "topic": "BloomLens Logits [4,3,2,0] Top-p Shrinkage",
-      "question": "For logits A:4, B:3, C:2, D:0 and top_p=0.90, show step-by-step how lowering T from 1.0 to 0.5 shrinks the nucleus.",
-      "answer": "T=1.0: shifted [0,-1,-2,-4] -> exp [1, 0.368, 0.135, 0.018] (sum 1.521) -> P=[65.7%, 24.2%, 8.9%, 1.2%]; 65.7+24.2=89.9%<90% -> nucleus {A,B,C}. T=0.5: shifted [0,-2,-4,-8] -> exp [1, 0.135, 0.018, 0.0003] (sum 1.154) -> P=[86.7%, 11.7%, 1.6%, 0.03%]; 86.7+11.7=98.4%>=90% -> nucleus shrinks to {A,B}."
-    },
-    {
-      "id": "GALE-CO1-08",
-      "co": "CO1",
-      "btl": 3,
-      "topic": "Hybrid Local + Hosted Routing",
-      "question": "When should an AI Tutor route queries to local open-weight models (Ollama) vs hosted frontier APIs?",
-      "answer": "Route routine, high-volume, or privacy-sensitive (DPDP) queries to local open-weight models behind LLMProvider for predictable cost and data residency; route complex reasoning to hosted APIs, verifying quality parity on the fixed Golden Question Set."
     }
   ]
 }

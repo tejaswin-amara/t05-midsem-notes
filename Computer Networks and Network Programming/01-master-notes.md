@@ -1,125 +1,190 @@
-# Computer Networks and Network Programming — Final Mid-Semester Master Study Guide
+# Computer Networks and Network Programming — Zero-to-Hero Visual Study Guide (CO1–CO3)
 
-> **Standalone Study Guarantee:** Self-contained exam preparation guide covering **100% of Modules 1–3 (CO1–CO3)** for the **Wed, Dec 16, 2026 Mid-Term Examination** (90 minutes · 45 marks · 3 × 15-mark scenario questions). Synthesized from ALL CNNP notebook sources including uploaded **`CO1 Scenario Based Questions.docx`**, **`All-CO- Scenario.pdf`**, **`CO2_Being_the_Stack_Lecture_Slides.pptx`**, **`Module-3 Scenario based Questions.docx`**, KLEF Network Studio SLM, IETF RFC 9293 (TCP), RFC 8446 (TLS 1.3), Linux `epoll(7)`, and Cloudflare Load Balancing / DNS Docs.
-
----
-
-# CO1 · Module 1: The Network as a Measured System (Weeks 01–02)
-
-## 1. Layering, OSI vs. TCP/IP, Encapsulation & MTU Black Holes
-
-* **Core Insight (SLM Closing Line):** *"Layering is the reason the internet scaled and the reason debugging it is hard. Both come from the same property, so you don't get to keep one and discard the other."*
-* **OSI (7 Layers) vs. TCP/IP (4 Layers):** Application / Presentation / Session → **Application** (HTTP/HTTPS, DNS); Transport → **Transport** (TCP for HTTPS, UDP); Network → **Internet** (IPv4/IPv6, ICMP); Data Link + Physical → **Link/Network Access** (Ethernet, Wi-Fi).
-* **Encapsulation Overhead & MTU:** Each layer prepends headers (and L2 trailer FCS), shrinking usable payload inside the link **MTU** (typically 1500 B Ethernet).
-  * **Max TCP Application Payload (MSS) over standard 1500 B MTU:** $1500 - 20\text{ (IPv4)} - 20\text{ (TCP)} = \mathbf{1460\text{ B}}$.
-  * **Silent MTU Black Hole:** If a packet exceeds a downstream MTU with `DF=1` and ICMP *"Fragmentation Needed"* is dropped by a firewall, small handshakes succeed but bulk transfers stall silently (**SLM Scenario: *"The transfer that stopped at 1.2 MB"***).
-
-## 2. Four-Term Delay Equation, Bottleneck Min-Cut & Three-Point Captures
-
-$$d_{\text{total}} = \sum_{\text{hops}} \left(d_{\text{proc}} + d_{\text{queue}} + d_{\text{trans}} + d_{\text{prop}}\right), \qquad d_{\text{trans}} = \frac{L}{R}, \qquad d_{\text{prop}} = \frac{\text{dist}}{s}\;(s_{\text{fiber}} \approx 2\times 10^8\text{ m/s})$$
-
-* **Deterministic vs. Stochastic:** $d_{\text{trans}}$ (serialization), $d_{\text{prop}}$ (physical travel), and $d_{\text{proc}}$ (header lookup) are bounded; **$d_{\text{queue}}$** is the stochastic, congestion-driven term.
-* **Min-Cut Throughput:** Maximum path flow equals the **bottleneck link capacity** ($\min_i R_i$), never the average of link speeds.
-* **Three-Point Packet Captures:** Capturing simultaneously at client, router/middlebox, and server isolates whether latency, reordering, or drops occur on the access link, inside the router queue, or at the server.
-
-## 3. Utilization, Little's Law, M/M/1 Knee, BDP, Tail Percentiles & Bufferbloat
-
-* **Little's Law (Universal):** $L = \lambda W$ (items in system = arrival rate × average residence time).
-* **M/M/1 Queueing Knee:** For $\rho = \lambda / \mu < 1$: $W_q = \frac{\rho}{1-\rho}\cdot\frac{1}{\mu}$. Hits the **knee near $\rho \approx 0.80$**; at $\rho = 0.95$, queueing delay is **$19\times$** that at $\rho = 0.50$ ($\frac{0.95/0.05}{0.50/0.50} = 19$). Real bursty traffic deviates from M/M/1 → treat M/M/1 for shape/intuition and measure real **`p50` / `p95` / `p99`** and **jitter (`p99 - p50`)**.
-* **Bandwidth-Delay Product (BDP):** $\text{BDP} = \text{Bandwidth} \times \text{RTT}$ (bytes in flight needed to fill the pipe; e.g., `100 Mbps × 40 ms = 4 Mbit = 500 KB`). If window $< \text{BDP}$, throughput caps at $\text{Window}/\text{RTT}$.
-* **Bufferbloat (SLM Scenario: *"The dashboard that was green all night"*):** A 10 Mbit/s link with a 200-packet buffer (1500 B each) holds $200 \times 1500 \times 8 = 2.4\text{ Mbit} \implies \frac{2.4\text{ Mbit}}{10\text{ Mbit/s}} = \mathbf{240\text{ ms}}$ standing queueing delay! Throughput looks "healthy" (96% line rate) and loss is `0.00%` **precisely because the oversized buffer swallowed and delayed every packet**—invisible to average/loss dashboards, caught immediately by `p99` RTT.
+> **Who This Guide Is Written For:** Anyone starting from absolute zero. Every single concept from the official KL University Course Handout (**Modules M1–M3 / Weeks 01–08**), Network Studio SLM, and uploaded scenario banks is explained in plain English with everyday analogies, native GitHub **Mermaid & ASCII visuals**, whiteboard-style worked calculations, and full **15-mark scenario playbooks** for the **Wed, Dec 16, 2026 Mid-Term Examination** (90 min · 45 marks · 3 × 15M).
 
 ---
 
-# CO2 · Module 2: Being the Stack — Sockets, HTTP, DNS, Concurrency, TCP & TLS (Weeks 04–07)
+## Handout Module-to-Section Coverage Map (100% of Mid-Sem Syllabus)
+
+| Handout Module & Weeks | CO | Official Handout Topics Covered | Where to Study Below |
+| :--- | :--- | :--- | :--- |
+| **M1** (Weeks 01–02) | CO1 | OSI vs. TCP/IP, encapsulation & header overhead, MTU & silent black holes (*1.2 MB transfer*), 4-term delay equation, min-cut throughput, 3-point captures, utilization, M/M/1 knee & where M/M/1 lies, Little's Law, BDP, jitter & percentiles (`p50`/`p95`/`p99`), bufferbloat (*green dashboard*), CNNP vs. CDIS vs. SDSR | [CO1 · Sections 1–4](#co1--module-1-the-network-as-a-measured-system-15-marks) |
+| **M2** (Weeks 04–07) | CO2 | Sockets as syscalls, `listen()` SYN/Accept queues, 6 network code bugs, framing, HTTP/1.1 & RTT, DNS diagnosis & LB (*failover that took a day*), C10K (`thread`, `select`, `poll`, `epoll`/`kqueue` LT vs. ET, backpressure, timeouts), UDP vs. TCP, 32-bit seq wrap, `rwnd`, Jacobson/Karels RTO & Karn's rule, `TIME_WAIT`, Nagle+Delayed ACK, Oct 1986 collapse, Slow Start, AIMD, Fast Retransmit/Recovery, Mathis, RTT unfairness, Window Scale (*13 Mbit/s*), CUBIC, BBR, ECN, TLS 1.3 (cert chain, SNI, ALPN), CO2 1 MB Interop Gate | [CO2 · Sections 1–4](#co2--module-2-being-the-stack-15-marks) |
+| **M3** (Weeks 03 & 08) | CO3 | IPv4 CIDR/prefix arithmetic, VLSM (+60% growth), summarization, RFC1918/special IPs, IPv6 (`/48→/64`, compression, NDP), DHCPv4 DORA + relay + no-IP fault order, DNS zones, Control vs. Data plane, LPM, ARP across L2/L3, DV count-to-infinity + 3 mitigations vs. OSPF (<5s convergence), Route selection (LPM → AD → Metric), NAT/PAT, FHRP (HSRP/VRRP), BGP policy routing (dual uplink), Overlays & tunnel MTU, Merger collision, Cloud VPC | [CO3 · Sections 1–3](#co3--module-3-addressing-routing--internetworking-15-marks) |
+
+---
+
+# CO1 · Module 1: The Network as a Measured System (15 Marks)
+
+## 1. Layering, Encapsulation & MTU (The Russian Nesting Envelope Analogy)
+
+Imagine mailing a handwritten letter to another city:
+* **L7 Application** writes the actual letter (HTTP webpage / JSON).
+* **L4 Transport (TCP/UDP)** puts it in a numbered folder so pages arrive in order and don't get lost (**+20 B TCP header**).
+* **L3 Network (IP)** puts it in an envelope with From/To home addresses (**+20 B IPv4 header**).
+* **L2 Data Link (Ethernet/Wi-Fi)** puts it in a delivery truck crate for the *very next hop* with MAC addresses + error-check seal (**+14 B header + 4 B FCS trailer = 18 B**).
+* **L1 Physical** drives the truck over copper/fiber/radio waves.
+
+```text
+┌──────────────┬──────────────┬──────────────┬─────────────────────────┬─────────┐
+│ Eth Hdr 14 B │ IPv4 Hdr 20B │ TCP Hdr 20 B │  App Data (<= 1460 B)   │ FCS 4 B │
+└──────────────┴──────────────┴──────────────┴─────────────────────────┴─────────┘
+               ◄────────────── Standard 1500 B Ethernet MTU ───────────►
+               Total header/trailer overhead per packet = 14 + 20 + 20 + 4 = 58 B
+```
+
+* **OSI (7 Layers) vs. TCP/IP (4 Layers):** TCP/IP is how real code runs (Link, Internet, Transport, Application); OSI (Physical, Data Link, Network, Transport, Session, Presentation, Application) survives because engineers say *"L2 switch"* vs. *"L3 router"*!
+* **Silent MTU Black Hole (*SLM: "The transfer that stopped at 1.2 MB"*):** Every road has a bridge height limit (**MTU**). If a 1500 B packet hits a 1400 B tunnel with `DF=1` (*Don't Fragment*), the router drops it and mails back an ICMP *"Fragmentation Needed"* postcard. If an over-strict firewall blocks ICMP, the sender **never learns** the bridge is too low—tiny login packets get through, but big file transfers freeze silently!
+* **Course Boundaries (SLM 1.10):** **CNNP** owns the real protocol stack, sockets, campus routing, and timing budgets; **CDIS** owns cloud abstractions (VPC, ALB, Route 53); **SDSR** owns distributed systems at scale.
+
+## 2. Where Does Time Go? The 4-Term Delay Equation & Min-Cut Throughput
+
+Think of cars driving from Hyderabad to Bengaluru through toll plazas:
+
+```mermaid
+flowchart LR
+    P["1. Processing Delay (d_proc)<br/>Toll clerk checks plate/route<br/>(microseconds)"] --> Q["2. Queueing Delay (d_queue)<br/>Waiting in traffic line!<br/>(ONLY random/bursty term)"]
+    Q --> T["3. Transmission Delay (d_trans = L / R)<br/>Time for whole truck to cross gate<br/>(Packet bits L ÷ Link rate R)"]
+    T --> Pr["4. Propagation Delay (d_prop = dist / s)<br/>Driving down the highway<br/>(Fiber speed s ≈ 2×10⁸ m/s)"]
+```
+
+$$d_{\text{total}} = \sum_{\text{hops}} \left(d_{\text{proc}} + d_{\text{queue}} + \frac{L}{R} + \frac{\text{dist}}{s}\right)$$
+
+* **Throughput = Bottleneck Min-Cut ($\min_i R_i$):** If a 3-hop path has pipes of `100 Mbps → 50 Mbps → 80 Mbps`, maximum flow is **50 Mbps**—never the average!
+* **Three-Point Packet Captures:** Tapping traffic at **(1) Host**, **(2) Switch Trunk** (adds VLAN tag; MACs unchanged), and **(3) After Router** (Src/Dst MAC rewritten for next hop, IP TTL decremented by 1, IP checksum recomputed!) proves *which hop* caused a delay or drop.
+
+## 3. Queueing, Little's Law, The M/M/1 Knee, BDP & Bufferbloat
+
+* **Little's Law ($L = \lambda W$) — The Coffee Shop Rule:** If $\lambda = 2$ customers walk in per minute and each spends $W = 5$ minutes inside, on average there are $L = 2 \times 5 = 10$ people in the shop! It works everywhere: router queues, web servers (concurrency = RPS × latency), and TCP pipes!
+* **The M/M/1 Queueing Knee ($\rho = \lambda / \mu$):**
+  $$W_q = \frac{\rho}{1 - \rho} \cdot \frac{1}{\mu}$$
+  * Below **$\rho \approx 0.80$ (80% utilization)**, lines stay manageable. Past the **80% knee**, delay shoots straight upward—at **$\rho = 0.95$**, queueing delay is **$19\times$** higher than at $\rho = 0.50$!
+  * *Where M/M/1 lies:* Real internet traffic arrives in sharp bursts (heavy-tailed), not smooth Poisson drops—use M/M/1 for **shape/intuition**, and always measure real **`p50`**, **`p95`**, **`p99`**, and **jitter (`p99 - p50`)**!
+* **Bandwidth-Delay Product (BDP = Bandwidth × RTT):** How many bytes must be "in the air" simultaneously to keep the whole highway full (e.g., `100 Mbps × 40 ms = 4 Mbit = 500 KB`). If your TCP window is smaller than BDP, your highway stays half-empty!
+* **Bufferbloat (*SLM: "The dashboard that was green all night"*):** Putting a giant 200-packet (1500 B) parking lot in front of a 10 Mbit/s link holds $200 \times 1500 \times 8 = 2.4\text{ Mbit} \implies \frac{2.4}{10} = \mathbf{240\text{ ms}}$ of standing wait! Loss stays `0.00%` and throughput stays 96%—so naive dashboards stay green while live calls stutter!
+
+---
+
+# CO2 · Module 2: Being the Stack — Sockets, HTTP, DNS, Concurrency, TCP & TLS (15 Marks)
 
 ## 1. POSIX Sockets, `listen()` Queues, Framing & Six Classic Bugs
 
-* **Socket Lifecycle & 5-Tuple:** Server: `socket() → bind() → listen() → accept() → recv()/send() → close()`. Client: `socket() → connect() → send()/recv() → close()`. Identified by `(proto, src_ip, src_port, dst_ip, dst_port)`.
-* **`listen(fd, backlog)` Queues:** Kernel maintains a **SYN queue** (half-open) and **Accept queue** (completed 3-way handshakes awaiting `accept()`), sized via Little's Law.
-* **Framing & Six Traps:** TCP is an unstructured byte stream (**one `send()` $\neq$ one `recv()`**) → requires **fixed-length**, **delimiter-based**, or **length-prefixed** framing (with defined header size & network byte order). Handle: (1) partial `read()`/`write()` loops, (2) framing, (3) `EAGAIN`/`EWOULDBLOCK` on non-blocking sockets, (4) `SIGPIPE`/`EPIPE`, (5) half-close (`shutdown(SHUT_WR)`), (6) connect/read/write **timeouts & deadlines** (too short rejects healthy slow ops; too long amplifies overload).
+A **socket** is just an OS file descriptor representing one end of a network pipe, uniquely identified by a **5-tuple**: `(protocol, src_ip, src_port, dst_ip, dst_port)`.
 
-## 2. HTTP/1.1, DNS Diagnosis & C10K Concurrency (`epoll` / `kqueue` + Backpressure)
-
-* **HTTP/1.1 & RTT:** Persistent connections avoid repeated handshakes, but sequential request-response exchanges multiply RTT (`DNS + TCP + TLS + HTTP`).
-* **DNS Diagnosis & Load Balancing:** Check queried name, response code, answer, **TTL**, resolver, and timing (`dig`, `nslookup`, `host`). **SLM Scenario (*"The failover that took a day"*):** DNS health check switched records in 90 s, yet 40% of merchants failed for 19 hours because downstream recursive resolvers and clients cached old records (or ignored short TTLs)—verified by Cloudflare Docs: **proxied L7 Load Balancers** hide origin IPs and execute instant edge failover without waiting on downstream DNS caches!
-* **C10K Concurrency:**
-  * **Thread-per-connection:** Simple blocking code, but stack RAM & context switching explode at 10k clients.
-  * **`select()`:** $O(N)$ scan, copies fd sets each call, hard `FD_SETSIZE = 1024` cap.
-  * **`poll()`:** $O(N)$ scan, removes 1024 cap, still copies `pollfd` array each call.
-  * **`epoll()` (Linux) / `kqueue()` (BSD/macOS):** $O(1)$ kernel ready list. **Level-Triggered (LT)** re-notifies while ready; **Edge-Triggered (ET)** notifies on state change → requires non-blocking drain to `EAGAIN`.
-  * **Backpressure:** End-to-end discipline (pause reads, bound queues, throttle/reject producers) so fast producers don't OOM slow consumers.
-
-## 3. TCP Reliability, State Machine, RTO, Congestion Control & TLS 1.3
-
-```text
-[CLOSED] ──(SYN)──► [SYN_SENT] ──(SYN+ACK / ACK)──► [ESTABLISHED]
-                                                          │ (Active Close: FIN)
-[CLOSED] ◄──(2*MSL)── [TIME_WAIT] ◄──(FIN / ACK)── [FIN_WAIT_2] ◄──(ACK)── [FIN_WAIT_1]
+```mermaid
+flowchart LR
+    S["socket()"] --> B["bind()"] --> L["listen(fd, backlog)<br/>Feeds SYN Queue + Accept Queue"] --> A["accept()"] --> RW["recv() / send() loop"] --> C["close()"]
 ```
 
-* **TCP vs. UDP:** TCP = reliable, ordered byte stream, flow (`rwnd`) & congestion (`cwnd`) control; UDP = connectionless datagrams preserving message boundaries with zero built-in recovery.
-* **Sequence Wrap, Reassembly & `TIME_WAIT`:** 32-bit byte sequence numbers wrap mod $2^{32}$; cumulative ACKs specify next expected byte; receiver buffers out-of-order segments and advertises `rwnd`. Active closer enters **`TIME_WAIT` ($2\times\text{MSL}$)** to absorb delayed duplicate segments and re-ACK a lost final ACK.
-* **Jacobson/Karels RTO & Karn's Rule:**
+* **`listen(fd, backlog)` Hidden Queues:** The OS kernel keeps TWO queues: (1) **SYN queue** (half-open connections mid-handshake), and (2) **Accept queue** (finished handshakes waiting for your app to call `accept()`). Size them with Little's Law!
+* **Why Framing Is Mandatory Over TCP:** TCP is a **water hose (byte stream)**, NOT a mail slot—calling `send(1000 bytes)` once might arrive as `300 bytes` + `700 bytes` across two `recv()` calls! Protocols solve this via **fixed-length**, **delimiter-based** (`\r\n`), or **length-prefixed** framing (4-byte length header in network byte order + payload).
+* **The Six Classic Bugs That Break Networked Code:**
+  1. Ignoring **partial `read()` / `write()`** (always loop until all bytes transfer!).
+  2. Forgetting **message framing** on TCP byte streams.
+  3. Treating **`EAGAIN` / `EWOULDBLOCK`** on non-blocking sockets as a crash (it just means *"no data right now, wait for epoll"*).
+  4. Crashing on **`SIGPIPE`** when writing to a socket the peer closed (ignore `SIGPIPE`, handle `EPIPE`).
+  5. Confusing `close()` with **half-close (`shutdown(fd, SHUT_WR)`)** (closes sending while still receiving the peer's final bytes).
+  6. Missing **connect/read/write timeouts & deadlines** (too short rejects healthy slow calls; too long piles up hung workers).
+
+## 2. HTTP/1.1, DNS Diagnosis & Surviving 10,000 Connections (C10K)
+
+* **HTTP/1.1 & Round Trips as Currency:** Every connection pays sequential RTTs (`DNS + TCP SYN + TLS + HTTP GET`). Persistent connections (`Keep-Alive`) reuse one TCP pipe; HTTP/2 multiplexes streams; HTTP/3 runs on QUIC/UDP.
+* **DNS Diagnosis & *"The Failover That Took a Day"*:** Always verify DNS with `dig` / `nslookup` checking name, status, answer, **TTL**, and resolver. Even if your DNS health check flips a dead IP in 90 seconds, downstream ISP resolvers and clients cache old records for the TTL (or ignore tiny TTLs), breaking 40% of traffic for hours! *Cloudflare Docs fix:* Put a **proxied L7 Load Balancer** in front so the public IP never changes and failover happens instantly at the edge.
+
+| Concurrency Model | Kitchen Analogy | Kernel Cost | C10K Verdict |
+| :--- | :--- | :--- | :--- |
+| **Thread-per-Connection** | 10,000 chefs standing around waiting for water to boil | Huge stack RAM + OS context switches | Fails memory/CPU limits at C10K |
+| **`select()`** | 1 chef checking all 10,000 pots one-by-one every second | $O(N)$ scan, copies fd sets, **hard 1,024 FD cap (`FD_SETSIZE`)** | Breaks completely past 1,024 sockets |
+| **`poll()`** | Same chef, no 1,024 cap | $O(N)$ scan, copies full `pollfd` array every call | Slow at 10,000 mostly-idle sockets |
+| **`epoll()` (Linux) / `kqueue()` (BSD)** | **Kitchen bell** — kernel hands you ONLY the pots currently boiling! | **$O(1)$ ready list**, zero per-call full copy | **C10K standard.** **LT** (Level-Triggered) keeps ringing while unread bytes exist; **ET** (Edge-Triggered) rings once → must use non-blocking sockets & drain until `EAGAIN` + **backpressure** (pause reads / bound queues so fast senders don't OOM slow receivers) |
+
+## 3. TCP Reliability, State Machine, RTO & Congestion Control
+
+```mermaid
+stateDiagram-v2
+    [*] --> CLOSED
+    CLOSED --> SYN_SENT: Active connect (send SYN)
+    SYN_SENT --> ESTABLISHED: recv SYN+ACK / send ACK
+    ESTABLISHED --> FIN_WAIT_1: Active close (send FIN)
+    FIN_WAIT_1 --> FIN_WAIT_2: recv ACK
+    FIN_WAIT_2 --> TIME_WAIT: recv FIN / send ACK
+    TIME_WAIT --> CLOSED: wait 2 × MSL
+```
+
+* **UDP vs. TCP:** UDP = raw postcard (preserves message boundary, zero reliability/ordering); TCP = certified courier (32-bit byte sequence numbers wrapping mod $2^{32}$, cumulative ACKs, out-of-order reassembly buffer, receiver flow-control window **`rwnd`**).
+* **Why `TIME_WAIT` ($2 \times \text{MSL}$) Exists:** (1) Re-ACKs the peer's `FIN` if our final `ACK` got lost, and (2) ensures stray delayed packets from this connection die before a new connection reuses the same IP/port 4-tuple.
+* **Jacobson/Karels Retransmission Timer (RTO) & Karn's Algorithm:**
   $$\text{SRTT} = \frac{7}{8}\text{SRTT} + \frac{1}{8}R, \quad \text{RTTVAR} = \frac{3}{4}\text{RTTVAR} + \frac{1}{4}|\text{SRTT} - R|, \quad \text{RTO} = \text{SRTT} + \max(G,\, 4\cdot\text{RTTVAR})$$
-  * *Worked RTO Check:* Initial `SRTT=100 ms, RTTVAR=20 ms, G=10 ms`, new non-retransmitted sample `R=140 ms`: $\text{SRTT} = 87.5 + 17.5 = \mathbf{105\text{ ms}}$; $\text{RTTVAR} = 15 + 0.25(40) = \mathbf{25\text{ ms}}$; $\text{RTO} = 105 + \max(10, 100) = \mathbf{205\text{ ms}}$.
-  * **Karn's Algorithm:** Never update `SRTT` from retransmitted segments (retransmission ambiguity). **Nagle + Delayed ACK** stalls small interactive writes (`TCP_NODELAY` / write coalescing).
-* **SLM Scenario (*"The transfer that ran at exactly 13 Mbit/s"*):** On a 1 Gbit/s link with ~40–42 ms RTT, an unscaled 16-bit TCP window maxes at `65,535 B` $\implies \frac{65,535 \times 8}{0.040} = \mathbf{13.11\text{ Mbit/s}}$ (`12.48 Mbit/s` at 42 ms — ~1.3% of link!). **TCP Window Scaling** is negotiated **only in the SYN**; omitting it permanently caps speed!
-* **Congestion Control:** Effective in-flight = $\min(\text{cwnd}, \text{rwnd})$. **Slow Start** (exponential/RTT to `ssthresh`) → **AIMD** (+1 MSS/RTT, ×0.5 on loss) + **Fast Retransmit** (3 dup ACKs) + **Fast Recovery**.
-  * **Mathis Relation:** $\text{Throughput} \propto \frac{\text{MSS}}{\text{RTT}\cdot\sqrt{p}}$ (high RTT or loss kills classic loss-based TCP even on fast links).
-  * **CUBIC** (cubic time growth, high-BDP Linux default), **BBR** (model-based pacing using estimated bottleneck BW & min RTT), **ECN** (router marks packets instead of dropping before queue overflow).
-* **TLS 1.3 & Interop Gate:** **1-RTT handshake** (0-RTT has replay risk), mandatory **certificate validation** (chain to trusted root CA, validity dates, hostname match, trust anchor), **SNI** (virtual host), **ALPN** (negotiates `h2`/`http/1.1` in handshake without extra RTT). **CO2 Interop Gate:** 1 MB bidirectional transfer against an unmodified Linux TCP peer under injected delay & loss—verified via logs, checksums, and captures.
+  * *Worked Check:* `SRTT=100 ms, RTTVAR=20 ms, G=10 ms, new R=140 ms` → `SRTT = 87.5 + 17.5 = 105 ms`; `RTTVAR = 15 + 0.25(40) = 25 ms`; `RTO = 105 + max(10, 100) = 205 ms`.
+  * **Karn's Rule:** Never feed a retransmitted packet's ACK into `SRTT` (you can't tell whether the ACK was for the 1st or 2nd copy!).
+  * **Nagle + Delayed ACK:** Nagle holds tiny writes until an ACK returns, while the receiver delays ACKs 40–200 ms waiting for return data—deadlocking interactive apps until you disable Nagle (`TCP_NODELAY`) or coalesce writes.
+* **SLM Scenario — *"The Transfer That Ran at Exactly 13 Mbit/s"*:** Classic TCP's header has a 16-bit window field (max `65,535 B`). On a 1 Gbit/s link with 40 ms RTT (`BDP = 5 MB`), an unscaled window caps speed at $\frac{65,535 \times 8}{0.040} = \mathbf{13.11\text{ Mbit/s}}$ (`12.48 Mbit/s` at 42 ms)! **TCP Window Scaling** is negotiated **ONLY in the initial SYN**—if missing or stripped, the connection stays stuck at 13 Mbps forever!
+
+### Congestion Control (Why October 1986 Happened!)
+In **October 1986**, the early internet suffered **congestion collapse** (throughput fell 1,000× as routers dropped packets and senders endlessly retransmitted). Van Jacobson added **Congestion Control**:
+* Sender caps in-flight bytes at $\min(\text{cwnd}, \text{rwnd})$.
+* **Slow Start:** Doubles `cwnd` every RTT until hitting `ssthresh`.
+* **AIMD (Congestion Avoidance):** Adds **+1 MSS per RTT** (Additive Increase) and cuts **`cwnd` in half** on loss (Multiplicative Decrease)—proven to converge to efficiency & fairness! **Fast Retransmit** resends immediately on **3 duplicate ACKs** (without waiting for RTO timeout) and enters **Fast Recovery**.
+* **Mathis Relation & RTT Unfairness:** $\text{Throughput} \propto \frac{\text{MSS}}{\text{RTT}\cdot\sqrt{p}}$. Because throughput is inversely proportional to RTT, a `10 ms` flow grabs **10× more bandwidth** than a `100 ms` flow sharing the same bottleneck—showing why AIMD "fairness" is false across unequal RTTs!
+* **Three Modern Answers to *"What Signal?"*:** **CUBIC** (loss signal + cubic growth for fast high-BDP pipes), **BBR** (estimates real bottleneck bandwidth & min RTT—avoids filling buffers!), **ECN** (router stamps congestion bit in IP header *before* dropping packets).
+
+## 4. TLS 1.3 & The CO2 1 MB Interop Gate
+
+* **TLS 1.3 (RFC 8446):** Compresses handshake to **1-RTT** (optional **0-RTT** resumption carries replay risk—safe only for idempotent reads), mandates forward secrecy, uses **SNI** (tells server which website hostname you want on a shared IP), and **ALPN** (agrees on `h2` vs. `http/1.1` inside the handshake with zero extra RTT).
+* **Certificate Validation Checklist:** (1) Cryptographic chain up to a trusted Root CA, (2) Not expired / valid dates, (3) Hostname / SAN matches requested domain.
+* **CO2 Interop Gate:** Prove your custom C TCP stack by completing a **1 MB bidirectional transfer against an unmodified Linux kernel TCP peer** over an impaired link (injected delay + loss), verified by checksums and packet captures.
 
 ---
 
-# CO3 · Module 3: Addressing, Routing & Internetworking (Weeks 03 & 08)
+# CO3 · Module 3: Addressing, Routing & Internetworking (15 Marks)
 
-## 1. CIDR, VLSM, Route Summarization, IPv6, DHCP Relay & DNS Zones
+## 1. CIDR, VLSM (+60% Growth), Summarization, IPv6, DHCP & DNS Zones
 
-* **VLSM & Summarization:** Always sort subnets **largest-to-smallest**, apply growth factor first when specified (e.g., **+60% growth** = $\lceil \text{current} \times 1.6 \rceil$, so `100 × 1.6 = 160 → /24` instead of `/25`), round up to power-of-2 block ($2^{32-n} - 2 \ge \text{hosts}$), align on block boundaries to eliminate overlap, then summarize contiguous prefixes at the core router.
-* **IPv6 Addressing:** 128 bits total; ISP `/48` → `/64` leaves **$64 - 48 = 16$ subnet bits** ($2^{16} = \mathbf{65,536}$ `/64` subnets) and **64 interface-ID bits**. Compression drops leading zeros in each hextet and replaces one longest run of all-zero hextets with `::` (e.g., `2001:0db8:abcd:0002:0000:0000:0000:0010` → **`2001:db8:abcd:2::10`**). IPv6 **Neighbor Solicitation** uses solicited-node multicast (no ARP broadcast storms!).
-* **DHCPv4 Relay & DNS Zones:** DHCP **DORA** (`Discover` is L2/L3 broadcast because client has no IP yet). Routers block broadcasts → **DHCP Relay Agent** converts broadcast Discover to unicast toward central DHCP server.
-  * **DNS Zones (Module-3 Scenario 2):** **Forward lookup zone** (hostname → IP via `A`/`AAAA`), **Reverse lookup zone** (IP → hostname via `PTR`), **Primary zone** (read-write authoritative master), **Secondary zone** (read-only replicated copy), **Stub zone** (stores only `SOA`/`NS`/glue records pointing to authoritative servers).
+* **IPv4 Subnet Math:** A `/n` prefix leaves $32 - n$ host bits → $2^{32-n}$ total IPs, and $2^{32-n} - 2$ usable host IPs (excluding network ID and broadcast address).
+* **VLSM Recipe (Never Miss a Mark!):**
+  1. Apply growth forecast first if asked (e.g., **+60% growth** = $\lceil \text{hosts} \times 1.6 \rceil$; `100 × 1.6 = 160` needs a `/24` = 254 usable, NOT `/25`!).
+  2. Sort all subnets **largest → smallest** so blocks pack cleanly on power-of-2 boundaries with zero overlap.
+  3. **Route Summarization:** Find the longest shared binary prefix covering contiguous subnets so the core router advertises **1 route** instead of 7!
+* **IPv6 Essentials:** 128 bits written as 8 hex groups. An ISP `/48` split into `/64` LANs has **$64 - 48 = 16$ subnet bits** ($2^{16} = \mathbf{65,536}$ subnets) and 64 interface-ID bits. Compress by dropping leading zeros per group and replacing **one** longest zero run with `::` (`2001:0db8:abcd:0002:0000:0000:0000:0010` → **`2001:db8:abcd:2::10`**). Replaces broadcast ARP with multicast **Neighbor Solicitation (NDP)**.
+* **DHCPv4 Relay & "No IP" Diagnostic Order:** **DORA** (`Discover → Offer → Request → Acknowledge`). Because `Discover` is a broadcast (blocked by routers), a **DHCP Relay Agent** converts it to unicast toward a central DHCP server. If a host has no IP, debug strictly bottom-up: **L1/L2 link → DHCP server/relay reachability → IP/mask/gateway → DNS**.
+* **DNS Zone Types:** **Forward** (name → `A`/`AAAA`), **Reverse** (IP → `PTR`), **Primary** (read-write master), **Secondary** (read-only copy), **Stub** (only `SOA`/`NS`/glue pointers).
 
-## 2. Forwarding (LPM + ARP), Routing Protocols (DV vs. OSPF), NAT, FHRP, BGP & Overlays
+## 2. Control Plane vs. Data Plane, LPM, ARP, OSPF, NAT, FHRP, BGP & Overlays
 
-* **Control vs. Data Plane:** Control plane builds routing tables; data plane forwards via **Longest-Prefix Match (LPM)**, decrements TTL, updates IPv4 checksum, and resolves next-hop MAC via **ARP**.
-* **Route Selection Order:** **1. Longest Prefix Match** → **2. Administrative Distance (AD)** (e.g., OSPF `110` beats RIP `120` for identical prefix!) → **3. Protocol Metric**.
+```mermaid
+flowchart LR
+    CP["Control Plane (The Brain)<br/>OSPF / BGP / Static routes<br/>Computes Routing Table (RIB)"] -->|Installs best routes| DP["Data Plane (The Muscle)<br/>Forwards each packet at wire speed:<br/>1. Longest-Prefix Match (LPM)<br/>2. Decrement TTL & fix checksum<br/>3. ARP for next-hop MAC"]
+```
+
+* **Route Selection Tie-Breaker Order:** **1. Longest Prefix Match** (`/24` always beats `/16` and `/0`!) → **2. Lower Administrative Distance (AD)** (trustworthiness: **OSPF `110` beats RIP `120`**) → **3. Lower Protocol Metric** (cost within the same protocol).
 * **Distance-Vector (RIP) vs. Link-State (OSPF):**
-  * **DV:** Exchanges neighbor distance vectors (Bellman-Ford); slow convergence, **count-to-infinity** loops (mitigated by **split horizon**, **poison reverse**, **hold-down / triggered updates**).
-  * **OSPF:** Discovers neighbors (`Hello`), floods LSAs to build identical **LSDB**, runs **Dijkstra SPF**. Sub-5s convergence via tuned Hello/Dead timers, fast LSA throttling, or BFD.
-* **NAT/PAT, FHRP (HSRP/VRRP), BGP & Overlays:**
-  * **PAT (NAT Overload):** Maps multiple private `IP:port` pairs to one public IP using distinct translated source ports.
-  * **FHRP (HSRP/VRRP):** Routers R1/R2 share a **Virtual IP (VIP)** default gateway; if active router fails, standby assumes VIP seamlessly without reconfiguring hosts.
-  * **BGP Dual-Uplink Policy:** Path-vector **policy** protocol between ASes (prefers primary ISP-A over backup ISP-B via **Local Preference** outbound and **AS-Path Prepending / MED** inbound). Two ISPs alone still black-hole without FHRP + BGP health/failover + matching NAT!
-  * **Overlays / Tunnels:** Encapsulating an inner packet inside outer tunnel headers shrinks effective MTU (e.g., `1500 B - 50 B tunnel header = 1450 B` max unfragmented packet). Fix via **PMTUD** (don't block ICMP Type 3 Code 4!) and **TCP MSS clamping**.
+  * **DV (Gossip Protocol):** Routers only tell neighbors their hop count. When a link dies, stale gossip loops forever (**count-to-infinity**) — mitigated by **split horizon**, **poison reverse**, and **hold-down / triggered updates**.
+  * **OSPF (Shared Map):** Routers greet neighbors (`Hello`), flood Link-State Advertisements (**LSAs**) so every router holds the exact same map (**LSDB**), and run **Dijkstra SPF** — achieving **< 5 s convergence** with tuned timers / BFD.
+* **Keeping the Internet Running & Resilient:**
+  * **NAT / PAT (Overload):** Maps many private `IP:port` sessions onto 1 public IP via distinct ports—saved IPv4, broke pure end-to-end addressability.
+  * **FHRP (HSRP / VRRP):** Pairs two routers behind one **Virtual IP (VIP)** default gateway so hosts survive a router crash with zero reconfiguration.
+  * **BGP (Inter-AS Policy Protocol):** Connects Autonomous Systems using **business policy** (e.g., **Local Preference** for outbound primary ISP-A, **AS-Path Prepending / MED** for inbound)—NOT shortest hops! Dual uplinks still black-hole unless FHRP + BGP withdrawal + NAT all fail over together.
+  * **Overlays / Tunnels:** Wrapping a packet inside an outer tunnel header (e.g., 50 B) cuts effective inner MTU (`1500 - 50 = 1450 B`) → fix with **PMTUD** (allow ICMP Type 3 Code 4) and **TCP MSS clamping**.
 
 ---
 
-# KL University Official Solved Scenario Bank (Uploaded CO1–CO3 Scenarios)
+# KL University Official Solved Scenario Bank (CO1–CO3 · 3 × 15M Blueprint)
 
-### CO1 Solved Numerical Scenarios (`CO1 Scenario Based Questions.docx` & `All-CO- Scenario.pdf`)
-1. **Scenario 2 — Hyderabad–Bengaluru File Transfer (15M):** App data = `12,000 B`, L4 = `20 B`, L3 = `20 B`, L2 = `18 B`, MTU = `1500 B`.
-   * Total header/trailer overhead/packet = $20 + 20 + 18 = \mathbf{58\text{ B}}$; Max app payload/packet = $1500 - 20 - 20 = \mathbf{1460\text{ B}}$.
-   * Packets required = $\lceil 12000 / 1460 \rceil = \mathbf{9\text{ packets}}$ (8 × 1460 B + 1 × 320 B).
-   * Total wire bytes = $12000 + 9 \times 58 = \mathbf{12,522\text{ bytes}}$ (`4.17%` overhead).
-2. **Scenario 3 — E-Commerce Series Links (15M):** Links `100 / 50 / 80 Mbps` in series; traffic = `40 Mbps`; $L=200\text{ pkts}$, $\lambda=100\text{ pkt/s}$, delay = `20 ms`.
-   * Bottleneck min-cut = **50 Mbps** → Utilization $\rho = 40/50 = \mathbf{80\%}$ (right at M/M/1 knee!).
-   * Little's Law average time $W = L / \lambda = 200 / 100 = \mathbf{2.0\text{ s}}$.
-   * Bottleneck BDP: if `20 ms` is **RTT** → $50\text{ Mbps} \times 0.020\text{ s} = 1\text{ Mbit} = \mathbf{125\text{ KB}}$; *(if `20 ms` is one-way delay, $\text{RTT}=40\text{ ms} \implies \mathbf{250\text{ KB}}$ — state assumption explicitly!)*.
-3. **Scenario 5 — Data Centre Performance (15M):** BW = `200 Mbps`, throughput = `120 Mbps`, avg packet = `1000 B` (`8000 bits`), avg queue = `50 pkts`, loss = `2%`.
-   * Utilization = $120/200 = \mathbf{60\%}$; $\lambda = \frac{120\times 10^6}{8000} = \mathbf{15,000\text{ pkt/s}}$; Little's Law queueing delay $W_q = \frac{50}{15000} = \mathbf{3.33\text{ ms}}$.
+### CO1 Solved Numerical Scenarios (from Uploaded `CO1 Scenario Based Questions.docx`)
+1. **Hyderabad–Bengaluru File Transfer:** `12,000 B` data, L4=`20 B`, L3=`20 B`, L2=`18 B`, MTU=`1500 B`.
+   * Overhead/pkt = `58 B`; max payload/pkt = `1500 - 40 = 1460 B`; packets = $\lceil 12000/1460 \rceil = \mathbf{9}$ (`8×1460 + 1×320`); total wire bytes = $12000 + 9\times 58 = \mathbf{12,522\text{ B}}$ (`4.17%` overhead).
+2. **E-Commerce Series Links (`100 / 50 / 80 Mbps`):** Traffic=`40 Mbps`, $L=200\text{ pkts}$, $\lambda=100\text{ pkt/s}$, delay=`20 ms`.
+   * Min-cut = **50 Mbps** → $\rho = 40/50 = \mathbf{80\%}$ (M/M/1 knee); Little's Law $W = 200/100 = \mathbf{2.0\text{ s}}$; bottleneck BDP = $50\text{ Mbps}\times 0.020\text{ s} = \mathbf{125\text{ KB}}$ *(if `20 ms` is RTT; `250 KB` if one-way—always state assumption!)*.
+3. **Data Centre Queueing:** `200 Mbps` link, `120 Mbps` load, `1,000 B` pkts (`8,000 bits`), avg queue `50 pkts`.
+   * $\rho = 60\%$; $\lambda = \frac{120\times 10^6}{8000} = \mathbf{15,000\text{ pkt/s}}$; $W_q = \frac{50}{15000} = \mathbf{3.33\text{ ms}}$.
 
 ### CO2 Solved Scenario (15M): High-Concurrency HTTPS Gateway & 1 MB Interop Failure
-*Scenario:* A server handling 12,000 concurrent HTTPS clients crashes past 1,024 connections under `select()`, caps a 1 Gbit/s (40 ms RTT) transfer at `13.1 Mbps`, and rejects some TLS 1.3 clients during handshake.
-* **(a) [5M · BTL3] Concurrency & Window Scale Math:** Explain `select()`'s `FD_SETSIZE = 1024` ceiling and $O(N)$ scan vs **`epoll()`** $O(1)$ ready notifications (non-blocking ET drain to `EAGAIN` + backpressure). Show `65,535 B × 8 / 0.040 s = 13.11 Mbps` → missing **TCP Window Scale option in SYN** caps window below `BDP = 1 Gbps × 0.040 s = 5 MB`.
-* **(b) [6M · BTL4] Loss Recovery & RTO Diagnosis:** Under injected delay/loss (CO2 1 MB interop gate), trace 3-dup-ACK Fast Retransmit + AIMD halving (`cwnd/2`) vs RTO timeout reset, Jacobson/Karels RTO (`100/20/10/140 → 205 ms`), and Karn's rule skipping retransmitted RTT samples.
-* **(c) [4M · BTL5] TLS 1.3 Failure Checklist:** Diagnose handshake failures across **certificate chain to trusted root CA**, **expiry/validity dates**, **hostname/SAN mismatch**, **SNI**, and **ALPN** (`h2` vs `http/1.1`) mismatch.
+* **(a) [5M · BTL3]:** Server crashes past 1,024 clients on `select()` (`FD_SETSIZE=1024`, $O(N)$) → migrate to **`epoll()`** ($O(1)$, non-blocking ET drain to `EAGAIN` + backpressure). 1 Gbps / 40 ms transfer stuck at `13.11 Mbps` = `65,535 B × 8 / 0.040 s` → **missing TCP Window Scale in SYN** (vs `5 MB` BDP).
+* **(b) [6M · BTL4]:** Under injected delay/loss (1 MB interop gate), trace 3-dup-ACK Fast Retransmit + AIMD halving (`cwnd/2`) vs RTO timeout reset, Jacobson/Karels RTO (`100/20/10/140 → 205 ms`), and Karn's rule skipping retransmitted RTT samples.
+* **(c) [4M · BTL5]:** Diagnose TLS 1.3 handshake rejects via cert chain to Root CA, validity dates, hostname/SAN, SNI, and ALPN (`h2` vs `http/1.1`).
 
-### CO3 Solved Numerical Scenarios (`Module-3 Scenario based Questions.docx` & SLM)
-1. **Scenario 1 — Campus VLSM on `10.20.0.0/22` (15M):** Sorted demands: Dept1 (100→`/25`), Dept2 (60→`/26`), Lab (50→`/26`), Dept3 (28→`/27`), DC (20→`/27`), Dept4 (12→`/28`), P2P (2→`/30`):
-   * `10.20.0.0/25` (`.1–.126`, bc `.127`) · `10.20.0.128/26` (`.129–.190`, bc `.191`) · `10.20.0.192/26` (`.193–.254`, bc `.255`) · `10.20.1.0/27` (`.1–.30`, bc `.31`) · `10.20.1.32/27` (`.33–.62`, bc `.63`) · `10.20.1.64/28` (`.65–.78`, bc `.79`) · `10.20.1.80/30` (`.81–.82`, bc `.83`).
-   * Core summary route covering all active subnets (`10.20.0.0 – 10.20.1.255`): **`10.20.0.0/23`** (or full allocated block `10.20.0.0/22`).
-2. **Scenario 6 — Office VLSM on `192.168.10.0/24` (15M):** Sales 50 (`/26`, `.0–.63`), HR 25 (`/27`, `.64–.95`), IT 10 (`/28`, `.96–.111`). Single summary route: **`192.168.10.0/25`** (covers `.0–.127`).
-3. **Scenario 9 — LPM & AD (15M):** `10.0.0.0/8 → R2`, `10.1.0.0/16 → R3`, `10.1.2.0/24 → R4`, `0.0.0.0/0 → ISP`: `10.1.2.50` → **R4** (`/24`), `10.1.9.5` → **R3** (`/16`), `10.7.7.7` → **R2** (`/8`), `8.8.8.8` → **ISP** (`/0`). Same prefix from RIP & OSPF → **OSPF wins** (`AD 110 < 120`).
-4. **SLM P3.6 — Merger Collision (`10.0.0.0/16`):** Company A `.0`–`.119` (`/24`), Company B `.60`–`.189` (`/24`), `3 person-days/segment` → **60 colliding `/24`s** (`180` vs `390` person-days for all 130 of B). Re-addressing all of B into `10.1.0.0/16` preserves clean single-route summarization; in cloud VPCs, use non-overlapping CIDRs or PrivateLink rather than overlapping peering!
+### CO3 Solved Numerical Scenarios (from Uploaded `Module-3 Scenario based Questions.docx` & SLM)
+1. **Campus VLSM on `10.20.0.0/22`:** Dept1 `100` (`10.20.0.0/25`, `.1–.126`) · Dept2 `60` (`10.20.0.128/26`, `.129–.190`) · Lab `50` (`10.20.0.192/26`, `.193–.254`) · Dept3 `28` (`10.20.1.0/27`, `.1–.30`) · DC `20` (`10.20.1.32/27`, `.33–.62`) · Dept4 `12` (`10.20.1.64/28`, `.65–.78`) · P2P `2` (`10.20.1.80/30`, `.81–.82`). Core summary: **`10.20.0.0/23`**.
+2. **Office VLSM (`192.168.10.0/24`):** Sales 50 (`/26`, `.0–.63`), HR 25 (`/27`, `.64–.95`), IT 10 (`/28`, `.96–.111`) → summary **`192.168.10.0/25`**.
+3. **LPM & AD:** `10.0.0.0/8→R2`, `10.1.0.0/16→R3`, `10.1.2.0/24→R4`, `0.0.0.0/0→ISP`: `10.1.2.50→R4`, `10.1.9.5→R3`, `10.7.7.7→R2`, `8.8.8.8→ISP`. Same prefix from RIP & OSPF → **OSPF wins (`AD 110 < 120`)**.
+4. **Merger Collision (`10.0.0.0/16`):** Co-A `.0–.119`, Co-B `.60–.189` → **60 colliding `/24`s** (`180` vs `390` person-days for all 130 of B); re-addressing all of B into `10.1.0.0/16` enables single-route summarization.

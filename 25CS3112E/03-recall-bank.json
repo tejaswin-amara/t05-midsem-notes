@@ -1,0 +1,88 @@
+{
+  "course_code": "25CS3112E",
+  "course_name": "Deep Learning with Accelerated Computing (DLAC)",
+  "exam": "Mid-Term Examination (Thu, Dec 17, 2026)",
+  "scope": ["CO1", "CO2", "CO3"],
+  "cards": [
+    {
+      "id": "DLAC-CO1-01",
+      "co": "CO1",
+      "btl": 4,
+      "topic": "VisionPort End-to-End Request Trace",
+      "question": "Trace a single traffic-image inference request through the VisionPort stack from HTTP arrival to response.",
+      "answer": "HTTP POST JPEG -> API Gateway (auth/validation) -> Image Preprocessing (decode, letterbox resize, normalize, HWC to CHW) -> Triton Inference Server (per-model scheduler + dynamic tensor batching) -> TensorRT optimized engine (.plan fused kernels) -> GPU CUDA/Tensor Core execution -> Postprocessing (confidence threshold, coordinate unscaling, NMS) -> JSON bounding-box response."
+    },
+    {
+      "id": "DLAC-CO1-02",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "Training vs Inference",
+      "question": "Compare deep-learning training and inference across passes, memory components, batch sizes, and primary optimization goals.",
+      "answer": "Training runs forward + backward + optimizer updates, stores weights + gradients + optimizer states + saved activations (high VRAM), uses large batches, and optimizes throughput/convergence. Inference runs forward only, stores only weights + temporary buffers (low VRAM), handles small/dynamic batches, and optimizes p99 tail latency, throughput-per-dollar, and power."
+    },
+    {
+      "id": "DLAC-CO1-03",
+      "co": "CO1",
+      "btl": 4,
+      "topic": "GPU Economics Numerical",
+      "question": "VisionPort needs p99 <= 25ms. H100 ($4/hr) achieves 400 img/s (p99=12ms) and L40S ($1.20/hr) achieves 180 img/s (p99=19ms). Compute throughput-per-dollar and pick the GPU.",
+      "answer": "H100: (400*3600)/4.00 = 360,000 img/$. L40S: (180*3600)/1.20 = 540,000 img/$. Both meet the 25ms p99 SLO, so L40S wins with 50% higher throughput-per-dollar."
+    },
+    {
+      "id": "DLAC-CO2-01",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Quantization Math & Granularity",
+      "question": "Write the affine quantization equations, compute raw weight VRAM for a 7B model in FP32 vs INT8 vs INT4, and explain why per-channel beats per-tensor quantization.",
+      "answer": "q = clamp(round(x/S) + Z, q_min, q_max), x_hat = S*(q - Z). 7B weights: FP32 (4B) = 28 GB, INT8 (1B) = 7 GB (4x smaller), INT4 (0.5B) = 3.5 GB (8x smaller). Per-channel assigns independent (S, Z) per output filter so an outlier in one channel does not stretch the range and degrade precision in all other channels."
+    },
+    {
+      "id": "DLAC-CO2-02",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "PTQ vs QAT & STE",
+      "question": "Compare PTQ and QAT, and explain how the Straight-Through Estimator (STE) solves the zero-gradient problem of rounding.",
+      "answer": "PTQ uses a small calibration set after training to find ranges/zero-points (fast, no retraining, minor accuracy drop). QAT inserts fake-quantization nodes during training so weights adapt to rounding error (higher accuracy, costs retraining). Because d/dx round(x) = 0 almost everywhere, STE passes gradients straight through unchanged (d_x_hat/d_x = 1) inside the clipping bounds."
+    },
+    {
+      "id": "DLAC-CO2-03",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Pruning & Knowledge Distillation",
+      "question": "Why does structured pruning yield immediate GPU speedups while unstructured pruning often does not, and how does knowledge distillation transfer knowledge?",
+      "answer": "Structured pruning removes whole channels/attention heads, shrinking dense matrix dimensions directly. Unstructured pruning zeroes scattered weights, which dense GEMM kernels still compute unless specialized sparse hardware (e.g., NVIDIA 2:4 Tensor Core sparsity) is used. Distillation trains a small student to match a large teacher's softened probability outputs (T > 1) using CE + T^2 * KL loss."
+    },
+    {
+      "id": "DLAC-CO2-04",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "TensorRT Fusion & Triton Batching",
+      "question": "How does TensorRT kernel fusion accelerate PyTorch models, and contrast static, dynamic, and continuous batching.",
+      "answer": "TensorRT compiles ONNX graphs and fuses sequential layers (e.g., Conv+BN+ReLU) into a single GPU kernel, eliminating repeated slow HBM memory round-trips (3-6x speedup). Static batching uses a fixed batch size; Triton dynamic batching merges concurrent requests up to max_queue_delay_microseconds (higher throughput, slight queueing delay); continuous batching (vLLM) swaps finished LLM sequences at every decode iteration."
+    },
+    {
+      "id": "DLAC-CO3-01",
+      "co": "CO3",
+      "btl": 2,
+      "topic": "Autograd & Optimizers",
+      "question": "Why must optimizer.zero_grad() be called in PyTorch, why does AdamW beat Adam+L2, and what memory advantage does Lion offer?",
+      "answer": "PyTorch autograd accumulates (+=) gradients into .grad on each backward() call (useful for gradient accumulation, buggy if forgotten). Adam+L2 divides weight decay by sqrt(v_hat), making regularization vary with gradient curvature; AdamW decouples weight decay directly onto weights. Lion tracks only 1 momentum state (sign-based update) vs AdamW's 2 states, halving optimizer VRAM."
+    },
+    {
+      "id": "DLAC-CO3-02",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "AMP, GradScaler & Gradient Clipping Order",
+      "question": "Why does FP16 AMP need GradScaler while BF16 does not, and why must scaler.unscale_(optimizer) run before clip_grad_norm_?",
+      "answer": "FP16 has only 5 exponent bits (small gradients underflow to 0), so GradScaler scales loss up before backward and unscales before stepping (with FP32 master weights). BF16 has 8 exponent bits (same range as FP32), avoiding underflow. Calling clip_grad_norm_ before scaler.unscale_() clips scaled-up gradients against an unscaled max_norm threshold, distorting updates."
+    },
+    {
+      "id": "DLAC-CO3-03",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "DDP vs DataParallel & Checkpointing",
+      "question": "Why does DistributedDataParallel (DDP) beat DataParallel (DP), and what must a resumable training checkpoint store?",
+      "answer": "DP is single-process/multi-threaded (Python GIL bottleneck) and gathers outputs/gradients through GPU-0 (memory/bandwidth hotspot). DDP runs 1 process per GPU with NCCL ring/tree All-Reduce overlapped with backward gradient buckets and scales across nodes. Resumable checkpoints must store model, optimizer, LR scheduler, GradScaler state_dicts, epoch/step, and RNG states (full on rank 0 or sharded per rank)."
+    }
+  ]
+}

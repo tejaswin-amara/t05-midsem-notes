@@ -7,10 +7,10 @@ Single source of truth for **Trimester T05 Mid-Semester Descriptive Examinations
 | # | Exam Date | Code | Subject | Credits | Status | Files |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | **Mon, Dec 14** | `25CS2207E` | **Generative AI & AI Platform Engineering (GALE)** | 4 · PCC | **Done (Dec 7)** | [`01-master-notes.md`](./25CS2207E/01-master-notes.md) · [`02-cheatsheet-1page.md`](./25CS2207E/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./25CS2207E/03-recall-bank.json) |
-| 2 | **Tue, Dec 15** | `25UC0032E` | **Insights to Sustainable Development Goals (ISDG)** | 0 · AUC | Planned (Dec 10) | `25UC0032E/` |
-| 3 | **Wed, Dec 16** | `25CS2208E` | **Computer Networks & Network Programming (CNNP)** | 3 · PCC | Planned (Dec 8) | `25CS2208E/` |
-| 4 | **Thu, Dec 17** | `25CS3112E` | **Deep Learning with Accelerated Computing (DLAC)** | 4 · PCC | Planned (Dec 9) | `25CS3112E/` |
-| 5 | **Fri, Dec 18** | `25CS2206E` | **Cloud Infrastructure and Services (CIS / CDIS)** | 4 · PCC | Planned (Dec 10) | `25CS2206E/` |
+| 2 | **Tue, Dec 15** | `25UC0032E` | **Insights to Sustainable Development Goals (ISDG)** | 0 · AUC | **Done (Dec 8)** | [`01-master-notes.md`](./25UC0032E/01-master-notes.md) · [`02-cheatsheet-1page.md`](./25UC0032E/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./25UC0032E/03-recall-bank.json) |
+| 3 | **Wed, Dec 16** | `25CS2208E` | **Computer Networks & Network Programming (CNNP)** | 3 · PCC | **Done (Dec 7)** | [`01-master-notes.md`](./25CS2208E/01-master-notes.md) · [`02-cheatsheet-1page.md`](./25CS2208E/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./25CS2208E/03-recall-bank.json) |
+| 4 | **Thu, Dec 17** | `25CS3112E` | **Deep Learning with Accelerated Computing (DLAC)** | 4 · PCC | **Done (Dec 8)** | [`01-master-notes.md`](./25CS3112E/01-master-notes.md) · [`02-cheatsheet-1page.md`](./25CS3112E/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./25CS3112E/03-recall-bank.json) |
+| 5 | **Fri, Dec 18** | `25CS2206E` | **Cloud Infrastructure and Services (CIS / CDIS)** | 4 · PCC | **Done (Dec 8)** | [`01-master-notes.md`](./25CS2206E/01-master-notes.md) · [`02-cheatsheet-1page.md`](./25CS2206E/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./25CS2206E/03-recall-bank.json) |
 
 ## Standardized 3-Tier Note Format
 Every subject folder contains exactly three files:

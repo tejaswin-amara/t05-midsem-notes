@@ -2,7 +2,7 @@
   "subject": "Generative AI and AI Platform Engineering",
   "exam": "Mid-Term Examination (Mon, Dec 14, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 22,
+  "total_cards": 24,
   "cards": [
     {
       "id": "GALE-CO1-01",
@@ -16,25 +16,25 @@
       "id": "GALE-CO1-02",
       "co": "CO1",
       "btl": 2,
-      "topic": "Next-Token Loss, Perplexity & Prefill vs Decode",
-      "question": "Write Cross-Entropy Loss and Perplexity for next-token prediction, and explain why output tokens cost 3-5x input tokens.",
-      "answer": "Cross-Entropy Loss = -log P(correct token); Perplexity = exp(average loss). Input tokens execute in parallel in one prefill pass (populating KV cache), whereas M output tokens require M sequential decode forward passes."
+      "topic": "Autoregression Consequences, Loss & Perplexity",
+      "question": "State the 4 consequences of autoregressive generation, write Cross-Entropy Loss and Perplexity, and explain why output tokens cost 3-5x input tokens.",
+      "answer": "4 consequences: Sequential cost, KV cache (trades VRAM for speed), Exposure bias (errors snowball), No look-ahead. Loss = -log P(correct token); Perplexity = exp(avg loss). Input tokens execute in parallel in 1 prefill pass, whereas M output tokens require M sequential decode forward passes."
     },
     {
       "id": "GALE-CO1-03",
       "co": "CO1",
       "btl": 2,
-      "topic": "Hallucinations (Chip Huyen Ch. 2)",
-      "question": "State the two main hypotheses for LLM hallucinations and name three production mitigations.",
-      "answer": "(1) Self-delusion / snowballing: the model cannot distinguish user-provided facts from its own previously generated tokens, so early errors compound. (2) SFT knowledge mismatch: human labelers write answers using facts missing from pretraining, teaching the model to bluff. Mitigations: RAG grounding, explicit abstention, concise max_tokens limits, RL penalties."
+      "topic": "Hallucinations (Chip Huyen Ch. 2) & Failure Taxonomy",
+      "question": "State the two main hypotheses for LLM hallucinations and classify JanSeva's 3 failures (invented scheme, last year's income limit, fabricated G.O. number).",
+      "answer": "Hypotheses: (1) Self-delusion/snowballing (confuses own tokens with facts), (2) SFT knowledge mismatch (learns to bluff). Failures: invented scheme = Factual Hallucination (fix: RAG + abstention); last year's limit = Knowledge-Cutoff Error (fix: RAG over live docs); fake G.O. number = Fabricated Citation (fix: programmatic ID validator against retrieved chunks)."
     },
     {
       "id": "GALE-CO1-04",
       "co": "CO1",
       "btl": 2,
-      "topic": "Tokenization Algorithms",
-      "question": "Compare Byte-Level BPE, WordPiece, and SentencePiece (Unigram) by direction, merge/prune rule, space/subword marker, and <unk> handling.",
-      "answer": "Byte-Level BPE (GPT-2 Small = 124M params, |V|=50,257; GPT-4o, Llama): bottom-up merges most frequent pair from 256 raw bytes, marker 'Ġ', zero <unk>. WordPiece (BERT): bottom-up maximizes freq(ab)/(freq(a)*freq(b)), continuation marker '##', uses [UNK]. SentencePiece (T5): raw stream with '▁' space marker; Unigram prunes lowest-loss tokens top-down."
+      "topic": "Tokenization Algorithms (BPE, WordPiece, SentencePiece)",
+      "question": "Compare Byte-Level BPE, WordPiece, and SentencePiece (Unigram) by direction, merge/prune rule, marker, and <unk> handling, and give the WordPiece pair-score formula.",
+      "answer": "Byte-Level BPE (GPT-2 124M, |V|=50,257): bottom-up merges most frequent pair from 256 raw bytes, marker 'Ġ', zero <unk>. WordPiece (BERT 110.1M): greedy longest-match-first, merges max freq(ab)/(freq(a)*freq(b)), marker '##', uses [UNK]. SentencePiece (T5 222.9M): raw stream with '▁'; Unigram prunes lowest-loss tokens top-down."
     },
     {
       "id": "GALE-CO1-05",
@@ -56,57 +56,65 @@
       "id": "GALE-CO1-07",
       "co": "CO1",
       "btl": 3,
-      "topic": "Provider-Agnostic Client & OWASP LLM10",
-      "question": "Which HTTP errors should an LLMProvider adapter retry vs fail fast on, how do you log without leaking PII, and what defends against OWASP LLM10?",
-      "answer": "Retry ONLY timeouts, HTTP 429, and HTTP 5xx using exponential backoff + random jitter; fail fast on 400/401/403 and context overflow. Log truncated SHA-256 prompt hash (sha256(prompt)[:10]) with tokens, latency, and cost. Always enforce max_tokens + budget guards to prevent OWASP LLM10 (Unbounded Consumption)."
+      "topic": "Provider-Agnostic Client, Backoff + Jitter & OWASP LLM10",
+      "question": "Which HTTP errors should an LLMProvider adapter retry vs fail fast on, compute capped waits (base=2s, cap=30s, a=0..5), explain why jitter is mandatory, and state how OWASP LLM10 is prevented.",
+      "answer": "Retry ONLY timeouts, HTTP 429, and HTTP 5xx; fail fast on 400/401/403 and context overflow. Waits: 2, 4, 8, 16, 30, 30s (total 90s); jitter prevents synchronized thundering-herd retries. Hash logs sha256(prompt)[:10] and enforce max_tokens + budget guards against OWASP LLM10 (Unbounded Consumption)."
     },
     {
       "id": "GALE-CO1-08",
       "co": "CO1",
       "btl": 3,
-      "topic": "Hybrid Local + Hosted Routing",
-      "question": "When should an AI Tutor route queries to local open-weight models (Ollama) vs hosted frontier APIs?",
-      "answer": "Route routine, high-volume, or privacy-sensitive (DPDP) queries to local open-weight models behind LLMProvider for predictable cost and data residency; route complex reasoning to hosted APIs, verifying quality parity on the fixed Golden Question Set."
+      "topic": "ClaimEase fit_history Trimming & TripMate O(k^2) Savings",
+      "question": "(1) Trace fit_history(500, [900,700,1200,800,600], 150, 800, 4096) and state 1 risk of dropping oldest turns. (2) For TripMate (k=10, m=300, system=500, i=1..10), compare full vs window=3 input tokens.",
+      "answer": "(1) Fixed = 1,450 (budget 2,646). Drop 900 (3,300) and 700 (2,600 <= 2,646) -> kept=[1200,800,600], used=4,050, spare=46. Risk: loses Turn-1 policy/claim ID -> fix with pinned summary. (2) Full = 5,000 + 300*55 = 21,500 tokens (O(k^2)); window=3 = 5,000 + 300*27 = 13,100 tokens -> 39.07% saving!"
+    },
+    {
+      "id": "GALE-CO1-09",
+      "co": "CO1",
+      "btl": 3,
+      "topic": "7B/8B GPU Memory Math & Hybrid Local/Hosted Routing",
+      "question": "Can a 7B FP16 model run on a 4 GB phone or 16 GB GPU, how does an 8B model fit a 24 GB GPU, and when should you use hybrid routing?",
+      "answer": "7B FP16 (2 B/param) = 14 GB weights alone: impossible on 4 GB phone, tight on 16 GB GPU (only 2 GB left for KV cache -> quantize INT4 3.5 GB). 8B on 24 GB GPU = 16 GB FP16 (8 GB free) or 4 GB INT4 -> great for private medical/claims data. Hybrid routing sends routine/privacy queries to local Ollama and hard reasoning to hosted APIs."
     },
     {
       "id": "GALE-CO2-01",
       "co": "CO2",
       "btl": 3,
-      "topic": "Scaled Dot-Product Attention & MHA Shapes",
-      "question": "For B=2, T=20, d_model=512, h=8: compute d_k, score matrix shape, and 1-block parameter count (~12d^2), and explain why sqrt(d_k) scaling is required.",
-      "answer": "d_k = 64; score matrix shape is (2, 8, 20, 20) scaling O(T^2); 1 Transformer block ≈ 12*512^2 = 3.15M params (4d^2 attention + 8d^2 FFN). Because Var(q·k) = d_k for unit-variance inputs, dividing by sqrt(d_k) restores unit variance so softmax doesn't saturate into vanishing gradients."
+      "topic": "Scaled Dot-Product Attention, MHA Shapes & Weight Tying",
+      "question": "For B=2, T=20, d_model=512, h=8: compute d_k, score matrix shape, and 1-block params (~12d^2), explain sqrt(d_k) scaling, and explain weight tying.",
+      "answer": "d_k = 64; score matrix shape is (2, 8, 20, 20) scaling O(T^2); 1 block ≈ 12*512^2 = 3.15M params (4d^2 attn + 8d^2 FFN). Dividing by sqrt(d_k) resets Var(q·k)=d_k back to 1 so softmax avoids saturation/vanishing gradients. Weight tying reuses E^T as W_out, saving 38.6M params (50,257*768) in GPT-2."
     },
     {
       "id": "GALE-CO2-02",
       "co": "CO2",
       "btl": 2,
-      "topic": "Causal Mask, Padding Mask & Attention Heatmaps",
-      "question": "Distinguish causal mask from padding mask, explain teacher forcing, and name two real attention heatmap patterns.",
-      "answer": "Causal mask sets future positions (j > i) to -inf before softmax so a decoder can train in parallel via teacher forcing without cheating; padding mask ignores pad tokens in a batch. Real heatmaps exhibit previous-token heads (bright sub-diagonal) and attention sinks (dumping idle weight on [CLS]/token 0); row entropy H=0 means full focus on 1 token."
+      "topic": "5 Positional Encoding Methods & Causal vs Padding Mask",
+      "question": "Name the 5 positional encoding methods with models, distinguish causal vs padding mask, and name two real attention heatmap patterns.",
+      "answer": "5 Positional Encodings: Sinusoidal (orig Transformer), Learned absolute (BERT/GPT-2), Relative bias (T5), RoPE (Llama/Mistral/Qwen), ALiBi (BLOOM/MPT). Causal mask sets j>i to -inf for parallel teacher forcing; padding mask ignores <PAD>. Heatmaps show previous-token heads and attention sinks ([CLS]/token 0)."
     },
     {
       "id": "GALE-CO2-03",
       "co": "CO2",
       "btl": 3,
-      "topic": "Classroom Attention & Softmax Numericals",
-      "question": "Compute (1) attention weights for q=[1,1], k1=[1,0], k2=[0,1], d_k=2; and (2) probabilities for logits [3,1,0] at T=1 vs T=0.5.",
-      "answer": "(1) q·k1=1, q·k2=1 -> scaled [0.707, 0.707] -> softmax = [0.5, 0.5]. (2) T=1: e^3=20.086, e^1=2.718, e^0=1 (sum 23.804) -> [84.4%, 11.4%, 4.2%]; T=0.5: scaled [6,2,0] -> e^6=403.429, e^2=7.389, e^0=1 (sum 411.818) -> [98.0%, 1.8%, 0.2%]."
+      "topic": "Question-Bank Attention Numericals (HealthFirst & LexiSum)",
+      "question": "Compute softmax weights for (1) HealthFirst q=[1,1], K=[[1,0],[2,1],[0,1]], d_k=2; and (2) LexiSum q=[1,2], K=[[1,0],[0,1],[1,1]], d_k=2.",
+      "answer": "(1) Raw [1,3,1] -> scaled [0.707, 2.121, 0.707] -> exp [2.028, 8.342, 2.028] (sum 12.398) -> weights [0.164, 0.673, 0.164] ('medicine' wins 67.3%). (2) Raw [1,2,3] -> scaled [0.707, 1.414, 2.121] -> exp [2.028, 4.113, 8.342] (sum 14.483) -> weights [0.140, 0.284, 0.576]."
     },
     {
       "id": "GALE-CO2-04",
       "co": "CO2",
       "btl": 3,
-      "topic": "Transformer Families (BERT, GPT, T5)",
-      "question": "Compare BERT, GPT, and T5 across attention masking, pre-training objective, and best AI Tutor role.",
-      "answer": "BERT (Encoder-only): bidirectional mask, MLM, best for RAG embeddings & classification. GPT/Llama (Decoder-only): causal mask, CLM, best for chat/hints/code with KV-cache serving. T5/Flan-T5 (Encoder-Decoder): bidirectional encoder + causal cross-attention decoder, span corruption, best for translation & summarization."
+      "topic": "Transformer Families (BERT 110M, GPT-2 124M, T5 223M)",
+      "question": "Compare BERT, GPT, and T5 across attention masking, pre-training objective, parameter counts, and best AI Tutor role.",
+      "answer": "BERT (110.1M, Encoder-only): bidirectional mask, MLM, best for RAG embeddings & classification. GPT-2 (124M, Decoder-only): causal mask, CLM, best for chat/hints/code with KV-cache. T5-base (222.9M, Encoder-Decoder): bidir encoder + causal cross-attention decoder, span corruption, best for translation & summarization."
     },
     {
       "id": "GALE-CO2-05",
       "co": "CO2",
       "btl": 4,
-      "topic": "Hugging Face Warper Order & Top-p Numerical",
-      "question": "State Hugging Face's exact sampling warper order, explain what happens at temperature=0.0, and compare top_k=3 vs top_p=0.85 on P=[0.5, 0.3, 0.1, 0.07, 0.03].",
-      "answer": "When do_sample=True: Temperature -> TopH -> TopK -> TopP -> MinP -> Typical -> Epsilon -> Eta. Passing temperature=0.0 with do_sample=True raises ValueError (use do_sample=False). On P=[0.5,0.3,0.1,0.07,0.03], top_k=3 keeps {0.5,0.3,0.1}; top_p=0.85 also keeps {0.5,0.3,0.1} since 0.5+0.3=0.80<0.85 and 0.90>=0.85."
+      "topic": "Beam Search, HF Warper Order & Top-p Numerical",
+      "question": "Contrast Greedy vs Beam Search, state HF's exact sampling warper order (and T=0.0 behavior), and compare top_k=3 vs top_p=0.85 on P=[0.5, 0.3, 0.1, 0.07, 0.03].",
+      "answer": "Beam Search keeps top B partial sequences by log-prob sum (great for translation/summary, bland for chat). HF do_sample=True order: Temperature -> TopH -> TopK -> TopP -> MinP -> Typical -> Epsilon -> Eta (T=0.0 raises ValueError -> use do_sample=False). On P, both top_k=3 and top_p=0.85 keep {0.5, 0.3, 0.1}."
     },
     {
       "id": "GALE-CO2-06",
@@ -120,9 +128,9 @@
       "id": "GALE-CO2-07",
       "co": "CO2",
       "btl": 4,
-      "topic": "Scaling Laws, Alignment & ADR-001",
-      "question": "Give the training compute formula, contrast Chinchilla vs Llama scaling, compare RLHF/PPO vs DPO, and explain ADR-001.",
-      "answer": "Training compute C ≈ 6ND FLOPs. Chinchilla training-optimal is D ≈ 20N; Llama inference-optimal over-trains smaller models to cut serving cost. DPO optimizes a closed-form loss directly on (chosen, rejected) pairs without RLHF/PPO's separate reward model. ADR-001 locks clamped generation defaults backed by a Golden Set sweep and failure counts."
+      "topic": "LoRA, QLoRA, Prompting vs RAG vs FT & Alignment",
+      "question": "Write LoRA's formula and parameter savings for d=4096, r=8; contrast Prompting, RAG, and Fine-Tuning; and compare RLHF/PPO vs DPO.",
+      "answer": "LoRA: W_adapted = W + B·A (2*4096*8 = 65,536 vs 16.8M = 0.4%; QLoRA runs LoRA on 4-bit base). Prompting = cheap first attempt; RAG = fresh/private facts + citations; FT/SFT = style/format/tone. DPO optimizes closed-form loss directly on (chosen, rejected) pairs without RLHF/PPO's separate reward model (avoiding reward hacking/sycophancy)."
     },
     {
       "id": "GALE-CO2-08",
@@ -135,50 +143,58 @@
     {
       "id": "GALE-CO3-01",
       "co": "CO3",
-      "btl": 2,
-      "topic": "Sparse BM25 vs Dense Embeddings & RRF",
-      "question": "Give a concrete case where BM25 fails against dense embeddings, give the embedding dims of all-MiniLM-L6-v2 and all-mpnet-base-v2, and write the RRF formula.",
-      "answer": "On 'why can binary search overflow', BM25 wrongly ranks 'stack overflow' #1 on exact token overlap, while dense embeddings retrieve Binary Search by semantic meaning. all-MiniLM-L6-v2 = 384-d (22.7M params); all-mpnet-base-v2 = 768-d (109.5M params). Hybrid RRF: RRF(d) = sum_r 1 / (60 + rank_r(d))."
+      "btl": 3,
+      "topic": "One-Hot, BoW, TF-IDF Order Blindness & Word2Vec (Q22)",
+      "question": "Identify two limitations of One-Hot/BoW/TF-IDF (illustrating with 'The student teaches the teacher' vs 'The teacher teaches the student'), and contrast Word2Vec CBOW vs Skip-gram.",
+      "answer": "Limitations: (1) high-dim sparse vectors with zero semantic similarity (One-Hot dot=0); (2) completely order-blind — both sentences yield IDENTICAL BoW/TF-IDF vectors (needs sequence-aware Transformers). Word2Vec: CBOW predicts center target word from context (faster, frequent words); Skip-gram predicts context from target word (better on small datasets & rare words)."
     },
     {
       "id": "GALE-CO3-02",
       "co": "CO3",
-      "btl": 3,
-      "topic": "Ingestion, Chunk Overlap & Small-to-Big",
-      "question": "Explain chunk overlap, too-small vs too-large chunk trade-offs, idempotent re-ingestion, and the small-to-big pattern.",
-      "answer": "Overlap prevents boundary facts from being sliced in half. Too-small chunks lose context and bloat the index; too-large chunks dilute embeddings and waste LLM context. Store content_sha in MongoDB for idempotent updates. Small-to-big embeds small chunks for sharp retrieval while sending the larger parent window to the LLM."
+      "btl": 2,
+      "topic": "Sparse BM25 vs Dense Embeddings & Hybrid Search",
+      "question": "Give two cases where BM25/TF-IDF fails against dense embeddings, give dims of all-MiniLM-L6-v2 and all-mpnet-base-v2, and write both Min-Max Hybrid and RRF formulas.",
+      "answer": "BM25/TF-IDF scores 0 on 'medicine for hyperglycaemia' vs 'high blood sugar' and misranks 'stack overflow' for 'binary search overflow'. all-MiniLM-L6-v2 = 384-d (22.7M); all-mpnet-base-v2 = 768-d (109.5M). Min-Max Hybrid = alpha*dense + (1-alpha)*sp_norm; RRF(d) = sum_r 1/(60 + rank_r(d))."
     },
     {
       "id": "GALE-CO3-03",
       "co": "CO3",
       "btl": 3,
-      "topic": "Chroma HNSW Configuration Keys & Defaults",
-      "question": "What are Chroma's current Python HNSW configuration keys and defaults, why must space be set explicitly for text RAG, and how does HNSW compare to IVF?",
-      "answer": "Current keys in configuration={'hnsw': ...}: space (default 'l2' -> must set 'cosine' for normalized text embeddings), max_neighbors (default 16, legacy hnsw:M), ef_construction (100), ef_search (100, legacy hnsw:search_ef, editable post-creation). HNSW is a multi-layer graph (high RAM, fastest high-recall); IVF uses K-means clusters (n_lists, nprobe; lower RAM, pairs with PQ)."
+      "topic": "Overlapping Chunk-Count Formula & Small-to-Big (Q15)",
+      "question": "Compute chunk count for a 1,000-word handbook with C=200 words and overlap O=50 words, explain why overlap is used, and define Small-to-Big chunking.",
+      "answer": "Chunks = ceil((L-C)/(C-O)) + 1 = ceil(800/150) + 1 = 6 + 1 = 7 chunks. Overlap prevents boundary facts from being sliced in half. Small-to-Big embeds crisp small chunks for accurate retrieval while sending the larger parent paragraph from MongoDB to the LLM."
     },
     {
       "id": "GALE-CO3-04",
       "co": "CO3",
-      "btl": 2,
-      "topic": "Two Stores vs Unified Vector DBs",
-      "question": "Contrast MongoDB + Chroma against MongoDB Atlas Vector Search and pgvector.",
-      "answer": "MongoDB acts as system of record (canonical docs, profiles, audit logs) while Chroma handles HNSW vector search, requiring sync discipline. Atlas Vector Search ($vectorSearch, <=8192 dims) and PostgreSQL pgvector (HNSW/IVFFlat) colocate operational data and vectors in one DB to eliminate dual-store sync drift."
+      "btl": 3,
+      "topic": "Chroma HNSW Configuration Keys & IVF Comparison",
+      "question": "What are Chroma's current Python HNSW configuration keys and defaults, why must space be set explicitly for text RAG, and how does HNSW compare to IVF?",
+      "answer": "configuration={'hnsw': ...}: space (default 'l2' -> MUST set 'cosine' for normalized text embeddings), max_neighbors (16, legacy hnsw:M), ef_construction (100), ef_search (100, legacy hnsw:search_ef, editable post-creation). HNSW = multi-layer graph (high RAM, fastest high-recall); IVF = K-means clusters (n_lists, nprobe; lower RAM, +PQ)."
     },
     {
       "id": "GALE-CO3-05",
       "co": "CO3",
-      "btl": 5,
-      "topic": "Hit Rate@k, MRR & NDCG@3 Numerical",
-      "question": "At k=3, 4 queries hit at Q1=[1], Q2=[3], Q3=[none], Q4=[1,2]. Compute Hit Rate@3 and MRR@3, then compute NDCG@3 for graded relevances [2, 0, 1].",
-      "answer": "Hit Rate@3 = 3/4 = 0.75. MRR@3 = (1 + 1/3 + 0 + 1)/4 = 0.583 (counts only first hit). For [2,0,1], gains (2^rel-1)=[3,0,1], ideal [3,1,0]: DCG@3 = 3/1 + 0 + 1/2 = 3.500; IDCG@3 = 3/1 + 1/1.585 = 3.631; NDCG@3 = 3.500/3.631 = 0.964."
+      "btl": 2,
+      "topic": "Two Stores vs Unified Vector DBs",
+      "question": "Contrast MongoDB + Chroma against MongoDB Atlas Vector Search and pgvector.",
+      "answer": "MongoDB acts as system of record (canonical docs, profiles, audit logs, content_sha idempotency) while Chroma handles HNSW vector search, requiring sync discipline. Atlas Vector Search ($vectorSearch, <=8192 dims) and PostgreSQL pgvector (HNSW/IVFFlat) colocate operational data and vectors in one DB to eliminate dual-store sync drift."
     },
     {
       "id": "GALE-CO3-06",
       "co": "CO3",
+      "btl": 5,
+      "topic": "Hit Rate@k, MRR, NDCG@3 & Reranker vs Raising k",
+      "question": "At k=3, 4 queries hit at Q1=[1], Q2=[3], Q3=[none], Q4=[1,2] and one graded query is [2,0,1]. Compute Hit@3, MRR@3, and NDCG@3, and compare Cross-Encoder Reranking vs raising k to 10.",
+      "answer": "Hit@3 = 3/4 = 0.75; MRR@3 = (1 + 1/3 + 0 + 1)/4 = 0.583; DCG@3 = 3 + 0 + 0.5 = 3.500, IDCG@3 = 3 + 1/1.585 = 3.631 -> NDCG@3 = 0.964. Raising k boosts Recall/Hit Rate (risks Lost-in-Middle & cost); Cross-Encoder Reranker scores (query, chunk) jointly to lift MRR & NDCG."
+    },
+    {
+      "id": "GALE-CO3-07",
+      "co": "CO3",
       "btl": 6,
       "topic": "Five RAG Failures & Refusal Gate",
       "question": "List the 5 classic RAG failure modes and design an unsupported-question refusal path.",
-      "answer": "5 failures: (1) Retrieval miss, (2) Lost-in-the-middle / truncation, (3) Ungrounded generation, (4) Missing refusal on out-of-corpus queries, (5) MongoDB-Chroma sync drift. Refusal gate: check top similarity score against a calibrated threshold before calling the LLM, instruct strict abstention with inline [S#] citations, and test out-of-scope queries in the Golden Set."
+      "answer": "5 failures: (1) Retrieval miss, (2) Lost-in-the-middle / truncation, (3) Ungrounded generation, (4) Missing refusal on out-of-corpus queries, (5) MongoDB-Chroma sync drift. Refusal gate: check top similarity score against a calibrated threshold before calling the LLM, enforce strict abstention with inline [S#] citations, and include out-of-scope queries in the Golden Set."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "subject": "Computer Networks and Network Programming",
   "exam": "Mid-Term Examination (Wed, Dec 16, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 20,
+  "total_cards": 22,
   "cards": [
     {
       "id": "CNNP-CO1-01",
@@ -16,33 +16,33 @@
       "id": "CNNP-CO1-02",
       "co": "CO1",
       "btl": 3,
-      "topic": "Hyderabad-Bengaluru Encapsulation Numerical",
-      "question": "For a 12,000 B file with 1500 B MTU, L4=20 B, L3=20 B, L2=18 B: compute packets sent, header overhead/packet, total wire bytes, and overhead percentage.",
-      "answer": "Payload/pkt = 1460 B; packets = ceil(12000/1460) = 9 (8x1460 + 1x320; last frame 378 B >= 64 B Ethernet min). Overhead/pkt = 20+20+18 = 58 B (total headers = 522 B). Total wire bytes = 12,522 B (4.17% of total wire bytes / 4.35% over app payload)."
+      "topic": "Hyderabad-Bengaluru Encapsulation & IPv6 Overhead",
+      "question": "For a 12,000 B file with 1500 B MTU, L4=20 B, L3=20 B, L2=18 B: compute packets sent and total wire bytes; also explain what changes at each router hop for IPv4 vs IPv6.",
+      "answer": "Payload/pkt = 1460 B; packets = 9 (8x1460 + 1x320); 58 B headers/pkt -> 12,522 B total wire bytes (4.17% wire / 4.35% payload). At each router hop: Src/Dst IP stay unchanged, Src/Dst MAC rewrite, IPv4 TTL-1 & header checksum recomputed (IPv6 decrements Hop Limit and has NO base-header checksum; IPv6 header is 40 B vs IPv4 20 B)."
     },
     {
       "id": "CNNP-CO1-03",
       "co": "CO1",
       "btl": 3,
       "topic": "Series Links, Min-Cut, Little's Law & BDP",
-      "question": "Series links 100/50/80 Mbps carry 40 Mbps; L=200 pkts, lambda=100 pkt/s, RTT=20 ms. Compute bottleneck utilization, average sojourn time W, and bottleneck BDP (also 100 Mbps @ 40 ms).",
-      "answer": "Min-cut = 50 Mbps -> utilization rho = 40/50 = 80% (M/M/1 knee). Little's Law W = L/lambda = 200/100 = 2.0 s. BDP (at 20ms RTT) = 50 Mbps * 0.020 s = 1 Mbit = 125 KB (250 KB if 20ms is one-way). For 100 Mbps @ 40ms: BDP = 4 Mbit = 500 KB."
+      "question": "Series links 100/50/80 Mbps carry 40 Mbps; L=200 pkts, lambda=100 pkt/s, RTT=20 ms. Compute bottleneck utilization, average sojourn time W, and BDP (also 1 Gbps @ 120 ms with 64 KB window).",
+      "answer": "Min-cut = 50 Mbps -> rho = 80% (M/M/1 knee); W = 200/100 = 2.0 s; BDP (20ms RTT) = 125 KB (250 KB if one-way). For 1 Gbps @ 120 ms: BDP = 15 MB; unscaled 64 KB window caps speed at (65,536*8)/0.120 = 4.37 Mbps (0.44% util!)."
     },
     {
       "id": "CNNP-CO1-04",
       "co": "CO1",
       "btl": 3,
-      "topic": "Data Centre Queueing Numerical",
-      "question": "A 200 Mbps link carries 120 Mbps of 1,000 B packets with an average queue of 50 packets. Compute utilization, packet rate lambda, and Little's Law queueing delay W_q.",
-      "answer": "Utilization = 120/200 = 60%. lambda = (120e6 bits/s) / (8000 bits/pkt) = 15,000 pkt/s. W_q = 50 / 15,000 = 3.33 ms."
+      "topic": "Data Centre Queueing, Buffer Fill & Multi-Link Delivery",
+      "question": "(1) 200 Mbps link carrying 120 Mbps of 1,000 B pkts with queue 50: find W_q. (2) 800 in, 600 out, 500-pkt buffer: fill time? (3) 3 links with 1%, 2%, 3% loss: delivery rate?",
+      "answer": "(1) lambda = 120e6/8000 = 15,000 pkt/s -> W_q = 50/15000 = 3.33 ms. (2) Net inflow 200 pkt/s -> 500/200 = 2.5 s. (3) 0.99 * 0.98 * 0.97 = 94.11%."
     },
     {
       "id": "CNNP-CO1-05",
       "co": "CO1",
       "btl": 4,
-      "topic": "Bufferbloat ('Dashboard Green All Night') & AQM Fix",
-      "question": "Compute the standing queueing delay of a 200-packet (1500 B) buffer on a 10 Mbit/s link, explain why 0% loss hides user pain, and name the real fix.",
-      "answer": "Standing delay = (200 * 1500 * 8 bits) / 10e6 bps = 2.4 Mbit / 10 Mbps = 240 ms. Oversized buffers absorb bursts at 0% loss while keeping queues full, inflating p99 latency and jitter (p99 - p50) even while dashboards stay green. Fix: Active Queue Management (RED, CoDel, FQ-CoDel) — NOT adding buffer memory!"
+      "topic": "Bufferbloat, AQM & VoIP Percentiles",
+      "question": "Compute standing delay of a 200-pkt (1500 B) buffer on 10 Mbps, name the real fix, and explain why VoIP mean 45.8 ms hides p95=180 / p99=200 ms.",
+      "answer": "Standing delay = (200*1500*8)/10e6 = 240 ms at 0% loss -> fix with AQM (RED, CoDel, FQ-CoDel), NOT more RAM. Mean 45.8 ms looks fine for VoIP (<150 ms), but p95=180 / p99=200 ms breaks fixed 40 ms jitter buffers -> use adaptive jitter buffer + QoS/DSCP."
     },
     {
       "id": "CNNP-CO2-01",
@@ -58,7 +58,7 @@
       "btl": 4,
       "topic": "Server vs Network Timeouts PBQ ('Service Fine Until It Wasn't')",
       "question": "Users see intermittent timeouts while server CPU, RAM, and app errors look normal. State the 3 checks that isolate server vs network faults.",
-      "answer": "(1) Capture simultaneously at client & server (SYN reaches server + SYN-ACK sent but never arrives = return path; handshake finishes + nothing follows = server fault). (2) Read accept-queue & listen-overflow counters (ss -lnt) — discarded handshakes look like packet loss to clients. (3) Check firewall/NAT connection-tracking (conntrack) table utilization — a full table drops new connections while existing ones continue."
+      "answer": "(1) Capture simultaneously at client & server (SYN reaches server + SYN-ACK sent but never arrives = return path; handshake finishes + nothing follows = server fault). (2) Read accept-queue & listen-overflow counters (ss -lnt) — discarded handshakes look like packet loss to clients. (3) Check firewall/NAT conntrack table utilization — a full table drops new connections while existing ones continue."
     },
     {
       "id": "CNNP-CO2-03",
@@ -72,17 +72,17 @@
       "id": "CNNP-CO2-04",
       "co": "CO2",
       "btl": 4,
-      "topic": "C10K: select vs poll vs epoll/kqueue & Backpressure",
-      "question": "Compare select(), poll(), and epoll()/kqueue() at 10,000 connections, contrast LT vs ET, and define backpressure.",
-      "answer": "select() scans O(N), copies sets, and caps at FD_SETSIZE=1024; poll() scans O(N) without the 1024 cap; epoll()/kqueue() returns ready fds in O(1). LT re-notifies while ready; ET notifies only on transition and requires non-blocking drain to EAGAIN. Backpressure pauses reads/bounds queues so fast producers don't OOM slow consumers."
+      "topic": "C10K RAM & Backpressure Numerical (Module-2 Q5)",
+      "question": "Compare 10,000 threads (1 MB stack) vs epoll (16 KB); compute time for 5 Mbps producer vs 2 Mbps client to fill a 4 MB watermark and hourly OOM burn for 500 slow clients.",
+      "answer": "10k threads = 10 GB vs epoll = 160 MB (62.5x less RAM; select caps at 1,024; ET must drain to EAGAIN). Excess = 3 Mbps = 375 KB/s -> fills 4 MB in 4000/375 = 10.67 s (pause EPOLLIN / watch EPOLLOUT). Without backpressure, 500 clients * 375 KB/s * 3600 s = 675 GB/hr OOM!"
     },
     {
       "id": "CNNP-CO2-05",
       "co": "CO2",
       "btl": 3,
-      "topic": "TCP TIME_WAIT, RTO (RFC 6298) & Karn's Rule",
-      "question": "Why does TCP use TIME_WAIT (2*MSL), what is Karn's algorithm, and compute RTO for SRTT=100ms, RTTVAR=20ms, G=10ms, R=140ms.",
-      "answer": "TIME_WAIT (2*MSL) absorbs stray delayed segments from old connections and ensures final ACK retransmission. Karn's algorithm skips RTT updates on retransmitted packets due to ambiguity. SRTT = 0.875(100)+0.125(140) = 105ms; RTTVAR = 0.75(20)+0.25(40) = 25ms; RTO = 105 + max(10, 100) = 205ms."
+      "topic": "Lab 9/10 TCP Stack, Wrap-Safe Seq & Exact rto.c Trace",
+      "question": "How does tcp10.c compare 32-bit sequence numbers safely across wrap-around, and trace RFC 6298 rto.c from init=1000ms through samples 100ms, 140ms, and timeout 1 (with Karn's rule)?",
+      "answer": "Wrap-safe comparison uses signed difference (int32_t)(ack - snd_una) > 0. rto.c: 100ms -> srtt=100, rttvar=50, rto=300ms; 140ms -> srtt=105, rttvar=47.5, rto=295ms; timeout doubles RTO (clamped [200ms, 60s]); Karn's rule skips rto_sample() when s->retx == 1."
     },
     {
       "id": "CNNP-CO2-06",
@@ -96,73 +96,89 @@
       "id": "CNNP-CO2-07",
       "co": "CO2",
       "btl": 4,
-      "topic": "Congestion Control, Mathis Unfairness, CUBIC, BBR & ECN",
-      "question": "Contrast Slow Start, AIMD + Fast Retransmit, Mathis RTT unfairness, CUBIC, BBR, and ECN.",
-      "answer": "Slow Start doubles cwnd/RTT until ssthresh; AIMD adds ~1 MSS/RTT and halves cwnd on loss (Fast Retransmit on 3 dup ACKs). Mathis: Throughput ~ MSS / (RTT * sqrt(p)) -> a 10ms flow takes ~10x bandwidth of a 100ms flow (RTT unfairness!). CUBIC uses cubic growth for high-BDP pipes; BBR models bottleneck BW & min RTT; ECN marks packets before queue overflow."
+      "topic": "TCP Reno cwnd/ssthresh Trace (RTT 1–15) & CC Families",
+      "question": "Trace TCP Reno (cwnd=1, ss=16) with 3 dup ACKs at RTT 8 and timeout at RTT 13, and contrast Tahoe, Reno, CUBIC, BBR, and ECN.",
+      "answer": "SS: 1,2,4,8,16 -> CA: 17,18,19 -> 3 dup ACKs (ss=9, cwnd=9) -> CA: 10,11,12,13,14 -> Timeout (ss=7, cwnd=1) -> SS: 2,4. Tahoe resets to 1 on any loss; Reno halves on 3 dup ACKs; CUBIC scales high-BDP; BBR models BW & min-RTT (beats loss-based on wireless); ECN marks before drop."
     },
     {
       "id": "CNNP-CO2-08",
       "co": "CO2",
       "btl": 4,
-      "topic": "TLS 1.3 Validation, SNI, ALPN & Interop Gate",
-      "question": "List the key TLS 1.3 handshake features and certificate validation checks, and define the CO2 Interop Gate.",
-      "answer": "TLS 1.3 uses a 1-RTT handshake (0-RTT has replay risk), mandatory forward secrecy, SNI (virtual hostname), and ALPN (negotiates h2/http/1.1 in handshake). Cert validation checks chain to trusted root CA, expiry/validity window, and hostname/SAN match. CO2 Interop Gate: 1 MB bidirectional transfer against an unmodified Linux kernel TCP peer under injected delay and loss."
+      "topic": "TLS 1.3 Troubleshooting, SNI, ALPN & Interop Gate",
+      "question": "Diagnose 3 bank portal TLS errors ('not trusted', 'name mismatch' on root domain, legacy terminal fails), and define the CO2 Interop Gate.",
+      "answer": "'Not trusted' = missing intermediate CA / expired root; 'Name mismatch' = SAN only lists www (check SNI too); legacy terminal fails = TLS 1.3-only server vs TLS 1.2 client (also check ALPN h2/http/1.1). CO2 Interop Gate: 1 MB bidirectional transfer against unmodified Linux TCP under tc netem delay/loss."
     },
     {
       "id": "CNNP-CO3-01",
       "co": "CO3",
       "btl": 3,
-      "topic": "VLSM Allocation & +60% Growth Rule",
-      "question": "Allocate Sales (50), HR (25), IT (10) from 192.168.10.0/24 with a single summary route, and explain how to size a 100-host subnet for +60% growth.",
-      "answer": "Sales /26 (.0-.63, 62 usable), HR /27 (.64-.95, 30 usable), IT /28 (.96-.111, 14 usable); summary = 192.168.10.0/25 (.0-.127). For +60% growth on 100 hosts: ceil(100*1.6)=160 hosts -> needs /24 (254 usable) instead of /25."
+      "topic": "VLSM vs FLSM & +60% Growth Rule",
+      "question": "Allocate CS(100), ECE(50), Lib(25), Admin(12), and 3xP2P(2) from 192.168.10.0/24, explain why FLSM fails, and apply +60% growth to 100 hosts.",
+      "answer": "CS .0/25, ECE .128/26, Lib .192/27, Admin .224/28, 3xP2P .240/30, .244/30, .248/30 (free .252/30). FLSM needs 7x/25 = 896 IPs (doesn't fit & wastes 124 IPs/P2P). +60% on 100 hosts = 160 -> needs /24 instead of /25."
     },
     {
       "id": "CNNP-CO3-02",
       "co": "CO3",
       "btl": 3,
-      "topic": "IPv6 Subnets, Compression & Neighbor Solicitation",
-      "question": "How many /64 subnets fit inside a /48 IPv6 prefix, compress 2001:0db8:abcd:0002:0000:0000:0000:0010, and explain how IPv6 replaces ARP.",
-      "answer": "64 - 48 = 16 subnet bits -> 2^16 = 65,536 /64 subnets (each with 64-bit IID). Compressed: 2001:db8:abcd:2::10 (drop leading zeros, collapse one longest zero run with ::). IPv6 uses multicast Neighbor Solicitation (NDP) instead of broadcast ARP."
+      "topic": "IPv6 Subnets, Compression, NDP & NAT64",
+      "question": "How many /64 subnets fit inside a /48 IPv6 prefix, compress 2001:0db8:abcd:0002:0000:0000:0000:0010, explain NDP, and state what NAT64 does.",
+      "answer": "64 - 48 = 16 subnet bits -> 2^16 = 65,536 /64 subnets. Compressed: 2001:db8:abcd:2::10. IPv6 uses multicast Neighbor Solicitation (NDP) instead of broadcast ARP. NAT64 translates between IPv6-only clients and IPv4-only servers."
     },
     {
       "id": "CNNP-CO3-03",
       "co": "CO3",
       "btl": 3,
-      "topic": "DHCP Relay & DNS Zone Types",
-      "question": "Why is a DHCP relay agent required across subnets, and distinguish Forward, Reverse, Primary, Secondary, and Stub DNS zones.",
-      "answer": "DHCP Discover is broadcast and blocked by routers; a DHCP relay forwards it as unicast to the central DHCP server. DNS zones: Forward (name->IP, A/AAAA), Reverse (IP->name, PTR), Primary (read-write master), Secondary (read-only replica), Stub (only SOA/NS/glue pointers)."
+      "topic": "DHCP Relay (giaddr / Option 82) & DNS Zone Types",
+      "question": "How does a DHCP relay tell the central DHCP server which subnet pool to use, and distinguish Forward, Reverse, Primary, Secondary, and Stub DNS zones?",
+      "answer": "DHCP Relay converts broadcast Discover to unicast and sets giaddr (gateway IP) so the server picks the right pool (plus hops & Option 82). DNS zones: Forward (name->A/AAAA), Reverse (IP->PTR), Primary (read-write), Secondary (read-only), Stub (SOA/NS/glue only)."
     },
     {
       "id": "CNNP-CO3-04",
       "co": "CO3",
       "btl": 3,
-      "topic": "LPM, Administrative Distance & DV vs OSPF",
-      "question": "State the 3-step route selection order, explain why OSPF beats RIP for the same prefix, and list 3 DV count-to-infinity mitigations.",
-      "answer": "Order: (1) Longest-Prefix Match, (2) Lower Administrative Distance (OSPF 110 < RIP 120), (3) Lower metric. DV mitigations: split horizon, poison reverse, hold-down / triggered updates. OSPF (RFC 2328) floods LSAs into a common LSDB and runs Dijkstra SPF for sub-5s convergence."
+      "topic": "OSPF Deep Dive: 5 Packets, 7 States, DR/BDR & LSAs",
+      "question": "List OSPF's 5 packet types, 7 neighbor states, DR/BDR adjacency savings for 6 routers on a LAN, and LSA Types 1, 2, and 3.",
+      "answer": "5 packets: Hello, DBD, LSR, LSU, LSAck. 7 states: Down -> Init -> 2-Way -> ExStart -> Exchange -> Loading -> Full. DR/BDR cuts 6-router mesh n(n-1)/2 = 15 down to 2n-3 = 9 adjacencies. LSAs: Type 1 (Router, intra-area), Type 2 (DR Network, intra-area), Type 3 (ABR Summary, inter-area)."
     },
     {
       "id": "CNNP-CO3-05",
       "co": "CO3",
-      "btl": 4,
-      "topic": "'The Summary That Was Never Advertised'",
-      "question": "Why does an OSPF ABR or BGP router sometimes refuse to advertise a configured summary route, and why is a Null0 discard route installed with summaries?",
-      "answer": "OSPF/BGP only advertises a summary prefix if at least one more-specific constituent route is active in its RIB/area (wrong area boundary, mismatched prefix mask, or missing active subnet suppresses the summary!). A local Null0 discard route drops packets destined to unallocated holes inside the summary instead of bouncing them back to a default route in a routing loop."
+      "btl": 3,
+      "topic": "LPM, Administrative Distance, OSPF Cost & DV Mitigations",
+      "question": "State the 3-step route selection order (with EIGRP/OSPF/RIP ADs), compute OSPF cost for 10/100/10 Mbps links (100M ref BW), and list 3 DV count-to-infinity mitigations.",
+      "answer": "Order: (1) LPM, (2) Lower AD (EIGRP 90 < OSPF 110 < RIP 120), (3) Lower metric. OSPF cost = 100/10 + 100/100 + 100/10 = 10 + 1 + 10 = 21. DV mitigations: split horizon, poison reverse, hold-down / triggered updates."
     },
     {
       "id": "CNNP-CO3-06",
       "co": "CO3",
       "btl": 4,
-      "topic": "Merger Collision ('Merger That Could Not Be Routed')",
-      "question": "Company A uses 10.0.0.0/24..10.0.119.0/24 and Company B uses 10.0.60.0/24..10.0.189.0/24 (3 person-days/segment). Count collisions and compare re-addressing only collisions vs all of B.",
-      "answer": "Collisions are .60 through .119 inclusive = 60 segments (180 person-days vs 390 for all 130 of B). Re-addressing only collisions fragments prefixes and breaks route summarization; moving all of B into 10.1.0.0/16 enables clean single-route summarization."
+      "topic": "'The Summary That Was Never Advertised'",
+      "question": "Why does an OSPF ABR or BGP router sometimes refuse to advertise a configured summary route, and why is a Null0 discard route installed with summaries?",
+      "answer": "OSPF/BGP only advertises a summary prefix if at least one more-specific constituent route is active in its RIB/area. A local Null0 discard route drops packets destined to unallocated holes inside the summary instead of bouncing them back to a default route in a routing loop."
     },
     {
       "id": "CNNP-CO3-07",
       "co": "CO3",
       "btl": 4,
-      "topic": "PAT, FHRP, BGP Dual-Uplink & Overlay MTU",
-      "question": "How do PAT, FHRP (HSRP/VRRP), and BGP prevent dual-uplink black-holing, and what MTU problem do 50 B overlay headers create?",
-      "answer": "PAT shares public IPs via ports; FHRP gives hosts a redundant VIP default gateway; BGP steers outbound/inbound ISP paths via policy (Local Preference, AS-Path prepending) and withdraws dead routes. A 50 B tunnel header shrinks 1500 B MTU to 1450 B, requiring PMTUD (don't block ICMP Type 3 Code 4) and TCP MSS clamping."
+      "topic": "Merger Collision ('Merger That Could Not Be Routed') & Twice NAT",
+      "question": "Company A uses 10.0.0.0/24..119/24 and Company B uses 10.0.60.0/24..189/24 (3 person-days/segment). Count collisions and explain how Twice NAT bridges overlapping 192.168.0.0/16 VPCs.",
+      "answer": "Collisions .60-.119 = 60 segments (180 person-days vs 390 for all 130 of B; moving all of B to 10.1.0.0/16 preserves single-route summarization). Twice NAT translates BOTH source and destination IPs at the VPN gateway when two overlapping 192.168.0.0/16 networks cannot immediately re-address."
+    },
+    {
+      "id": "CNNP-CO3-08",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "PAT, FHRP Asymmetric Trap, BGP Policy & Overlay MTU",
+      "question": "Why does HSRP without uplink tracking break dual-ISP PAT failover, how does BGP steer primary/backup ISP paths, and how do you fix VXLAN/IPsec MTU stalls?",
+      "answer": "If HSRP stays on R1 while BGP routes inbound via R2, R2's stateful PAT/firewall drops asymmetric return packets -> couple HSRP/VRRP tracking to ISP/BGP health! BGP uses higher Local Preference (outbound) and AS-Path Prepending / MED (inbound). VXLAN (+50 B) / IPsec shrink MTU -> apply TCP MSS clamping (MTU-40) + PMTUD."
+    },
+    {
+      "id": "CNNP-CO2-09",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Mathis RTT Unfairness & 'The Upgrade That Made It Slower'",
+      "question": "Write the Mathis throughput bound explaining RTT unfairness, and give 3 causes of an upgrade making network performance slower.",
+      "answer": "Mathis: Throughput ~ MSS / (RTT * sqrt(p)) -> a 10ms flow grabs ~10x bandwidth of a 100ms flow sharing the same bottleneck! 'Upgrade made it slower': oversized new router buffers (bufferbloat), Nagle + Delayed ACK interaction, or adding an overlay tunnel without adjusting MTU/MSS."
     }
   ]
 }

@@ -1,5 +1,5 @@
 # Computer Networks and Network Programming — 1-Page Exam-Morning Cheat Sheet (CO1–CO3)
-**Exam:** Wed, Dec 16, 2026 · 10:00–11:30 AM · 45 Marks (3 × 15M Scenarios) · Practice-Bank Calibrated
+**Exam:** Wed, Dec 16, 2026 · 10:00–11:30 AM · 45 Marks (3 × 15M Scenarios) · Labs + Practice Banks Verified
 
 ---
 
@@ -10,11 +10,11 @@
 
 ---
 
-## CO2 · Being the Stack: Sockets, Concurrency, TCP & TLS (15M)
-* **Sockets & Timeout PBQ:** `SOCK_STREAM` (TCP byte stream → framing!) vs `SOCK_DGRAM` (UDP). `listen()` = SYN + Accept queues. 6 bugs: partial I/O, framing, `EAGAIN`, `SIGPIPE`, `SHUT_WR`, timeouts. **Server vs Network Timeout PBQ:** dual capture + `ss -lnt` accept overflows + `conntrack` full.
-* **HTTP/DNS & C10K Backpressure:** First load = `DNS + TCP + TLS + HTTP` RTTs. DNS TTL lag → **proxied L7 LB**. `10k` threads (`10 GB`) vs `epoll` (`160 MB`, $O(1)$); `select` caps at `1024`; **ET** drains to `EAGAIN`. **Backpressure:** `5-2=3 Mbps = 375 KB/s` fills `4 MB` in `10.67 s` (`500` clients = `675 GB/hr` OOM!) → toggle `EPOLLIN`/`EPOLLOUT` watermarks!
-* **TCP Reliability, RTO & CC:** `TIME_WAIT` ($2\times\text{MSL}$); 32-bit seq wrap; **Window Scale (RFC 7323) ONLY in SYN** (`13.11 Mbps` trap!). **RTO (RFC 6298, `rto.c`):** `RTO_INIT=1000ms`, `RTO_MIN=200ms`, double on timeout, $\text{SRTT}=\frac{7}{8}\text{SRTT}+\frac{1}{8}R$, $\text{RTTVAR}=\frac{3}{4}\text{RTTVAR}+\frac{1}{4}|\text{SRTT}-R|$, $\text{RTO}=\text{SRTT}+4\cdot\text{RTTVAR}$ + **Karn's rule** (`retx==1` skipped). **TCP Reno:** Slow Start (`2×/RTT`) → CA (`+1 MSS/RTT`); 3 dup ACKs → halve `cwnd` (Fast Recovery); Timeout → `cwnd=1` (SS)! **Tahoe** (`→1` always) vs **Reno** vs **CUBIC** vs **BBR** (beats loss-based on wireless!) vs **ECN**; **Mathis** $\propto \frac{\text{MSS}}{\text{RTT}\sqrt{p}}$ (RTT unfairness!).
-* **TLS 1.3:** 1-RTT, chain to Root CA, expiry, **SAN/hostname**, **SNI**, **ALPN** (`h2`/`http/1.1`), legacy TLS 1.2 mismatch; 1 MB Interop Gate.
+## CO2 · Being the Stack: Sockets, C10K, Lab 9/10 TCP & TLS (15M)
+* **Sockets & Timeout PBQ:** `SOCK_STREAM` (TCP framing!) vs `SOCK_DGRAM` (UDP). `listen()` = SYN + Accept queues. 6 bugs: partial I/O, framing, `EAGAIN`, `SIGPIPE`, `SHUT_WR`, timeouts. **Server vs Network Timeout PBQ:** dual capture + `ss -lnt` accept overflows + `conntrack` full.
+* **HTTP/DNS & C10K Backpressure:** Cold load `220 ms` vs warm `40 ms`. DNS TTL lag → **proxied L7 LB** (Cloudflare CNAME Flattening at apex). `10k` threads (`10 GB`) vs `epoll` (`160 MB`, $O(1)$); `select` caps at `1024`; **ET** drains to `EAGAIN`. **Backpressure:** `375 KB/s` fills `4 MB` in `10.67 s` (`500` clients = `675 GB/hr` OOM!) → toggle `EPOLLIN`/`EPOLLOUT`!
+* **Lab 9/10 TCP Stack & RFC 6298 `rto.c`:** `tun0` (`10.0.0.1` kernel vs `10.0.0.2` stack); states `LISTEN→SYN_RCVD→ESTABLISHED→LAST_ACK`; flags `FIN=0x01, SYN=0x02, RST=0x04, PSH=0x08, ACK=0x10`; wrap-safe **`(int32_t)(ack - snd_una) > 0`**. **`rto.c`:** `INIT=1000, MIN=200, MAX=60000 ms`; `100ms → 100/50/300` → `140ms → 105/47.5/295` → `60ms → 99.375/46.875/286.875` → TO1 `573.750` → TO2 `1147.500`; **Karn's rule (`retx==1`)**. **Window Scale (RFC 7323) ONLY in SYN** (`13.11 Mbps` trap!).
+* **TCP Reno & TLS 1.3:** RTT 1–15 trace (`1..19 [3 dup ACK→9] ..14 [TO→1, ss=7] →2→4`). **Tahoe** (`→1`) vs **Reno** vs **CUBIC** vs **BBR** vs **ECN**; **Mathis** RTT unfairness! TLS 1.3: 1-RTT, chain/Root CA, expiry, **SAN**, **SNI**, **ALPN**, legacy TLS 1.2 mismatch; 1 MB Interop Gate (`tc netem` 10% loss/50ms).
 
 ---
 

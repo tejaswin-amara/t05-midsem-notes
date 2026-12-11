@@ -1,30 +1,24 @@
 # Computer Networks and Network Programming — 1-Page Exam-Morning Cheat Sheet (CO1–CO3)
-**Exam:** Wed, Dec 16, 2026 · 10:00–11:30 AM · 45 Marks (3 × 15M Scenarios) · BTL3–5 Heavy
+**Exam:** Wed, Dec 16, 2026 · 10:00–11:30 AM · 45 Marks (3 × 15M Scenarios) · Practice-Bank Calibrated
 
 ---
 
 ## CO1 · The Network as a Measured System (15M)
-* **Encapsulation & MTU:** Standard TCP/IPv4 MSS over 1500 B MTU = $1500 - 20\text{ (IP)} - 20\text{ (TCP)} = 1460\text{ B}$; L2(18)+L3(20)+L4(20) = `58 B` overhead/pkt. Hyd–Blr `12,000 B` → `9` pkts (`522 B` headers = `4.17%` of `12,522 B` wire / `4.35%` over payload; last frame `378 B >= 64 B` min Ethernet). Blocked ICMP *"Fragmentation Needed"* with `DF=1` → **MTU black hole** (*"transfer stopped at 1.2 MB"*).
-* **Delay & Min-Cut:** $d_{\text{total}} = \sum(d_{\text{proc}} + d_{\text{queue}} + \frac{L}{R} + \frac{\text{dist}}{s})$ ($s_{\text{fiber}}\approx 2\times 10^8\text{ m/s}$). Path throughput = **min-cut** ($\min_i R_i$). **3-point captures:** Switch adds VLAN (same MACs); Router rewrites MACs, TTL−1, new checksum.
-* **Little's Law & M/M/1:** $L = \lambda W$ · $W_q = \frac{\rho}{1-\rho}\frac{1}{\mu}$ ($\rho=\lambda/\mu$). **Knee $\approx 0.80$**; at $\rho=0.95$, delay is $19\times$ that at $0.50$. Report **`p50`/`p95`/`p99` & jitter (`p99-p50`)**, never mean alone!
-* **BDP & Bufferbloat:** $\text{BDP} = \text{BW} \times \text{RTT}$ *(always check RTT vs one-way!)*. Oversized buffers cause **standing delay at 0% loss** (*"dashboard green all night"*: $200\times 1500\times 8 / 10\text{ Mbps} = 240\text{ ms}$!) → fix with **AQM (`RED`, `CoDel`, `FQ-CoDel`)**, NOT more RAM!
+* **Encapsulation & MTU:** Packet switching beats circuit switching (statistical multiplexing). TCP/IPv4/Eth: `1500 B` MTU → `1460 B` MSS, `58 B` headers (`12,000 B → 9 pkts = 12,522 B`, `4.17%` wire / `4.35%` payload). IPv6 adds `+20 B` (`40 B` header). Blocked ICMP Frag Needed + `DF=1` → **MTU black hole** (`1.2 MB`).
+* **Delay, Min-Cut & Captures:** $d=\sum(d_{\text{proc}}+d_{\text{queue}}+\frac{L}{R}+\frac{\text{dist}}{s})$ ($s_{\text{fiber}}\approx 2\times 10^8$). Throughput = **min-cut** ($\min R_i$). Router hop rewrites **MACs**, decrements **TTL/Hop Limit**, updates IPv4 checksum (*IPv6 has NO base checksum!*); IP stays unchanged.
+* **Queueing, BDP & VoIP Percentiles:** $L=\lambda W$ · M/M/1 knee `80%`, `19×` at `95%` · Buffer fill `500/(800-600)=2.5s` · Multi-link delivery `0.99×0.98×0.97=94.11%`. $\text{BDP}=\text{BW}\times\text{RTT}$ (`1 Gbps × 120 ms = 15 MB`; `64 KB` window caps at `4.37 Mbps` = `0.44%` util!). VoIP mean `45.8 ms` hides `p95=180 / p99=200 ms` → adaptive jitter buffer + QoS/DSCP! Bufferbloat (`240 ms` @ 0% loss) → **AQM (`RED, CoDel, FQ-CoDel`)**, NOT more RAM!
 
 ---
 
-## CO2 · Being the Stack: Sockets, HTTP, DNS, Concurrency, TCP & TLS (15M)
-* **Sockets & Framing:** Server `socket→bind→listen→accept→recv/send→close`; `listen()` feeds **SYN + Accept queues**. TCP is a byte stream (`1 send ≠ 1 recv`) → needs **fixed/delimiter/length-prefixed framing**. Watch partial I/O, `EAGAIN`, `SIGPIPE`, half-close (`SHUT_WR`), timeouts/deadlines.
-* **Server vs. Network Timeout PBQ (`N+98` & *"Service Fine Until It Wasn't"*):** (1) Simultaneous client+server capture, (2) `ss -lnt` / `listen-overflow` counters (looks like packet loss to client!), (3) firewall/NAT conntrack table full (drops *new* flows only!).
-* **HTTP & DNS:** RTT adds up across `DNS + TCP + TLS + HTTP`. DNS caching / ignored TTLs cause slow failover (*"failover that took a day"* → fix with **proxied L7 LB**).
-* **C10K:** `select()` ($O(N)$, 1024 cap) → `poll()` ($O(N)$) → **`epoll()`/`kqueue()`** ($O(1)$). **LT** re-fires; **ET** drains non-blocking to `EAGAIN` + **backpressure**.
-* **TCP Mechanics & CC:** `TIME_WAIT` ($2\times\text{MSL}$); 32-bit seq wrap; **Window Scale negotiated ONLY in SYN** (RFC 7323; omitting caps 1 Gbps / 40 ms at **13.11 Mbps**!). *"Upgrade that made it slower"* = bigger buffers (bufferbloat) / Nagle+Delayed ACK / MTU drop.
-  * **RTO (RFC 6298):** $\text{SRTT}=\frac{7}{8}\text{SRTT}+\frac{1}{8}R$, $\text{RTTVAR}=\frac{3}{4}\text{RTTVAR}+\frac{1}{4}|\text{SRTT}-R|$, $\text{RTO}=\text{SRTT}+\max(G,4\cdot\text{RTTVAR})$. **Karn's rule** skips RTT on retransmissions. Nagle + Delayed ACK (`TCP_NODELAY`).
-  * **CC (Oct 1986 Collapse):** $\min(\text{cwnd},\text{rwnd})$; Slow Start → **AIMD** (+1 MSS/RTT, ×0.5 loss) + 3-dup-ACK Fast Retransmit; **Mathis** $\propto \frac{\text{MSS}}{\text{RTT}\sqrt{p}}$ (RTT unfairness!); **CUBIC**, **BBR**, **ECN**.
-* **TLS 1.3 & Interop:** **1-RTT** (0-RTT replay risk), validate **chain + validity + hostname + Root CA**, **SNI**, **ALPN** (`h2`/`http/1.1`). Interop gate = 1 MB bidirectional vs unmodified Linux TCP under delay/loss.
+## CO2 · Being the Stack: Sockets, Concurrency, TCP & TLS (15M)
+* **Sockets & Timeout PBQ:** `SOCK_STREAM` (TCP byte stream → framing!) vs `SOCK_DGRAM` (UDP). `listen()` = SYN + Accept queues. 6 bugs: partial I/O, framing, `EAGAIN`, `SIGPIPE`, `SHUT_WR`, timeouts. **Server vs Network Timeout PBQ:** dual capture + `ss -lnt` accept overflows + `conntrack` full.
+* **HTTP/DNS & C10K Backpressure:** First load = `DNS + TCP + TLS + HTTP` RTTs. DNS TTL lag → **proxied L7 LB**. `10k` threads (`10 GB`) vs `epoll` (`160 MB`, $O(1)$); `select` caps at `1024`; **ET** drains to `EAGAIN`. **Backpressure:** `5-2=3 Mbps = 375 KB/s` fills `4 MB` in `10.67 s` (`500` clients = `675 GB/hr` OOM!) → toggle `EPOLLIN`/`EPOLLOUT` watermarks!
+* **TCP Reliability, RTO & CC:** `TIME_WAIT` ($2\times\text{MSL}$); 32-bit seq wrap; **Window Scale (RFC 7323) ONLY in SYN** (`13.11 Mbps` trap!). **RTO (RFC 6298, `rto.c`):** `RTO_INIT=1000ms`, `RTO_MIN=200ms`, double on timeout, $\text{SRTT}=\frac{7}{8}\text{SRTT}+\frac{1}{8}R$, $\text{RTTVAR}=\frac{3}{4}\text{RTTVAR}+\frac{1}{4}|\text{SRTT}-R|$, $\text{RTO}=\text{SRTT}+4\cdot\text{RTTVAR}$ + **Karn's rule** (`retx==1` skipped). **TCP Reno:** Slow Start (`2×/RTT`) → CA (`+1 MSS/RTT`); 3 dup ACKs → halve `cwnd` (Fast Recovery); Timeout → `cwnd=1` (SS)! **Tahoe** (`→1` always) vs **Reno** vs **CUBIC** vs **BBR** (beats loss-based on wireless!) vs **ECN**; **Mathis** $\propto \frac{\text{MSS}}{\text{RTT}\sqrt{p}}$ (RTT unfairness!).
+* **TLS 1.3:** 1-RTT, chain to Root CA, expiry, **SAN/hostname**, **SNI**, **ALPN** (`h2`/`http/1.1`), legacy TLS 1.2 mismatch; 1 MB Interop Gate.
 
 ---
 
-## CO3 · Addressing, Routing & Internetworking (15M)
-* **VLSM & IPv6:** Sort **largest→smallest**, add growth (`+60%` = `ceil(hosts×1.6)`), align, summarize (`192.168.10.0/24` → `/26`+`/27`+`/28` → summary `/25`). *"Summary that was never advertised"* = OSPF/BGP only advertises a summary if ≥1 active constituent route exists in the RIB/area (+ `Null0` discard prevents loops!). IPv6 `/48→/64` = 16 subnet bits (`65,536` subnets), 64-bit IID, compress `::` once; multicast Neighbor Solicitation.
-* **DHCP & DNS Zones:** **DORA** + **DHCP Relay** across subnets. Zones: **Forward (`A`/`AAAA`)**, **Reverse (`PTR`)**, **Primary**, **Secondary**, **Stub**.
-* **Routing & Selection:** Control vs Data plane (**LPM + ARP + TTL**). Order: **LPM → AD (OSPF 110 < RIP 120) → Metric**. DV count-to-infinity (split horizon, poison reverse, hold-down) vs **OSPF** (RFC 2328: Hello → LSAs → LSDB → Dijkstra SPF, <5s convergence).
-* **Resilience & Overlays:** **PAT** shares 1 public IP via ports; **FHRP (HSRP/VRRP)** gives VIP gateway failover; **BGP** selects ISP by **policy** (Local Pref / AS-Path); **Overlay tunnel** cuts MTU (`1500 - 50 = 1450 B` → PMTUD + MSS clamping).
+## CO3 · Addressing, OSPF, NAT, FHRP, BGP & Overlays (15M)
+* **VLSM, IPv6 & DHCP Relay:** Largest→smallest (`+60%` growth); FLSM wastes IPs on `/30` P2P links. Summary needs ≥1 active constituent route + `Null0`. IPv6 `/48→/64` = `65,536` subnets, compress `::` once, NDP multicast, **NAT64**. DHCP Relay sets **`giaddr`**, `hops`, **Option 82**. DNS Zones: Forward, Reverse, Primary, Secondary, Stub.
+* **OSPF Deep Dive (`3.3..pptx`):** **5 Packets:** `Hello → DBD → LSR → LSU → LSAck`. **7 States:** `Down → Init → 2-Way → ExStart → Exchange → Loading → Full`. **DR/BDR** cuts 6-router LAN adjacencies `n(n-1)/2 = 15` → `2n-3 = 9`! **Multi-Area:** Area 0 + ABRs + **LSA Types 1 (Router), 2 (DR Network), 3 (ABR Summary)**. **Cost** = `RefBW / LinkBW`. **Order:** **LPM → AD (`EIGRP 90 < OSPF 110 < RIP 120`) → Metric**. `<5s` convergence via timers + **BFD**.
+* **NAT/FHRP/BGP/Overlays:** PAT shares public IPs; **Twice NAT** bridges overlapping `192.168.0.0/16` VPCs; **HSRP/VRRP** VIP + uplink tracking prevents asymmetric PAT drops; **BGP** outbound **Local Pref**, inbound **AS-Path Prepending / MED**; **VXLAN/IPsec** overlay shrinks MTU (`1450/1400 B` → **MSS clamping** + PMTUD).

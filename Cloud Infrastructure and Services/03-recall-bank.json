@@ -2,7 +2,7 @@
   "subject": "Cloud Infrastructure and Services",
   "exam": "Mid-Term Examination (Fri, Dec 18, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 20,
+  "total_cards": 22,
   "cards": [
     {
       "id": "CIS-CO1-01",
@@ -24,9 +24,9 @@
       "id": "CIS-CO1-03",
       "co": "CO1",
       "btl": 3,
-      "topic": "Shared Responsibility Matrix & Break-Fix 1",
-      "question": "Distinguish Security OF vs IN the cloud, assign ownership for an unpatched EC2 breach and deleted SaaS files past retention, and give the 5 tasks in an IaaS responsibility matrix.",
-      "answer": "Security OF the cloud (physical DC, hardware, hypervisor) = CSP. Security IN the cloud (Data, IAM, endpoints, app, and guest OS on IaaS) = Customer. Both an unpatched EC2 OS breach and deleted SaaS data past retention are Customer responsibility. IaaS matrix: OS patching, backups/restore tests, and SG/NACL rules belong to Customer/Platform team; app deploy = App team; hypervisor/hardware = CSP."
+      "topic": "Shared Responsibility Matrix & Case Study 1.1",
+      "question": "Distinguish Security OF vs IN the cloud, and assign responsibility for (1) a publicly readable KYC S3 bucket, (2) a DC PSU failure rebooting a VM, (3) unpatched EC2 OS, and (4) deleted SaaS data past retention.",
+      "answer": "Security OF the cloud (physical DC, PSU hardware, hypervisor) = CSP -> (2) is CSP. Security IN the cloud (Data, IAM, bucket policy, guest OS on IaaS) = Customer -> (1), (3), and (4) are 100% Customer responsibility."
     },
     {
       "id": "CIS-CO1-04",
@@ -40,17 +40,17 @@
       "id": "CIS-CO1-05",
       "co": "CO1",
       "btl": 3,
-      "topic": "Virtualization, CPU Steal & Distributed Tracing",
-      "question": "Name Popek-Goldberg's 3 VMM properties, explain why 15% guest CPU can coexist with slow app response, and compute critical path latency for Gateway(120ms) -> Order(180ms) -> Parallel{Payment(900ms), Inventory(350ms)} -> DB(250ms).",
-      "answer": "Popek-Goldberg: Equivalence, Resource Control, Efficiency. Low guest CPU + slow app signals high CPU Steal (%st) from a noisy neighbor on an oversubscribed physical host (or memory ballooning). Critical path = 120 + 180 + max(900, 350) + 250 = 1,450 ms (Gateway -> Order -> Payment -> DB)."
+      "topic": "Case Study 1.2: Quiet Slow t3.medium, CPU Steal & 7 Rs",
+      "question": "A university portal on burstable t3.medium takes 20s to load while showing only 25% guest CPU. Diagnose the 2 causes, recommend the fix, and map Portal/MySQL/old-forum to the 7 Rs.",
+      "answer": "Causes: (1) exhausted burstable CPU credits throttling the t3 instance, AND (2) high CPU Steal (%st) from noisy neighbors on an oversubscribed physical host. Fix: move to fixed-performance m7i.large + Auto Scaling. 7 Rs: Portal -> Rehost, MySQL -> Replatform (RDS), 10-yr-old unused forum -> Retire."
     },
     {
       "id": "CIS-CO1-06",
       "co": "CO1",
       "btl": 2,
-      "topic": "Well-Architected 6 Pillars & Tri-Cloud Parity",
-      "question": "Name the 6 AWS Well-Architected pillars and give AWS/Azure/GCP equivalents for Right-Sizing Advisors, Serverless Containers, and Dedicated Private Links.",
-      "answer": "6 Pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability. Advisors: Compute Optimizer / Azure Advisor / Cloud Recommender. Serverless Containers: ECS Fargate / Container Apps / Cloud Run. Private Links: Direct Connect / ExpressRoute / Cloud Interconnect."
+      "topic": "Popek-Goldberg, Tracing, 6 Pillars & Tri-Cloud Parity",
+      "question": "Name Popek-Goldberg's 3 VMM properties, compute Gateway(120)->Order(180)->Parallel{Payment(900),Inv(350)}->DB(250), and give AWS/Azure/GCP equivalents for Right-Sizing Advisors & Private Links.",
+      "answer": "Popek-Goldberg: Equivalence, Resource Control, Efficiency. Critical path = 120 + 180 + max(900, 350) + 250 = 1,450 ms. Advisors: Compute Optimizer / Azure Advisor / Cloud Recommender. Private Links: Direct Connect / ExpressRoute / Cloud Interconnect."
     },
     {
       "id": "CIS-CO2-01",
@@ -58,34 +58,42 @@
       "btl": 3,
       "topic": "Auto-Scaling: 4 Policies, Availability-First & Warm-Up Trap",
       "question": "Compare the 4 auto-scaling policies, explain Target Tracking's availability-first rule, and explain why reactive scaling fails when warm-up (3 min) > ramp (1 min).",
-      "answer": "Target Tracking (thermostat; scales out if ANY policy triggers and rounds fractional VMs up, scales in only if ALL agree), Step Scaling, Scheduled (known calendar spikes), Predictive (ML >=1 day). When warm-up > ramp, no reactive policy wins — use Scheduled/Predictive scaling, Warm Pool, or pre-baked AMI. Avoid deep dependency health checks that cause cascading terminations."
+      "answer": "Target Tracking (thermostat; scales out if ANY policy triggers and rounds fractional VMs up, scales in only if ALL agree), Step Scaling, Scheduled (known calendar spikes), Predictive (ML >=1 day). When warm-up > ramp, no reactive policy wins — use Scheduled/Predictive scaling, Warm Pool, SQS buffer, or pre-baked AMI."
     },
     {
       "id": "CIS-CO2-02",
       "co": "CO2",
       "btl": 3,
       "topic": "3-AZ N+1 Compute Sizing & p95 Capacity Planning",
-      "question": "Why size steady compute on p95 instead of mean or 1-sec peak? Also size a 3-AZ fleet for 2,400 peak RPS (600 RPS per c7i.xlarge) surviving 1 full AZ failure.",
-      "answer": "Mean crashes during daily busy hours; 1-sec peak wastes budget sitting idle; p95 right-sizes steady capacity while autoscaling handles bursts. Active needed = ceil(2400/600) = 4. Remaining 2 AZs must hold all 4 -> per_AZ = 2 -> total = 3 * 2 = 6 instances."
+      "question": "Distinguish Workload Placement vs Compute Sizing, justify p95 sizing, and size a 3-AZ fleet for 2,400 peak RPS (600 RPS per c7i.xlarge) surviving 1 full AZ failure.",
+      "answer": "Placement = where it runs (Region/Hybrid); Sizing = vCPU/RAM. p95 right-sizes steady capacity without risking mean crashes or wasting 1-sec peak idle budget. Active needed = ceil(2400/600) = 4; remaining 2 AZs hold all 4 -> per_AZ = 2 -> total = 3 * 2 = 6 instances."
     },
     {
       "id": "CIS-CO2-03",
       "co": "CO2",
       "btl": 3,
-      "topic": "Serverless Computing: Honest Limits & Cold-Start Fixes",
-      "question": "State the 5 honest limitations of Serverless Functions (FaaS), list the 3 worst cold-start drivers, and name the 3 primary cold-start mitigations.",
-      "answer": "5 limits: cold starts, execution timeout ceiling (15 min AWS Lambda), concurrency quotas, payload size cap, and no local state between invocations. Worst cold-start drivers: large deployment packages, heavy runtimes (JVM), and VPC ENI initialization. Fixes: Provisioned Concurrency, smaller packages, and moving DB/SDK client initialization outside the handler."
+      "topic": "Kubernetes Reconciliation Loop & 3 Autoscalers (Case Study 2.2)",
+      "question": "Trace how Kubernetes self-heals when a Worker Node crashes, and distinguish HPA, VPA, and Cluster Autoscaler.",
+      "answer": "When a node crashes, kubelet stops heartbeats -> kube-controller-manager detects missing Pods compared to etcd desired state -> creates replacement Pods -> kube-scheduler places them on healthy nodes. HPA scales Pod replica count; VPA adjusts container CPU/RAM requests; Cluster Autoscaler adds/removes Worker Nodes."
     },
     {
       "id": "CIS-CO2-04",
       "co": "CO2",
-      "btl": 4,
-      "topic": "Purchasing Models, Reservation Vacancy & FinOps SP Trap",
-      "question": "Compare On-Demand, RIs, Savings Plans/CUDs, and Spot; explain why a 4 hr/day batch job should NOT use RIs/SPs; and explain the Compute SP account-affinity trap.",
-      "answer": "On-Demand (list, flexible), RIs (1-3 yr resource units, Regional ISF), SPs/CUDs (1-3 yr $/hr spend, 20-72% off), Spot (up to 90% off, ~2-min reclaim). Buying RIs/SPs for a 4 hr/day batch causes 20 hrs/day of reservation vacancy (use Spot!). FinOps trap: a Compute SP applies in its purchasing account first, potentially covering low-discount Lambda (~17%) instead of high-discount EC2 (up to 75%) in another account."
+      "btl": 3,
+      "topic": "Serverless Computing & Case Study 2.1 (12:00 PM Code Grader)",
+      "question": "State the 5 honest limits of Serverless (FaaS), name 3 cold-start fixes, and architect a 2,000-student 12:00 PM untrusted code grader (25s/submission).",
+      "answer": "5 limits: cold starts, 15-min Lambda timeout, concurrency quotas, payload cap, stateless. 3 cold-start fixes: Provisioned Concurrency, smaller packages, init DB/SDK outside handler. Code Grader: Scheduled Scaling at 11:45 AM + Amazon SQS buffer + Sandbox Containers (gVisor/Kata) + Provisioned Concurrency Lambda (11:55 AM)."
     },
     {
       "id": "CIS-CO2-05",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "Purchasing Models, Reservation Vacancy & FinOps SP Trap",
+      "question": "Assign purchasing models to a K8s fleet (10 steady nodes, 6 dinner-surge nodes, overnight batch), explain Reservation Vacancy, and explain the Compute SP account-affinity trap.",
+      "answer": "10 steady nodes -> SP/RI (up to 72% off); 6 dinner-surge nodes -> On-Demand; overnight batch -> Spot (up to 90% off, ~2-min reclaim; avoids 20h/day Reservation Vacancy!). FinOps trap: a Compute SP applies in its purchasing account first, risking ~17% Lambda eating discounts meant for ~75% EC2 in another account."
+    },
+    {
+      "id": "CIS-CO2-06",
       "co": "CO2",
       "btl": 4,
       "topic": "Break-Fix 2 ('It Will Not Scale') & Placement",
@@ -97,35 +105,43 @@
       "co": "CO3",
       "btl": 3,
       "topic": "CIDR Formulas & Tri-Cloud Subnet Reservations/Minimums",
-      "question": "Compare subnet IP reservations and minimum allowed prefix sizes across AWS, Azure, and GCP, and state AWS usable counts for /24, /25, /26, /27, /28, and /29.",
-      "answer": "AWS reserves 5 IPs (.0 net, .1 router, .2 DNS, .3 future, broadcast) with min /28 (11 usable; /29 and /30 are REJECTED outright!). Azure reserves 5 IPs with min /29 (3 usable). GCP reserves 4 IPs (first 2 + last 2) with min /29 (4 usable; /24=252). AWS usable: /24=251, /25=123, /26=59, /27=27, /28=11."
+      "question": "Compare subnet IP reservations and minimum allowed prefix sizes across AWS, Azure, and GCP, and state AWS usable counts for /23, /24, /25, /26, /27, /28, and /29.",
+      "answer": "AWS reserves 5 IPs (.0, .1, .2, .3, broadcast) with min /28 (11 usable; /29 and /30 REJECTED!). Azure reserves 5 IPs with min /29 (3 usable). GCP reserves 4 IPs (first 2 + last 2) with min /29 (4 usable; /24=252). AWS usable: /23=507, /24=251, /25=123, /26=59, /27=27, /28=11."
     },
     {
       "id": "CIS-CO3-02",
       "co": "CO3",
       "btl": 3,
-      "topic": "Subnetting Problem: Overlap Detection & Fix",
-      "question": "Check S1=10.0.1.0/25, S2=10.0.1.128/25, S3=10.0.2.0/26, S4=10.0.2.32/27 for conflicts, compute each broadcast address, and fix any overlap.",
-      "answer": "S1=.0-.127 (bc .127), S2=.128-.255 (bc .255), S3=.0-.63 (bc .63), S4=.32-.63 (bc .63). S3 and S4 OVERLAP on .32-.63! Fix: move S4 to 10.0.2.64/27 (range .64-.95, bc .95, 27 AWS usable)."
+      "topic": "Subnetting Problem 1 & Case Study 3.1 Overlaps",
+      "question": "Detect and fix overlaps in (1) 10.0.2.0/26 vs 10.0.2.32/27, and (2) 10.50.1.128/26 vs 10.50.1.160/27.",
+      "answer": "(1) 10.0.2.0/26 (.0-.63) overlaps 10.0.2.32/27 (.32-.63) -> move /27 to 10.0.2.64/27 (.64-.95). (2) 10.50.1.128/26 (.128-.191) overlaps 10.50.1.160/27 (.160-.191) -> move /27 to 10.50.1.192/27 (.192-.223)."
     },
     {
       "id": "CIS-CO3-03",
       "co": "CO3",
-      "btl": 4,
-      "topic": "Subnetting Problem: 3-AZ Sizing & IP Exhaustion",
-      "question": "Why allocate /24 subnets for only 40 app tasks in a 3-AZ VPC, what breaks if you put 12 tasks in a /28 subnet, and split 192.168.10.0/24 for 50, 25, and 10 AWS hosts.",
-      "answer": "Rolling deployments run old + new tasks simultaneously, so size for deployment + burst, not steady state. A /28 only has 11 AWS usable IPs -> 12th task fails with IP address scope exhaustion while CPU/RAM sit idle. 192.168.10.0/24 split: 50 hosts -> .0/26 (59 usable), 25 -> .64/27 (27 usable), 10 -> .96/28 (11 usable)."
+      "btl": 3,
+      "topic": "Official Problem-2 (172.16.0.0/16 with /23 Subnet)",
+      "question": "Audit S1=172.16.20.0/24, S2=172.16.20.128/25, S3=172.16.21.0/24, S4=172.16.22.0/23: give S4's mask/range/AWS usable count, identify the conflict, and fix it.",
+      "answer": "S4 (/23): mask 255.255.254.0, 512 total, 510 trad / 507 AWS usable, range 172.16.22.0–172.16.23.255. Conflict: S2 (.20.128–.20.255) overlaps inside S1 (.20.0–.20.255)! Fix: relocate S2 to 172.16.24.0/25 (.24.0–.24.127)."
     },
     {
       "id": "CIS-CO3-04",
       "co": "CO3",
-      "btl": 3,
-      "topic": "Load Balancing: ALB, NLB, GWLB, CLB & Health Checks",
-      "question": "Compare AWS ALB, NLB, GWLB, and CLB by OSI layer and purpose, and explain how Target Group health checks achieve automatic self-healing.",
-      "answer": "ALB (L7 HTTP/HTTPS host/path/header routing, TLS, WAF), NLB (L4 TCP/UDP, static IP, ultra-low latency, preserves client IP), GWLB (L3 GENEVE third-party firewalls/IDS), CLB (legacy L4/L7). Health checks periodically test TCP port or HTTP /health; unhealthy targets are automatically drained from rotation across Multi-AZs and restored once healthy."
+      "btl": 4,
+      "topic": "Subnetting Problem: 3-AZ Rolling Deploys & /28 IP Exhaustion",
+      "question": "Why allocate /24 subnets for only 40 app tasks in a 3-AZ VPC, and what breaks if you put 12 tasks in a /28 subnet?",
+      "answer": "Rolling deployments run old + new tasks simultaneously, so size for deployment + burst, not steady state. A /28 only has 11 AWS usable IPs -> 12th task fails with IP Address Scope Exhaustion while CPU/RAM sit idle."
     },
     {
       "id": "CIS-CO3-05",
+      "co": "CO3",
+      "btl": 3,
+      "topic": "Load Balancing: ALB, NLB, GWLB, CLB & Health Checks",
+      "question": "Compare AWS ALB, NLB, GWLB, and CLB by OSI layer and purpose, and explain how Target Group health checks achieve automatic self-healing.",
+      "answer": "ALB (L7 HTTP/HTTPS host/path/header routing, TLS, WAF), NLB (L4 TCP/UDP, static IP, ultra-low latency, preserves client IP), GWLB (L3 GENEVE third-party firewalls/IDS), CLB (legacy L4/L7). Health checks periodically test TCP port or HTTP /health; unhealthy targets are automatically drained across Multi-AZs and restored once healthy."
+    },
+    {
+      "id": "CIS-CO3-06",
       "co": "CO3",
       "btl": 4,
       "topic": "NACL Evaluation, Limitations & Return-Rule Trap",
@@ -133,7 +149,7 @@
       "answer": "Stateless subnet filters numbered 1-32766 evaluated ascending (first match wins, implicit * DENY; cannot block AWS DNS .2, DHCP, IMDS, or VPC router). Server replies go from port 443 to client ephemeral port 51514, which hits * DENY unless Outbound TCP 1024-65535 is explicitly allowed."
     },
     {
-      "id": "CIS-CO3-06",
+      "id": "CIS-CO3-07",
       "co": "CO3",
       "btl": 4,
       "topic": "SG vs NACL & Tri-Cloud Filtering Trap",
@@ -141,28 +157,28 @@
       "answer": "SG: stateful, allow-only, ENI-level, evaluates all rules, accepts CIDR or SG IDs. NACL: stateless, allow + explicit deny, subnet-level, ascending first-match-wins, CIDRs only. Tri-Cloud trap: Azure NSGs and GCP VPC Firewalls are STATEFUL (auto-allowing return traffic), NOT stateless clones of AWS NACLs."
     },
     {
-      "id": "CIS-CO3-07",
-      "co": "CO3",
-      "btl": 3,
-      "topic": "DNS: Route 53 Routing Policies & Alias vs CNAME",
-      "question": "Compare Simple, Weighted, Latency, Failover, and Geolocation routing policies in Route 53, and explain why Alias records beat CNAME at the zone apex.",
-      "answer": "Simple (static, no health check), Weighted (% split for canary/A-B), Latency (lowest RTT region), Failover (Active-Passive primary/secondary + health checks), Geolocation (country/continent compliance). DNS forbids CNAME at the zone apex (app.com), whereas Route 53 Alias records work at the apex, track AWS target IP changes, and are free."
-    },
-    {
       "id": "CIS-CO3-08",
       "co": "CO3",
-      "btl": 4,
-      "topic": "DNS Failover Lower Bound & Troubleshooting",
-      "question": "Compute worst-case DNS failover for a 30s health check (3 retries) + 300s TTL, explain why proxied L7 LB beats DNS-only failover, and diagnose a site reachable by IP but not domain name.",
-      "answer": "Worst-case DNS failover >= (30 * 3) + 300 = 390 seconds (and active sessions don't migrate; some resolvers ignore short TTLs). Proxied L7 LBs keep edge IPs constant for near-instant failover. Reachable by IP but not domain proves server/SG/NACL work and isolates the bug to DNS (wrong A/Alias record, delegation, or stale cached TTL)."
+      "btl": 3,
+      "topic": "DNS: Route 53 Policies, Alias & Cloudflare CNAME Flattening",
+      "question": "Compare Simple, Weighted, Latency, Failover, and Geolocation routing policies in Route 53, and explain how Alias records and Cloudflare CNAME Flattening solve the RFC 1912 zone-apex CNAME ban.",
+      "answer": "Simple (static), Weighted (% canary/A-B), Latency (lowest RTT region), Failover (Active-Passive + HC), Geolocation (country compliance). RFC 1912 forbids CNAME at the zone apex (@ / app.com); Route 53 Alias records and Cloudflare CNAME Flattening resolve apex hostnames directly to target IPs."
     },
     {
       "id": "CIS-CO3-09",
       "co": "CO3",
       "btl": 4,
-      "topic": "VPC Endpoints & 4-Command Diagnostics",
-      "question": "How does an S3 Gateway VPC Endpoint cut NAT bills, and interpret 'Connection refused' vs 'Timeout' and aws s3 ls 'AccessDenied' vs 'timeout' under resolve->route->reach->respond?",
-      "answer": "An S3 Gateway Endpoint adds a free route-table entry keeping same-Region S3 traffic on AWS's private backbone ($0 NAT per-GB fees). 'Connection refused' = packets reached host, port/app closed; 'Timeout' = dropped silently (SG/NACL/route). aws s3 ls 'AccessDenied' = IAM/bucket policy; 'timeout' = network/route/SG/endpoint."
+      "topic": "DNS Failover Lower Bound & Troubleshooting",
+      "question": "Compute worst-case DNS failover for a 30s health check (3 retries) + 300s TTL, explain why proxied L7 LB beats DNS-only failover, and diagnose a site reachable by IP but not domain name.",
+      "answer": "Worst-case DNS failover >= (30 * 3) + 300 = 390 seconds (and active sessions don't migrate; some resolvers ignore short TTLs). Proxied L7 LBs keep edge IPs constant for near-instant failover. Reachable by IP but not domain isolates the bug strictly to DNS (wrong A/Alias record, delegation, or stale cached TTL)."
+    },
+    {
+      "id": "CIS-CO3-10",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "Case Study 3.2: Gateway/Interface Endpoints & Connection Refused",
+      "question": "How do you eliminate high NAT bills for S3 reads AND CloudWatch logs from private EC2, and what does 'Connection Refused' on DB port 3306 prove under resolve->route->reach->respond?",
+      "answer": "Attach a free S3 Gateway Endpoint (route table) for S3 and a CloudWatch Interface Endpoint (PrivateLink ENI) for CloudWatch logs. 'Connection Refused' proves DNS, routing, SG, and NACL all worked — the DB service on port 3306 is stopped or blocked by the OS local firewall (unlike 'Timeout' = silent firewall/route drop)."
     }
   ]
 }

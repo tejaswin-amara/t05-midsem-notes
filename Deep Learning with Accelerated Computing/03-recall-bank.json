@@ -2,15 +2,15 @@
   "subject": "Deep Learning with Accelerated Computing",
   "exam": "Mid-Term Examination (Thu, Dec 17, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 15,
+  "total_cards": 18,
   "cards": [
     {
       "id": "DLAC-CO1-01",
       "co": "CO1",
       "btl": 4,
-      "topic": "VisionPort End-to-End Request Trace & Triton Config",
-      "question": "Trace a single traffic-image inference request through VisionPort, explain dims: [-1, 6] in config.pbtxt, and explain why a TensorRT .plan file is GPU-specific.",
-      "answer": "HTTP JPEG -> API Gateway -> Preprocess (decode, letterbox, normalize, CHW) -> Triton Inference Server (dynamic batcher) -> TensorRT .plan engine -> GPU kernels -> Postprocess (confidence >= 0.50, coordinate unscale, NMS) -> JSON boxes. -1 allows dynamic detection/batch dimension. TensorRT auto-tunes kernels to the exact GPU SM/Tensor Core/SRAM layout during compilation."
+      "topic": "VisionPort End-to-End Request Trace, Shapes & Artifacts",
+      "question": "Trace tensor shapes through VisionPort, explain dims: [-1, 6] in config.pbtxt, and explain why .pt, .onnx, and .plan files are NOT interchangeable.",
+      "answer": "JPEG -> uint8 (H,W,3) -> letterbox (640,640,3) -> float CHW -> Triton batch (B,3,640,640) -> TensorRT (B,N,6) -> conf >= 0.50 + NMS -> JSON. -1 = dynamic dimension. .pt = training checkpoint+optimizer (resumable, slow serving); .onnx = portable math graph (not GPU-tuned); .plan = fused TensorRT engine auto-tuned for ONE exact GPU architecture (fastest, cannot train, not portable across GPUs)."
     },
     {
       "id": "DLAC-CO1-02",
@@ -40,12 +40,28 @@
       "id": "DLAC-CO2-01",
       "co": "CO2",
       "btl": 3,
-      "topic": "Affine Quantization Numerical & Per-Channel",
-      "question": "Quantize x=0.5 from [-1.0, 1.0] to UINT8 [0, 255], compute 7B model weights in FP32/FP16/INT8/INT4, and justify per-channel over per-tensor.",
-      "answer": "S = 2/255 = 0.007843, Z = round(0 - (-1/S)) = 128, q = round(0.5/S)+128 = 192, x_hat = 0.502. 7B weights: FP32=28 GB, FP16=14 GB, INT8=7 GB, INT4=3.5 GB. Per-channel gives each filter its own (S, Z) so one outlier channel doesn't crush resolution in other channels."
+      "topic": "M2-S5 LLM Serving Latency, Throughput & Energy Formulas",
+      "question": "Write end-to-end LLM latency (compute 100 tokens @ TTFT=200ms, TPOT=20ms), required tok/s for 1M x 300-tok reqs in 8 hrs, and energy for 250 W x 4 hrs.",
+      "answer": "LLM Latency = TTFT + (N-1)*TPOT = 200 + 99*20 = 2,180 ms (~2.2 s). Required tok/s = (1e6 * 300) / (8 * 3600) = 10,417 tok/s. Energy = 250 W * 4 h = 1,000 Wh = 1 kWh (Energy efficiency = Inferences / Energy)."
     },
     {
       "id": "DLAC-CO2-02",
+      "co": "CO2",
+      "btl": 4,
+      "topic": "M2-S5 7B Model on 16 GB GPU Precision Decision",
+      "question": "A 7B model must run on a 16 GB GPU with 2 GB CUDA overhead (14 GB free). Evaluate FP32, FP16, INT8, and INT4 and recommend the sensible default.",
+      "answer": "FP32 = 28 GB (OOM); FP16 = 14 GB (0 GB left for KV cache -> fails in practice); INT8 = 7 GB (7 GB KV cache -> sensible default balancing accuracy & batching); INT4 = 3.5 GB (10.5 GB KV cache -> use only for tighter concurrency/context if accuracy passes)."
+    },
+    {
+      "id": "DLAC-CO2-03",
+      "co": "CO2",
+      "btl": 3,
+      "topic": "Affine Quantization Numerical & Per-Channel",
+      "question": "Quantize x=0.5 from [-1.0, 1.0] to UINT8 [0, 255], and justify per-channel over per-tensor quantization.",
+      "answer": "S = 2/255 = 0.007843, Z = round(127.5) = 128, q = round(63.75)+128 = 192, x_hat = 0.007843*(192-128) = 0.502. Per-channel gives each output filter its own (S, Z) so one outlier channel doesn't crush resolution in other channels."
+    },
+    {
+      "id": "DLAC-CO2-04",
       "co": "CO2",
       "btl": 3,
       "topic": "Static vs Dynamic PTQ & QAT (STE)",
@@ -53,36 +69,36 @@
       "answer": "Dynamic PTQ computes activation ranges on the fly (FC/RNN); Static PTQ uses a calibration dataset for fixed activation (S, Z) (CNNs). Switch to QAT when PTQ breaches accuracy targets; QAT inserts fake-quantize nodes and STE approximates d(round(x))/dx = 1 inside clamp bounds so gradients flow."
     },
     {
-      "id": "DLAC-CO2-03",
+      "id": "DLAC-CO2-05",
       "co": "CO2",
       "btl": 3,
       "topic": "Pruning, Distillation & 5 Official Compression Recipes",
-      "question": "Contrast structured vs unstructured pruning (2:4 sparsity), write distillation loss, and state the 5 classroom compression recipes.",
-      "answer": "Structured pruning drops whole filters/heads (immediate GPU speedup); unstructured zeroes scattered weights (needs 2:4 sparse Tensor Cores). Loss = alpha*CE + (1-alpha)*T^2*KL. Recipes: Mobile (Quant+Distill), Autonomous Vehicle (Struct Prune+Quant+FT), Medical (Mild Struct Prune+Distill), IoT Agri (Distill+INT8), LLM (INT8/INT4 Quant)."
+      "question": "Contrast structured vs unstructured pruning (why 90% sparsity != 10x speedup), write distillation loss, and state the 5 classroom compression recipes.",
+      "answer": "Structured pruning drops whole filters/heads (immediate GPU speedup); unstructured zeroes scattered weights (90% sparsity needs 2:4 sparse Tensor Cores to speed up). Loss = alpha*CE + (1-alpha)*T^2*KL. Recipes: Mobile (Quant+Distill), Autonomous Vehicle (Struct Prune+Quant+FT), Medical (Mild Struct Prune+Distill), IoT Agri (Distill+INT8), LLM (INT8/INT4 Quant)."
     },
     {
-      "id": "DLAC-CO2-04",
+      "id": "DLAC-CO2-06",
       "co": "CO2",
       "btl": 3,
-      "topic": "TensorRT 4 Pillars & Triton Dynamic Batching",
-      "question": "Name the 4 TensorRT optimizations, explain Triton's auto-enable rule and max_queue_delay_microseconds, and contrast static/dynamic/continuous batching.",
-      "answer": "TensorRT 4 pillars: Layer/Kernel Fusion (Conv+BN+ReLU -> 1 kernel), Precision Opt, Kernel Auto-Selection, Memory Opt. Triton auto-enables dynamic batching for TensorRT when max_batch_size > 1 and no scheduler is specified; max_queue_delay_microseconds is an upper bound (dispatches early once preferred batch fills). Continuous batching (vLLM) swaps finished LLM sequences per iteration."
+      "topic": "ONNX Export (dynamo=True), TensorRT 4 Pillars & Triton Batching",
+      "question": "How does modern PyTorch export & verify ONNX, name the 4 TensorRT optimizations, and state Triton's dynamic-batching auto-enable & preferred_batch_size rules.",
+      "answer": "torch.onnx.export(..., dynamo=True, dynamic_shapes=...) + torch.onnx.verification.verify_onnx_program(). TensorRT 4 pillars: Layer Fusion (Conv+BN+ReLU), Precision Opt, Kernel Auto-Selection, Memory Opt (+ optimization profiles). Triton auto-enables dynamic batching for TRT when max_batch_size > 1 & no scheduler set; skip preferred_batch_size unless multi-profile TRT."
     },
     {
       "id": "DLAC-CO3-01",
       "co": "CO3",
       "btl": 2,
-      "topic": "PyTorch Autograd & Custom Function",
-      "question": "How does PyTorch's dynamic computation graph work, why must optimizer.zero_grad(set_to_none=True) be called, and when do you subclass torch.autograd.Function?",
-      "answer": "PyTorch builds a define-by-run DAG linking tensors via grad_fn; backward() traverses it in reverse and accumulates (+=) gradients into .grad, so zero_grad() clears prior steps. Subclass torch.autograd.Function (forward/backward) for custom ops like STE in QAT or custom CUDA kernels."
+      "topic": "PyTorch Autograd, MSELoss Check & Gradient Contexts",
+      "question": "How does PyTorch's dynamic graph work, compute MSELoss([10,20,30], [12,18,33]), and contrast detach(), no_grad(), and inference_mode().",
+      "answer": "PyTorch builds a define-by-run DAG linking tensors via grad_fn; backward() accumulates (+=) into .grad -> call zero_grad(set_to_none=True). MSE = (4+4+9)/3 = 5.6667. detach() severs a tensor from the graph; no_grad() disables tracking; inference_mode() is fastest for serving."
     },
     {
       "id": "DLAC-CO3-02",
       "co": "CO3",
       "btl": 3,
-      "topic": "SGD+Momentum, AdamW, Lion & LR Schedules",
-      "question": "Why does AdamW beat Adam+L2, what VRAM advantage does Lion offer, and why pair linear warmup with cosine annealing?",
-      "answer": "Adam+L2 divides weight decay by sqrt(v_hat), making decay vary by curvature; AdamW decouples decay directly onto weights. Lion uses sign-based momentum with only 1 optimizer state (half AdamW's 2-state VRAM). Warmup stabilizes early Adam variance estimates before cosine annealing smoothly decays LR into wide minima."
+      "topic": "SGD+Momentum, AdamW, Lion, LR Schedules & 4-Step Formula",
+      "question": "Why does AdamW beat Adam+L2, what VRAM advantage does Lion offer, when do you use Reduce-on-Plateau, and state the M3-S10 4-Step Exam Formula.",
+      "answer": "AdamW decouples weight decay directly onto weights (unlike Adam+L2 dividing by sqrt(v_hat)). Lion uses 1 state (half AdamW's 2-state VRAM). Use Reduce-on-Plateau when validation loss stalls for several epochs. 4-Step Formula: (1) Identify scenario -> (2) Name optimiser & schedule -> (3) Explain mechanism -> (4) Connect to outcome."
     },
     {
       "id": "DLAC-CO3-03",
@@ -96,28 +112,36 @@
       "id": "DLAC-CO3-04",
       "co": "CO3",
       "btl": 4,
-      "topic": "Gradient Accumulation & Clipping Order Bug",
-      "question": "For 2 GPUs, micro_batch=8, target effective_batch=64: compute accum_steps and state the exact AMP step order for unscale_(), clipping, and update().",
-      "answer": "accum_steps = 64 / (8 * 2) = 4 (divide micro-batch loss by 4). Order: autocast fwd -> scaler.scale(loss).backward() (outside autocast) -> after 4 micro-steps call scaler.unscale_(opt) ONCE before clip_grad_norm_ -> scaler.step(opt) -> scaler.update() -> zero_grad()."
+      "topic": "3-Way GPU Memory Toolkit (AMP vs Accumulation vs Checkpointing)",
+      "question": "Compare AMP, Gradient Accumulation, and Gradient Checkpointing (torch.utils.checkpoint.checkpoint(..., use_reentrant=False)) by memory target and compute trade-off.",
+      "answer": "AMP cuts precision VRAM & speeds Tensor Cores; Gradient Accumulation simulates large effective batches (micro*accum*N_GPUs) at small VRAM; Gradient Checkpointing discards intermediate activations in forward and recomputes them in backward (huge activation VRAM savings at ~20-30% extra compute; use_reentrant=False is the modern standard)."
     },
     {
       "id": "DLAC-CO3-05",
       "co": "CO3",
-      "btl": 3,
-      "topic": "DDP vs DataParallel",
-      "question": "Explain why DistributedDataParallel (DDP) beats nn.DataParallel (DP) even on a single 2-GPU machine.",
-      "answer": "DP runs a single Python process (GIL bottleneck) and replicates/gathers through GPU-0 (memory/bandwidth hotspot). DDP runs 1 process per GPU (torchrun, zero GIL), performs peer-to-peer NCCL All-Reduce overlapped with backward gradient buckets, and scales multi-node."
+      "btl": 4,
+      "topic": "Gradient Accumulation & AMP Clipping Order Bug",
+      "question": "For 2 GPUs, micro_batch=8, target effective_batch=64: compute accum_steps and state the exact AMP step order for unscale_(), clipping, and update().",
+      "answer": "accum_steps = 64 / (8 * 2) = 4 (divide micro-batch loss by 4). Order: autocast fwd -> scaler.scale(loss).backward() (outside autocast) -> after 4 micro-steps call scaler.unscale_(opt) ONCE before clip_grad_norm_ -> scaler.step(opt) -> scaler.update() -> zero_grad()."
     },
     {
       "id": "DLAC-CO3-06",
       "co": "CO3",
       "btl": 3,
-      "topic": "Full vs Sharded Checkpointing",
-      "question": "List the 6 items required in a resumable training checkpoint and contrast full vs sharded checkpointing.",
-      "answer": "Save: model state_dict, optimizer state_dict, LR scheduler state_dict, GradScaler state_dict, epoch/step counter, and RNG seeds. Full checkpointing writes one consolidated file on rank 0 (simple for DDP); sharded checkpointing writes per-rank shards in parallel to prevent CPU OOM and I/O bottlenecks on large FSDP/ZeRO models."
+      "topic": "DDP vs DataParallel, Bucketing & gradient_as_bucket_view",
+      "question": "Explain why DDP beats nn.DataParallel, how bucket_cap_mb overlaps All-Reduce with backward, and what gradient_as_bucket_view=True saves.",
+      "answer": "DP uses 1 Python process (GIL) + GPU-0 hub bottleneck; DDP uses 1 process/GPU (torchrun). DDP groups gradients into bucket_cap_mb buckets and triggers NCCL All-Reduce as each bucket fills while backward continues. gradient_as_bucket_view=True makes .grad a direct view into bucket storage (saves full gradient-size peak VRAM & copies; detach_() on .grad is unsupported)."
     },
     {
-      "id": "DLAC-CO2-05",
+      "id": "DLAC-CO3-07",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "M3-S12 4-GPU Traffic-Signal DDP & Atomic Checkpointing",
+      "question": "For 51,200 images on 4 GPUs (global_batch=256), compute local batch, images/rank, and steps/epoch; explain DistributedSampler.set_epoch() and atomic os.replace(tmp, CKPT) recovery.",
+      "answer": "local_batch = 256/4 = 64; images/rank = 51,200/4 = 12,800; steps/epoch = 12,800/64 = 200. Calling sampler.set_epoch(epoch) ensures different shuffles each epoch. Rank 0 saves 6 fields (model.module, opt, sched, scaler, epoch, RNG) to tmp then calls atomic os.replace(tmp, CKPT) so crashes never corrupt checkpoints; all ranks reload with map_location=device."
+    },
+    {
+      "id": "DLAC-CO2-07",
       "co": "CO2",
       "btl": 2,
       "topic": "Inference-Cost Equation",

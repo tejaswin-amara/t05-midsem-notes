@@ -1,16 +1,18 @@
 # Insights to Sustainable Development Goals — Complete Zero-to-Hero Visual Study Guide (CO1–CO3)
 
-> **Built for Total Clarity & 45/45 Exam Mastery:** Every single slide, principle, diagram, Hyderabad local example, global ranking, handwritten exam-priority topic, and verified India benchmark from ALL THREE official KL University classroom decks (**`CO1_Insights_to_SDGs.pptx`**, **`CO2_Insights_to_SDGs.pptx`**, **`CO3_Insights_to_SDGs.pptx`**), official syllabus (`SDG-16.pdf`), Stockholm Resilience Centre (2026 Planetary Health Check), UN SDG Report 2026, and NITI Aayog **SDG India Index 2023–24** (`PIB Release ID 2032857`) is explained cleanly with native GitHub **Mermaid & ASCII visuals** and **3 × 15-mark scenario playbooks** for **Tue, Dec 15, 2026**.
+> **Official Handout Metadata (`ISDG Handout.pdf` · `25UC0032E`):** 0 Credits (`2-0-0-0`) · Course Coordinator: Sama Mineesha · **Mid-Term Examination (Descriptive):** **45 Marks · 90 Minutes · 18% Weightage** (`15M CO1 + 15M CO2 + 15M CO3`). Official Textbooks: Jeffrey D. Sachs (*The Age of Sustainable Development*, 2015), Kate Raworth (*Doughnut Economics*, 2017), Jennifer A. Elliott (*Intro to Sustainable Development*, 2012) · References: Margaret Robertson, Tim Jackson (*Prosperity Without Growth*), Brundtland (*Our Common Future*, 1987), Hans Rosling (*Factfulness*, 2018).
+>
+> **Built for Total Clarity & 45/45 Exam Mastery:** Integrates 100% of `ISDG Handout.pdf`, ALL THREE official KL University classroom decks (**`CO1/CO2/CO3_Insights_to_SDGs.pptx`**), all **14 handwritten exam-priority topics** (including flagged SDG 6/7/11/13 targets & SDG 6–3 relationship), Stockholm Resilience Centre (2026 Planetary Health Check), UN SDG Report 2026, and NITI Aayog **SDG India Index 2023–24** (`PIB Release ID 2032857`).
 
 ---
 
-## Complete Classroom Session & Exam-Priority Coverage Map
+## Complete Classroom Session, Handout & Exam-Priority Coverage Map
 
-| Official Sessions / Priority List | CO | Official Classroom Slides, Handwritten Priority Topics & Frameworks Covered |
+| Official Sessions / Priority List | CO | Official Handout Topics, Weekly Assignments & Handwritten Priority Items |
 | :--- | :---: | :--- |
-| **Sessions 1–4** (`CO1_Insights_to_SDGs.pptx`) | **CO1** *(BTL 2)* | *"Eat the Mangoes, Keep the Tree"* · Brundtland Definition (1987, Needs + Limits) · **Six Core Principles of Sustainable Development** + UN 2030 Guiding Principles (**Universality, Indivisibility, LNOB**) · Three Pillars & Nested Model (Hyderabad case: 500 trees cut vs. 2,000 IT jobs) · **9 Planetary Boundaries (7 of 9 crossed — 2026 Potsdam Health Check)** & Hyderabad local signs · **Road to the SDGs** (`1972 Stockholm → 1987 Brundtland → 1992 Rio → 2000 8 MDGs → 2012 Rio+20 → 2015 17 SDGs → 2024 Pact for the Future`) · MDGs vs. SDGs · **Kate Raworth's Doughnut Economics** (Shortfall vs. Overshoot) & Tim Jackson · Weak/Strong Sustainability & Relative/Absolute Decoupling · **CBDR (Rio 1992)** · India 2026 Energy (`54%` = `300.5 GW` non-fossil capacity, `29%` gen, `500 GW` by 2030, Net-Zero `2070`) & **Telangana (`74`, Front Runner)** |
-| **Sessions 5–8** (`CO2_Insights_to_SDGs.pptx`) | **CO2** *(BTL 2)* | **All 17 SDGs & Their Main Goals**, Numbered (`6.1`) vs. Lettered (`6.a/6.b`) targets, **234 unique indicators (251 listed, 2026)** · **Main Objectives (5 Ps)** & **SDG Wedding Cake Model** · **Priority Targets for SDGs 1–7 + SDGs 11 & 13** · Interlinkages, Solar Irrigation Pump & **6 Accelerator Synergies** · **Seven-Point Interaction Scale (`+3` Indivisible to `-3` Cancelling)** & **4-Step Project Analysis Method** · **Evaluation & Monitoring:** Anatomy of Indicator `6.1.1`, **Tier I vs. Tier II**, **5-Step Data Flow (`Local → MoSPI NIF → NITI Aayog → UN Agencies → UN SDG Report`)**, VNRs & HLPF, Disaggregated Data, UN 2026 (`36%` on track, `~½` stalling, `15%` regressing) · **Two India Scorecards (`UN SDSN 94/167, score 68.3` vs. `NITI Aayog 71`)** |
-| **Sessions 9–13** (`CO3_Insights_to_SDGs.pptx`) | **CO3** *(BTL 4)* | **High-Yield Comparisons & Relationships:** **SDG 4 vs. SDG 5** (differences + `+3/+2` synergy), **SDG 6 & SDG 3** (Biosphere→Society water-health link), **SDG 2 vs. SDG 3** (differences + Malnutrition–Disease cycle) · **Importance of Decent Work, Economic Growth & Equal Employment (`SDG 8 + SDG 5 + SDG 10`)** · **SDGs Associated with Poverty Reduction (`SDG 1`), Healthcare (`SDG 3`), and Education (`SDG 4`)** · Income Poverty (**World Bank `$3.00/day`**: `27.1% → 5.3%`) vs. **NITI Aayog MPI (3 dimensions, 12 indicators: `29.2% → 11.3%`, `24.82 Cr` lifted)** · Indian Programmes (`PMGKAY` 81 Cr, `PM POSHAN`, `MGNREGA`, `PMJDY`, `One Nation One Ration Card`, `Ayushman Bharat`) · **HDI 3 Engines** (SDGs 3, 4, 8), **NEP 2020 (50% GER by 2035)** & **NIPUN Bharat** · **Engineers for SDGs** (`eSanjeevani`, `ABHA`, `DIKSHA`, `SWAYAM`, IoT cold chains, inclusive design turning SDG 9 → SDG 10) · **Inequality Lens (Consumption Gini `25.5` vs. Top 1% `22.6%` Income & `40%` Wealth)** · **2026 Global Scorecards** (`UN SDSN 94/167`, `WIPO GII 38/139`, `WEF Gender Gap 131/145`) · **2025 PLFS Labour Stats** · SDG India Index 2023–24 Goal Scores & **5-Step Gap Analysis Method** |
+| **Sessions 1–4** (`CO1_Insights_to_SDGs.pptx`) | **CO1** *(BTL 2)* | *"Eat the Mangoes, Keep the Tree"* · Brundtland Definition (1987, Needs + Limits) · **Six Core Principles of Sustainable Development** + UN 2030 Guiding Principles (**Universality, Indivisibility, LNOB**) · Three Pillars & Nested Model (Hyderabad case: 500 trees cut vs. 2,000 IT jobs) · **9 Planetary Boundaries (7 of 9 crossed — 2026 Potsdam Health Check)** · **Road to the SDGs** (`1972 Stockholm → 1987 Brundtland → 1992 Rio → 2000 8 MDGs → 2012 Rio+20 → 2015 17 SDGs → 2024 Pact for the Future`) · **Kate Raworth's Doughnut Economics** & Tim Jackson · Weak/Strong Sustainability & Decoupling · **CBDR (Rio 1992)** · India 2026 Energy (`54%` = `300.5 GW` non-fossil, `500 GW` 2030, Net-Zero `2070`) & **Telangana (`74`)** · *Handout Homework 1:* Balancing Economic Growth, Social Equity & Environmental Protection in India |
+| **Sessions 5–8** (`CO2_Insights_to_SDGs.pptx`) | **CO2** *(BTL 2)* | **All 17 SDGs & Their Main Goals**, Numbered (`6.1`) vs. Lettered (`6.a/6.b`) targets, **234 unique indicators (251 listed, 2026)** · **Main Objectives (5 Ps)** & **SDG Wedding Cake Model** · **Priority Targets for SDGs 1–7 + SDGs 11 & 13** · Interlinkages, Solar Irrigation Pump & **6 Accelerator Synergies** · **Seven-Point Interaction Scale (`+3` Indivisible to `-3` Cancelling)** & **4-Step Project Analysis Method** · **Evaluation & Monitoring:** Anatomy of `6.1.1`, **Tier I vs. Tier II**, **5-Step Data Flow (`Local → MoSPI NIF → NITI Aayog → UN Agencies → UN SDG Report`)**, VNRs & HLPF, Disaggregated Data, UN 2026 (`36%` on track, `~½` stalling, `15%` regressing) · **Two Scorecards (`UN SDSN 94/167, 68.3` vs. `NITI Aayog 71`)** · *Handout Homework 2:* Wedding Cake Interlinkage Diagram + ≥3 Synergies & Trade-Offs |
+| **Sessions 9–13** (`CO3_Insights_to_SDGs.pptx`) | **CO3** *(BTL 4)* | **High-Yield Comparisons & Relationships:** **SDG 4 vs. SDG 5**, **SDG 6 & SDG 3**, **SDG 2 vs. SDG 3** · **Importance of Decent Work, Economic Growth & Equal Employment (`SDG 8 + 5 + 10`)** · **SDGs Associated with Poverty Reduction (`SDG 1`), Healthcare (`SDG 3`), and Education (`SDG 4`)** · World Bank `$3/day` (`27.1% → 5.3%`) vs. **NITI Aayog MPI (3 dimensions, 12 indicators: `29.2% → 11.3%`, `24.82 Cr` lifted)** · Indian Programmes (`PMGKAY`, `PM POSHAN`, `MGNREGA`, `PMJDY`, `ONORC`, `Ayushman Bharat`) · **HDI 3 Engines** (SDGs 3, 4, 8), **NEP 2020** & **NIPUN Bharat** · **Engineers for SDGs** (`eSanjeevani`, `ABHA`, `DIKSHA`, `SWAYAM`, inclusive design) · **Inequality Lens (Consumption Gini `25.5` vs. Top 1% `22.6%` Income & `40%` Wealth)** · **2026 Scorecards** & **5-Step Gap Analysis** · *Handout Homework 3:* India's Progress on People & Prosperity SDGs vs. Global Trends |
 
 ---
 
@@ -18,10 +20,10 @@
 
 ## 1. Meaning, Brundtland Definition & The Core Principles
 
-* **"Eat the Mangoes, Keep the Tree" (Classroom Analogy):** Cutting the mango tree for timber gives big cash *this year* and zero mangoes forever (**not sustainable**). Watering the tree and eating only the harvest gives mangoes every summer for your children too (**sustainable** — *live on the harvest, not the tree!*).
+* **"Eat the Mangoes, Keep the Tree" (Classroom Analogy):** Cutting the mango tree for timber gives quick cash *this year* and zero mangoes forever (**not sustainable**). Watering the tree and eating only the harvest gives mangoes every summer for your children too (**sustainable** — *live on the harvest, not the tree!*).
 * **Brundtland Definition (1987, *Our Common Future*, WCED):**
   > *"Sustainable development is development that meets the needs of the present without compromising the ability of future generations to meet their own needs."*
-  * Balances **Needs** (top priority to essential needs of the world's poor) and **Limits** (ecological capacity; technology like drip irrigation reduces pressure on limits).
+  * Balances **Needs** (essential needs of the world's poor today) and **Limits** (ecological carrying capacity).
 
 ### The Six Core Principles of Sustainable Development (Official Session 1 Slide)
 1. **Intergenerational Equity:** Leave enough resources & a healthy planet for people not yet born.
@@ -32,17 +34,17 @@
 6. **Public Participation:** People affected by a project must have a real voice in decisions.
 
 ### Three UN 2030 Agenda Guiding Principles
-* **Universality:** Applies equally to all **193 UN Member States** (developed and developing nations alike).
+* **Universality:** Applies equally to all **193 UN Member States** (developed and developing alike).
 * **Indivisibility:** All 17 goals are interconnected; countries cannot cherry-pick economic goals while ignoring climate or equality.
-* **Leave No One Behind (LNOB):** Prioritize the furthest behind first (slum/remote families, migrant workers, tribal communities, persons with disabilities, girls dropping out early) because national averages mask deep deprivation.
+* **Leave No One Behind (LNOB):** Prioritize the furthest behind first (slum/remote families, migrant workers, tribal communities, persons with disabilities, girls dropping out early) because averages hide deprivation.
 
 ---
 
 ## 2. Three Pillars, Nested Model & Nine Planetary Boundaries (7 of 9 Crossed!)
 
-* **Three Ways to Draw Sustainable Development (Sessions 2 & 6):**
-  1. **Three Pillars** (Environmental / Social / Economic): Balance all 3 *(only 2 = Viable / Equitable / Bearable; economic growth without social equity and ecological protection is incomplete development)*.
-  2. **Nested Model (Concentric Circles):** Economy sits *inside* Society, which sits *inside* Environment — no business can profit on a planet without water or a stable climate!
+* **Three Ways to Picture Sustainable Development (Sessions 2 & 6):**
+  1. **Three Pillars** (Environmental / Social / Economic): Balance all 3 *(only 2 = Viable / Equitable / Bearable; growth without social equity & ecological protection is incomplete)*.
+  2. **Nested Model (Concentric Circles):** Economy sits *inside* Society, which sits *inside* Environment.
   3. **SDG Wedding Cake (CO2):** Same nesting with all 17 SDGs placed into tiers!
 
 ```mermaid
@@ -52,10 +54,10 @@ flowchart TD
     Eco["Economic Pillar (Prosperity)<br/>Decent jobs, sustainable infrastructure,<br/>innovation & responsible GDP growth"] --> Center
 ```
 
-* **Hyderabad Classroom Case (*500 Trees Cut, 2,000 Jobs Created*):** Positive on Economic (`2,000` salaries), negative on Environmental (lost shade, carbon storage, urban heat island — saplings don't replace 40-year-old trees quickly!). Redesign: choose brownfield land first, preserve old trees, add solar roofs, harvest rainwater, provide shuttle buses & public park!
+* **Hyderabad Classroom Case (*500 Trees Cut, 2,000 Jobs Created*):** Positive on Economic (`2,000` salaries), negative on Environmental (lost shade, carbon storage, urban heat island — saplings don't replace 40-year-old trees quickly!). Redesign: choose brownfield land first, preserve old trees, add solar roofs, harvest rainwater, shuttle buses & public park!
 * **Nine Planetary Boundaries (Rockström 2009; 2026 Potsdam Planetary Health Check):**
-  * **7 of 9 Crossed / Rising Risk:** (1) **Climate change**, (2) **Biosphere integrity**, (3) **Land-system change** (*Hyderabad: lakes/green land turned into layouts*), (4) **Freshwater change** (*borewells drilled deeper, summer tankers*), (5) **Biogeochemical flows [N/P]** (*sewage/fertilizer turning lakes green & foamy*), (6) **Novel entities** (*plastics in drains, e-waste*), **(7) Ocean acidification *(newly crossed 7th boundary!)***.
-  * **2 Within Safe Space:** (8) **Stratospheric ozone depletion** (Montreal Protocol success!) and (9) **Atmospheric aerosol loading** (safe globally, though severe locally).
+  * **7 of 9 Crossed / Rising Risk:** (1) Climate change, (2) Biosphere integrity, (3) Land-system change, (4) Freshwater change, (5) Biogeochemical flows [N/P], (6) Novel entities [plastics/e-waste], **(7) Ocean acidification *(newly crossed 7th boundary!)***.
+  * **2 Within Safe Space:** (8) Stratospheric ozone depletion (Montreal Protocol success!) & (9) Atmospheric aerosol loading (safe globally, severe locally).
 
 ---
 
@@ -78,32 +80,16 @@ flowchart LR
 | **2000–2015: 8 MDGs** | Top-down framework of **8 goals & 21 targets** focused mainly on developing nations (halving extreme poverty, hunger, primary education, gender equality, child/maternal mortality, HIV/malaria, environment, global partnership). |
 | **2012 Rio+20 → Sept 2015: 17 SDGs** | Shifted to **17 universal, participatory, integrated goals** (`169` targets, `234` unique indicators) across all **193 UN states**—adding clean energy, climate, inequalities, cities, peace/justice, and **LNOB** (not legally binding; reviewed via **HLPF** & **VNRs**). |
 
-* **Growth Debates & Kate Raworth's Doughnut (2017):**
-  ```text
-           OUTER RING: ECOLOGICAL CEILING (9 Planetary Boundaries) → Beyond = OVERSHOOT
-                ┌────────────────────────────────────────────────────┐
-                │       SAFE AND JUST SPACE FOR HUMANITY (Dough)     │
-                │    ┌──────────────────────────────────────────┐    │
-                │    │ INNER HOLE: SOCIAL FOUNDATION (Shortfall)│    │
-                │    │  Food · Water · Health · Ed · Housing    │    │
-                │    └──────────────────────────────────────────┘    │
-                └────────────────────────────────────────────────────┘
-  ```
-  * *Debate:* **Tim Jackson** (*Prosperity Without Growth*) urges rich nations to stop chasing GDP; developing nations like India still need growth via **Absolute Decoupling** (GDP rises while emissions fall) vs. **Relative Decoupling** (emissions rise slower than GDP) and **Weak vs. Strong Sustainability**.
-* **India's Context & CBDR:** World's largest population, low historical per-capita emissions, acute climate/groundwater stress, **SDG India Index = `71`** (**Telangana = `74`, Front Runner!**), **`54%` non-fossil power capacity (`300.5 GW`, July 2026)**, `29%` non-fossil generation (`FY 2025–26`), and targets of **`500 GW` non-fossil by 2030** & **Net-Zero by 2070**!
+* **Kate Raworth's Doughnut (2017):** Inner **Social Foundation** (below = **Shortfall**: food, water, health, education, housing) + Outer **Ecological Ceiling** (9 Planetary Boundaries; above = **Overshoot**) → **Safe and Just Space for Humanity** inside the dough! Contrast **Tim Jackson** (*Prosperity Without Growth*) with **Absolute vs. Relative Decoupling** and **Weak vs. Strong Sustainability**.
+* **India's Context & CBDR:** World's largest population, low historical per-capita emissions, acute climate/groundwater stress, **SDG India Index = `71`** (**Telangana = `74`, Front Runner!**), **`54%` non-fossil capacity (`300.5 GW`, July 2026)**, `29%` non-fossil gen (`FY 2025–26`), targeting **`500 GW` by 2030** & **Net-Zero by 2070**!
 
 ---
 
 # CO2 · Module 2: The 17 SDGs, Main Objectives, Targets & Evaluation (15 Marks · Sessions 5–8)
 
-## 1. Main Objectives (The 5 Ps), Wedding Cake & Complete 17 SDGs Table
+## 1. Main Objectives (The 5 Ps), Wedding Cake & All 17 SDGs Table
 
-* **Main Objectives of the 2030 Agenda (The 5 Ps):**
-  * **People (SDGs 1–5):** End poverty and hunger in all forms and ensure dignity, health, education, and gender equality.
-  * **Planet (SDGs 6, 12–15):** Protect ecosystems, water, and climate through sustainable consumption and production.
-  * **Prosperity (SDGs 7–11):** Ensure prosperous, fulfilling lives and economic progress in harmony with nature.
-  * **Peace (SDG 16):** Foster peaceful, just, inclusive societies free from fear and corruption.
-  * **Partnership (SDG 17):** Mobilize finance, technology, capacity, and multi-stakeholder collaboration.
+* **Main Objectives (5 Ps):** **People (`1–5`)** · **Planet (`6, 12–15`)** · **Prosperity (`7–11`)** · **Peace (`16`)** · **Partnership (`17`)**.
 
 ```text
                 ┌────────────────────────────────────────────────┐
@@ -115,8 +101,6 @@ flowchart LR
 └────────────────────────────────────────────────────────────────────────────────┘
          ▲  SDG 17 (Partnerships for the Goals) holds all three tiers together!
 ```
-
-### All 17 SDGs & Their Main Goals (Exam Quick-Reference Table)
 
 | # | SDG Title | Main Goal (One-Line Exam Summary) | 5 Ps | Wedding Cake Tier |
 | :-: | :--- | :--- | :--- | :--- |
@@ -140,123 +124,80 @@ flowchart LR
 
 ---
 
-## 2. High-Yield Goal Targets (First 7 Goals + SDGs 11 & 13)
+## 2. Priority Targets (First 7 Goals + SDGs 11 & 13)
 
-* **Target Numbering Rule:** **Numbered targets** (e.g., `6.1`) state the *outcome* to achieve; **lettered targets** (e.g., `6.a`, `6.b`) state the *means of implementation* (finance, technology, capacity).
+* **Target Numbering Rule:** **Numbered** (`6.1`) = outcome; **Lettered** (`6.a/6.b`) = means of implementation.
 
 | Goal | Must-Know Targets & Core Objectives |
 | :--- | :--- |
-| **SDG 1 (No Poverty)** | **1.1** Eradicate extreme poverty globally · **1.2** Halve multidimensional poverty across men, women, and children · **1.3** Implement national social protection floors · **1.4** Equal rights to economic resources, basic services, land, and financial services (DBT, PMJDY) · **1.5** Build resilience of the poor to climate/economic shocks |
-| **SDG 2 (Zero Hunger)** | **2.1** Universal access to safe, nutritious, sufficient food year-round · **2.2** End all forms of malnutrition (stunting, wasting, anemia in children/women) · **2.3** Double productivity & incomes of small-scale farmers · **2.4** Sustainable, climate-resilient agricultural systems |
-| **SDG 3 (Good Health)** | **3.1** Reduce global Maternal Mortality Ratio (MMR) to `<70` per 100,000 live births · **3.2** End preventable newborn (`≤12/1,000`) & under-5 deaths (`≤25/1,000`) · **3.3** End epidemics (AIDS, TB, malaria, water-borne diseases) · **3.4** Cut premature NCD deaths by one-third · **3.8** Universal Health Coverage (UHC) & affordable essential medicines/vaccines |
-| **SDG 4 (Quality Education)** | **4.1** Free, equitable, quality primary & secondary education with learning outcomes · **4.2** Early childhood care & pre-primary readiness · **4.3/4.4** Equal access to technical, vocational, tertiary skills for employment · **4.5** Eliminate gender/disability disparities in education · **4.7** Education for sustainable development & global citizenship |
-| **SDG 5 (Gender Equality)** | **5.1** End all discrimination against women and girls · **5.2** Eliminate all forms of violence/trafficking · **5.3** Eliminate harmful practices (child/forced marriage) · **5.4** Recognize & value unpaid care/domestic work · **5.5** Equal participation in political/economic leadership (PRIs, corporate boards) · **5.b** Empower women via ICT |
-| **SDG 6 (Clean Water & Sanitation)** | **6.1** Universal, equitable safe & affordable drinking water · **6.2** Adequate sanitation & hygiene for all, ending open defecation · **6.3** Improve water quality by halving untreated wastewater & increasing safe reuse · **6.4** Increase water-use efficiency & address scarcity · **6.6** Protect/restore water-related ecosystems (lakes, wetlands, rivers) |
-| **SDG 7 (Clean Energy)** | **7.1** Universal access to affordable, reliable, modern energy (electricity + clean cooking fuel) · **7.2** Substantially increase renewable energy share in global energy mix · **7.3** Double the global rate of improvement in energy efficiency |
-| **SDG 11 (Sustainable Cities)** | **11.1** Safe, affordable housing & upgrading slums · **11.2** Safe, affordable, accessible public transport (metro/bus) · **11.3** Inclusive, participatory urban planning · **11.6** Reduce per-capita urban environmental impact (air quality & municipal waste) · **11.7** Safe, inclusive green/public spaces |
-| **SDG 13 (Climate Action)** | **13.1** Strengthen resilience and adaptive capacity to climate-related hazards/disasters · **13.2** Integrate climate change measures into national policies & planning · **13.3** Improve climate education, awareness, and early-warning capacity |
+| **SDG 1 (No Poverty)** | **1.1** Eradicate extreme poverty · **1.2** Halve multidimensional poverty · **1.3** Social protection floors · **1.4** Equal rights to economic/financial services (DBT, PMJDY) · **1.5** Climate/economic shock resilience |
+| **SDG 2 (Zero Hunger)** | **2.1** Universal safe, nutritious food · **2.2** End malnutrition (stunting, wasting, anemia) · **2.3** Double smallholder productivity/incomes · **2.4** Sustainable climate-resilient agriculture |
+| **SDG 3 (Good Health)** | **3.1** MMR `<70` per 100k · **3.2** Newborn `≤12` / U5MR `≤25` per 1k · **3.3** End epidemics (AIDS, TB, malaria, water-borne) · **3.4** Cut premature NCD deaths by 1/3 · **3.8** Universal Health Coverage (UHC) |
+| **SDG 4 (Quality Education)** | **4.1** Free quality K–12 with learning outcomes · **4.2** Early childhood care · **4.3/4.4** Equal TVET/tertiary employment skills · **4.5** Eliminate gender/disability disparities · **4.7** Education for sustainable development |
+| **SDG 5 (Gender Equality)** | **5.1** End discrimination · **5.2** End violence/trafficking · **5.3** End child/forced marriage · **5.4** Value unpaid care work · **5.5** Equal leadership (PRIs, boards) · **5.b** Empower women via ICT |
+| **SDG 6 (Clean Water & Sanitation)** | **6.1** Safe affordable drinking water · **6.2** Sanitation/hygiene, end open defecation · **6.3** Halve untreated wastewater · **6.4** Water-use efficiency · **6.6** Restore water ecosystems (lakes, wetlands) |
+| **SDG 7 (Clean Energy)** | **7.1** Universal modern energy (electricity + clean cooking) · **7.2** Increase renewables share · **7.3** Double energy efficiency improvement rate |
+| **SDG 11 (Sustainable Cities)** | **11.1** Safe affordable housing/slum upgrade · **11.2** Accessible public transport (metro/bus) · **11.3** Inclusive urban planning · **11.6** Air quality & municipal waste · **11.7** Safe green public spaces |
+| **SDG 13 (Climate Action)** | **13.1** Climate-hazard resilience/adaptation · **13.2** Integrate climate into national policies · **13.3** Climate education & early warning |
 
 ---
 
-## 3. Synergies, Trade-Offs, The Seven-Point Scale & Evaluation (`Sessions 7–8`)
+## 3. Seven-Point Interaction Scale & Evaluation Mechanics (`Sessions 7–8`)
 
-* **Six High-Impact "Accelerator" Synergies:** (1) Girls' education (`1,3,4,5,8,10`), (2) Clean energy (`3,7,8,13`), (3) Water & sanitation (`3,4,5,6`), (4) Digital infrastructure (`4,8,9,10,16`), (5) Healthy forests (`1,6,13,15`), (6) Cutting food waste (`2,12,13`).
-* **The Seven-Point Interaction Scale (Nilsson et al. — Official Session 7 Exam Table!):**
-
-| Score | Name | Meaning | Classroom Example |
-| :---: | :--- | :--- | :--- |
-| **`+3`** | **Indivisible** | One cannot happen without the other | Ending child marriage $\leftrightarrow$ girls finishing school (`4.1` & `5.3`) |
-| **`+2`** | **Reinforcing** | One strongly helps the other | Clean cooking fuel $\to$ fewer smoke illnesses; Health $\leftrightarrow$ Education |
-| **`+1`** | **Enabling** | One creates conditions for the other | Village electricity $\to$ online learning becomes possible |
-| **`0`** | **Consistent** | No significant positive or negative effect | — |
-| **`-1`** | **Constraining** | One limits options for the other | Protected forests limit land for new farms |
-| **`-2`** | **Counteracting** | Clashes with / slows another goal | New highway through forest (SDG 8/9 vs. 15); cheap coal power (7/8 vs. 3/13) |
-| **`-3`** | **Cancelling** | Makes achieving another goal impossible | Unregulated toxic dumping destroying sole drinking-water aquifer (SDG 6) |
-
-* **4-Step Project Analysis Method:** **(1) List helps** → **(2) List harms** → **(3) Score `-3` to `+3`** → **(4) Check LNOB (*Who gains? Who loses? Were they asked?*) & Redesign**.
-* **Evaluation & Monitoring Framework (Session 8):**
-  * **Hierarchy:** **17 Goals** → **169 Targets** → **234 unique indicators** (`251` listed after 2026 UN refinement).
-  * **Anatomy of Indicator `6.1.1`:** **`6`** = Goal 6 · **`.1`** = Target 6.1 · **`.1`** = 1st indicator (*"% using safely managed drinking water"*; custodian: WHO & UNICEF).
-  * **Indicator Tiers:** **Tier I** = clear agreed method + regular data in $\ge 50\%$ of countries (`7.1.1` electricity). **Tier II** = clear agreed method, but data NOT yet produced regularly by most countries. *(Older **Tier III** meant no agreed method—closed via 2020/2025 refinements!)*
-  * **5-Step Data Pipeline:** `1. Local Data (surveys/census/schools/PHCs) → 2. MoSPI (India's National Indicator Framework — NIF) → 3. NITI Aayog (SDG India Index: 113 indicators, 16 SDGs, Goal 14 excluded; Tiers: Aspirant 0–49, Performer 50–64, Front Runner 65–99, Achiever 100) → 4. UN Agencies (WHO/UNICEF/FAO) → 5. UN SDG Report, VNRs & HLPF`.
-  * **Disaggregated Data & UN 2026 Reality:** Split data by rural/urban, gender, and income quintile so averages don't hide left-behind groups. UN 2026: **`36%`** on track, **`~½`** stalling, **`15%`** regressing; **`~$4T`** annual financing gap.
+* **Six Accelerator Synergies:** Girls' education (`1,3,4,5,8,10`) · Clean energy (`3,7,8,13`) · Water & sanitation (`3,4,5,6`) · Digital infra (`4,8,9,10,16`) · Healthy forests (`1,6,13,15`) · Cutting food waste (`2,12,13`).
+* **Seven-Point Interaction Scale (Nilsson et al.):** **`+3` Indivisible** (`4.1` ↔ `5.3` child marriage & girls' school) · **`+2` Reinforcing** (clean cooking → health; health ↔ education) · **`+1` Enabling** (village power → online learning) · **`0` Consistent** · **`-1` Constraining** (protected forests limit farmland) · **`-2` Counteracting** (highway through forest; coal power vs. climate/health) · **`-3` Cancelling** (toxic dumping destroying sole aquifer).
+* **4-Step Project Analysis Method:** List helps → List harms → Score `-3..+3` → Check LNOB & Redesign!
+* **Evaluation & Monitoring:** `17 Goals → 169 Targets → 234 unique indicators (251 listed)`. Decode **`6.1.1`**: Goal `6` · Target `6.1` · Indicator `1` (WHO/UNICEF). **Tier I** (agreed method + data $\ge 50\%$ countries) vs. **Tier II** (agreed method, sparse data). **5-Step Data Pipeline:** `Local surveys → MoSPI NIF → NITI Aayog (113 indicators, 16 SDGs, Goal 14 excluded; Aspirant 0–49, Performer 50–64, Front Runner 65–99, Achiever 100) → UN Agencies → UN SDG Report, VNRs & HLPF`. Disaggregate data! UN 2026: **`36%`** on track, **`~½`** stalling, **`15%`** regressing, **`~$4T`** gap.
 
 ---
 
 # CO3 · Module 3: People & Prosperity SDGs — Relationships, Employment & India Progress (15 Marks · Sessions 9–13)
 
-## 1. High-Probability Exam Comparisons & Interlinkages
+## 1. High-Probability Exam Comparisons & Relationships
 
 ### A. SDG 4 (Quality Education) vs. SDG 5 (Gender Equality)
 | Dimension | SDG 4: Quality Education | SDG 5: Gender Equality |
 | :--- | :--- | :--- |
-| **Primary Focus** | Universal learning access, foundational literacy/numeracy, vocational skills, and lifelong learning | Dismantling structural discrimination, violence, unpaid care imbalance, and exclusion of women/girls |
-| **Target Group** | All learners across age, income, location, and ability | Specifically women and girls across economic, social, and political spheres |
-| **Key India Benchmark** | Score **61** (`96.5%` ANER, PTR `18`, `100%` school parity—key gap is **learning quality**) | Score **49** (`36 → 49`)—the **ONLY national SDG still below 50**; female LFPR `40.0%` (PLFS 2025) |
-
-* **Relationship (`+3 Indivisible` / `+2 Reinforcing` Synergy):** Keeping girls in school delays child marriage (`Target 5.3` ↔ `Target 4.1`, **`+3 Indivisible`**), raises female workforce participation and leadership (`5.5`), and improves child health (`SDG 3`) and household income (`SDGs 1, 8`). Conversely, gender discrimination, unpaid care burdens (`5.4`), and unsafe campuses/transport block girls from completing secondary and STEM education (`4.5`).
+| **Focus & Target Group** | Universal learning access, literacy, vocational skills for all learners | Dismantling gender discrimination, violence, unpaid care & exclusion of women/girls |
+| **India Benchmark** | Score **61** (`96.5%` ANER, PTR `18`, `100%` school parity — **learning quality gap**) | Score **49** (`36 → 49`) — **ONLY national SDG `< 50`!**; female LFPR `40.0%` (PLFS 2025) |
+* **Relationship (`+3 Indivisible` / `+2 Reinforcing`):** Keeping girls in school delays child marriage (`4.1 ↔ 5.3`), raises female workforce & leadership (`5.5`), and lifts child health (`SDG 3`) & income (`1, 8`), while unpaid care (`5.4`) and unsafe transit block girls' secondary/STEM completion (`4.5`).
 
 ### B. Relationship Between SDG 6 (Clean Water & Sanitation) and SDG 3 (Good Health)
-* **Direct Biological Link (Biosphere → Society):** SDG 6 sits in the **Biosphere base** of the Wedding Cake, directly supporting SDG 3 in the **Society tier**. Unsafe drinking water and poor sanitation transmit water-borne diseases (cholera, typhoid, diarrhea—a leading driver of under-5 mortality, `Target 3.2/3.3`).
-* **Healthcare Infrastructure Dependency:** Hospitals and PHCs cannot perform safe childbirth (`3.1`), surgical infection control, or vaccine hygiene without reliable running water and sanitation (`6.1/6.2`).
-* **Synergy Impact (`+2 Reinforcing` / `+3 Indivisible`):** **Jal Jeevan Mission** and **Swachh Bharat Mission** directly slash infectious-disease outbreaks and out-of-pocket medical bills (`SDG 6 → SDG 3 → SDG 1`).
+* **Biosphere → Society Dependency (`+2 Reinforcing` / `+3 Indivisible`):** SDG 6 in the **Biosphere base** supports SDG 3 in **Society**. Safe water/sanitation prevents water-borne diseases (cholera, typhoid, diarrhea — major U5MR driver `3.2/3.3`) and enables safe childbirth (`3.1`) and infection control in PHCs. **Jal Jeevan Mission** & **Swachh Bharat** slash disease and medical poverty (`6 → 3 → 1`).
 
 ### C. SDG 2 (Zero Hunger) vs. SDG 3 (Good Health & Well-Being)
 | Dimension | SDG 2: Zero Hunger | SDG 3: Good Health & Well-Being |
 | :--- | :--- | :--- |
-| **Core Objective** | Food availability, nutritional adequacy, ending stunting/wasting/anemia, and sustainable smallholder farming | Disease prevention/treatment, maternal & child survival, mental health, and Universal Health Coverage (UHC) |
-| **Primary Levers** | Agriculture, food supply chains, PDS/NFSA (`99.01%`), fortification, POSHAN | Healthcare delivery, vaccines (`93.23%`), hospitals, PM-JAY (`30 Cr`), eSanjeevani, ABHA |
-| **India Gap Highlight** | High anemia (`57%` women, `67.1%` children in NFHS-5) & stunting despite grain surplus | Rising NCDs and rural specialist shortages despite strong drops in MMR (`97`) & U5MR (`32`) |
-
-* **Relationship (Two-Way Causality — The Poverty–Malnutrition–Disease Cycle):**
-  * **SDG 2 → SDG 3:** Poor nutrition weakens immunity, increases maternal hemorrhage risk (anemia), causes child stunting/wasting, and raises child mortality (`3.1/3.2`).
-  * **SDG 3 → SDG 2:** Repeated infections (diarrhea, parasites) block nutrient absorption even when food is eaten, and sick adult earners lose agricultural productivity and income needed to buy nutritious food.
+| **Core Objective & Levers** | Nutrition, ending stunting/anemia, farming (NFSA `99.01%`, POSHAN, fortification) | Disease control, maternal/child survival, UHC (PM-JAY `30 Cr`, `eSanjeevani`, `ABHA`) |
+| **India Gap Highlight** | **57% women & 67.1% children anemic** (NFHS-5) despite grain surplus | Rising NCDs & rural specialist gaps despite MMR `97` & U5MR `32` drops |
+* **Two-Way Relationship (Poverty–Malnutrition–Disease Cycle):** Malnutrition weakens immunity & raises maternal/child mortality (`SDG 2 → 3`); infections block nutrient absorption & sick earners lose food income (`SDG 3 → 2`).
 
 ---
 
-## 2. Decent Work, Economic Growth, Equal Employment & Social-Goal Mapping
+## 2. Decent Work, Equal Employment, Social-Goal Mapping & 2026 Scorecards
 
-### Importance of Decent Work, Economic Growth & Equal Employment (`SDG 8 + SDG 5 + SDG 10`)
-* **Why "Decent" Work Matters:** GDP growth built on unsafe, informal, poverty-wage jobs fails sustainable development. **SDG 8** pairs sustained economic growth with **productive, safe, fair-wage employment, social security, and youth skilling** (India's PLFS 2025 unemployment fell to **`3.1%`**, overall LFPR rose to `61.6%`, though urban youth unemployment at **`13.6%`** remains a critical focus).
-* **Equal Employment & Inclusion (`SDG 5` & `SDG 10`):** Excluding women (`40.0%` FLFPR vs. `61.6%` overall LFPR) or marginalized groups wastes human potential and widens inequality—note that **SDG 10 (`67 → 65`) was the ONLY goal to decline nationally** in the 2023–24 SDG India Index. Closing employment gaps requires childcare, safe public transport (`SDG 11`), financial inclusion (`55.63%` women PMJDY accounts, `43 Cr` Mudra loans), and skill-linked local jobs.
-* **Multiplier Engine for All SDGs:** Decent wages lift families out of poverty (`SDG 1`), fund nutritious diets (`SDG 2`), pay for healthcare (`SDG 3`) and schooling (`SDG 4`), and fund public infrastructure (`SDG 9`) and clean-energy transitions (`SDG 7/13`).
-
-### SDGs Associated with Poverty Reduction, Healthcare, and Education
-| Focus Area | Primary SDG | Directly Linked Supporting SDGs | Verified India Programs & Tech Enablers |
-| :--- | :--- | :--- | :--- |
-| **Poverty Reduction** | **SDG 1** (*No Poverty*) | **SDG 2** (food security), **SDG 8** (decent jobs), **SDG 10** (reduced inequality), **SDG 5** (women's income), **SDG 7** (clean energy) | **DBT** (`₹34L Cr`, leak-free transfers), **PMAY** (`4 Cr` houses), **PMJDY** financial inclusion, **MGNREGA**; MPI fell `29.2% → 11.3%` (`24.82 Cr` lifted) |
-| **Healthcare** | **SDG 3** (*Good Health & Well-Being*) | **SDG 6** (safe water/sanitation), **SDG 2** (nutrition/anemia), **SDG 7** (clean cooking cuts indoor smoke — `+2 Reinforcing`), **SDG 13** (climate resilience) | **Ayushman Bharat PM-JAY** (`30 Cr` beneficiaries + `150k` Arogya Mandirs), **eSanjeevani** (free telemedicine), **ABHA** (digital health IDs), **Ujjwala** clean cooking |
-| **Education** | **SDG 4** (*Quality Education*) | **SDG 5** (girls' retention & safety), **SDG 7** (electricity enables online learning — `+1 Enabling`), **SDG 8/9** (employability & digital access), **SDG 10** (bridging rural/disability divide) | **NEP 2020** (`50%` GER by 2035), **NIPUN Bharat**, **DIKSHA** (school platform), **SWAYAM** (free college MOOCs), Telugu/offline/accessible UIs |
-
----
-
-## 3. Poverty Metrics, Inequality Lens & 2026 Scorecards (`Sessions 9–13`)
-
-* **Income Poverty vs. Multidimensional Poverty (MPI):** World Bank `$3.00/day` extreme poverty fell **`27.1% (2011–12) → 5.3% (2022–23)`**; NITI Aayog **MPI (3 dimensions, 12 indicators: Health, Education, Living Standards)** fell **`29.2% (2013–14) → 11.3% (2022–23)`** (**`24.82 crore` people lifted out**).
-* **HDI Three Engines (Session 10):** **SDG 3** (Life expectancy) + **SDG 4** (Years of schooling) + **SDG 8** (Per-capita income) — health & education form a **`+2` reinforcing loop**.
-* **Inequality Lens (Session 12):** **Consumption Gini (World Bank) = `25.5`** (`2022–23`, down from `28.8`) looks relatively equal because high earners save rather than spend all income; **Income & Wealth (World Inequality Database)** shows **Top 1% holds `~22.6%` of income and `~40%` of wealth**!
-* **India Across 4 Global/National Scorecards (2026 — Never Compare Ranks Across Different Indices!):**
-  * **NITI Aayog SDG India Index 2023–24:** **`71 / 100`** (`57` in 2018 → `66` in 2020–21 → `71`; **32 Front Runners**; Top States: **Kerala & Uttarakhand `79`**, Top UT: **Chandigarh `77`**, **Telangana `74`**, Lowest: **Bihar `57`**, Fastest: **UP `+25`**).
-  * **UN SDSN Sustainable Development Report 2026:** **`94 / 167`** (score **`68.3 / 100`**).
-  * **WIPO Global Innovation Index 2026 (SDG 9):** **`38 / 139`**.
-  * **WEF Global Gender Gap Index 2026 (SDG 5):** **`131 / 145`** (`64.5%` closed).
-* **Official 5-Step Gap Analysis Method (Session 13):** **(1) Pick a gap** → **(2) Cite the indicator** (e.g., female LFPR `40.0%`) → **(3) Root causes** (unpaid care, safety, norms, local jobs) → **(4) SDG links** (`5, 8, 10, 11`) → **(5) Solutions** (childcare, safe transport, skills, inclusive tech turning SDG 9 → SDG 10).
+* **Importance of Decent Work, Economic Growth & Equal Employment (`SDG 8 + 5 + 10`):** Safe, fair-wage jobs & skilling (PLFS 2025 unemployment **`3.1%`**, urban youth **`13.6%`**, female LFPR **`40.0%`**) unlock women's/marginalized potential (**SDG 10 `67 → 65` was the ONLY national goal to decline!**) via childcare, safe transit (`SDG 11`), `55.63%` women PMJDY accounts & `43 Cr` Mudra loans—funding poverty exit (`1`), nutrition (`2`), health (`3`), education (`4`), and green infra (`7/9/13`).
+* **SDGs Associated with Poverty Reduction, Healthcare & Education:**
+  * **Poverty Reduction (`SDG 1` + `2, 5, 7, 8, 10`):** DBT `₹34L Cr`, PMAY `4 Cr`, PMJDY, MGNREGA; World Bank `$3/day` fell `27.1% → 5.3%`; **NITI Aayog MPI (3 dimensions, 12 indicators)** fell **`29.2% → 11.3%` (`24.82 Cr` lifted)**.
+  * **Healthcare (`SDG 3` + `2, 6, 7, 13`):** Ayushman Bharat PM-JAY (`30 Cr` + `150k` Arogya Mandirs), `eSanjeevani`, `ABHA`, Ujjwala clean cooking.
+  * **Education (`SDG 4` + `5, 7, 8, 9, 10`):** **NEP 2020** (`50%` GER by 2035), **NIPUN Bharat**, `DIKSHA`, `SWAYAM`, Telugu/offline/accessible UIs (turns SDG 9 → SDG 10!). **HDI 3 Engines:** SDGs `3, 4, 8`.
+* **Inequality Lens & 2026 Scorecards:** **Consumption Gini `25.5`** (rich save!) vs. **Top 1% holds `22.6%` income & `40%` wealth**! **NITI Aayog Index `71`** (`Kerala/Uttarakhand 79`, `Chandigarh 77`, `Telangana 74`, `Bihar 57`, `32` Front Runners, UP `+25`) · **UN SDSN `94/167` (`68.3`)** · **WIPO GII `38/139`** · **WEF Gender Gap `131/145` (`64.5%`)**. **5-Step Gap Analysis:** Gap → Indicator → Root causes → SDG links → Solutions.
 
 ---
 
 # KL University Mid-Term Scenario Playbook (3 × 15 Marks · CFAI Rubric)
 
 ### Q1 · CO1 (15M): Hyderabad IT Park / Hydroelectric Corridor — 3 Pillars, Doughnut & 6 Principles
-* **(a) [5M · BTL3]:** Audit across Economic (+2,000 jobs / power) vs. Environmental (pressures land-system, biodiversity & freshwater boundaries—part of **7/9 crossed planetary boundaries**) vs. Social (displaced communities / LNOB). Cite **Six Core Principles** (Precautionary, Polluter Pays, Public Participation, Integration, Intra/Intergenerational Equity).
-* **(b) [6M · BTL4]:** Apply **Kate Raworth's Doughnut** (avoid social shortfall without ecological overshoot) & Weak vs. Strong Sustainability + **CBDR** / Absolute Decoupling.
-* **(c) [4M · BTL5]:** Redesign: brownfield site first / run-of-the-river design, preserve mature trees, solar roofs (aligning to India's `500 GW` 2030 target), rainwater recharge, participatory resettlement.
+* **(a) [5M · BTL3]:** Audit Economic (+2,000 jobs/power) vs. Environmental (pressures land, biodiversity & freshwater boundaries — **7/9 crossed**) vs. Social (displacement / LNOB). Cite all **Six Core Principles**.
+* **(b) [6M · BTL4]:** Apply **Kate Raworth's Doughnut** (Shortfall vs. Overshoot), Weak vs. Strong Sustainability, **CBDR**, and Absolute Decoupling.
+* **(c) [4M · BTL5]:** Redesign: brownfield site / run-of-the-river, preserve mature trees, solar roofs (`500 GW` 2030 target), rainwater recharge, participatory resettlement.
 
 ### Q2 · CO2 (15M): Metro Line / Rural Clean Energy — Wedding Cake, 7-Point Scale & Indicators
-* **(a) [5M · BTL3]:** Draw 3-tier **Wedding Cake** (`Biosphere 6,13,14,15 → Society 1–5,7,11,16 → Economy 8,9,10,12`, vertical `SDG 17`) & explain why economy depends on biosphere.
-* **(b) [6M · BTL4]:** Apply **4-Step Analysis + Seven-Point Scale (`-3` to `+3`)**: e.g., Solar+LPG (SDG 7, India's #1 score `96`) → SDG 3 (`+2` Reinforcing), SDG 4 (`+1` Enabling), SDG 5 (`+2`), SDG 13 (`+2`), vs. battery e-waste → SDG 12/15 (`-1` Constraining / `-2` Counteracting); for a Metro line (`SDG 11.2`), explain why `SDG 10` depends on affordable fares & fair rehabilitation!
-* **(c) [4M · BTL5]:** Decode indicator anatomy (`6.1.1` = Goal·Target·Indicator), distinguish Tier I vs. Tier II, and design 3 **disaggregated** district indicators (bottom-20% refill/fare access, uptime, girls' attendance) to ensure LNOB.
+* **(a) [5M · BTL3]:** Draw 3-tier **Wedding Cake** (`Biosphere 6,13,14,15 → Society 1–5,7,11,16 → Economy 8,9,10,12`, vertical `SDG 17`).
+* **(b) [6M · BTL4]:** Apply **4-Step Analysis + 7-Point Scale**: Solar+LPG (SDG 7, India `#1` at `96`) → SDG 3 (`+2`), SDG 4 (`+1`), SDG 5 (`+2`), SDG 13 (`+2`) vs. battery e-waste → SDG 12/15 (`-1`/`-2`); Metro (`11.2`) needs affordable fares for SDG 10!
+* **(c) [4M · BTL5]:** Decode `6.1.1`, contrast Tier I vs. II, and design 3 **disaggregated** indicators (bottom-20% refill/fare access, uptime, girls' attendance) for LNOB.
 
 ### Q3 · CO3 (15M): Diagnosing India's People & Prosperity Gaps (5-Step Method + Scorecards)
-* **(a) [5M · BTL3]:** Interpret state vs. national 2023–24 / 2026 scorecards (India `71`, Telangana `74`, Kerala/Uttarakhand `79`, Bihar `57`; UN SDSN `94/167`; WIPO GII `38/139`; WEF Gender Gap `131/145`) and contrast **Consumption Gini `25.5`** vs. **Top 1% `40%` wealth**.
-* **(b) [6M · BTL4]:** Apply **5-Step Gap Analysis** to **SDG 2** (`99.01%` NFSA yet `57%` women / `67.1%` children anemic + Poverty–Malnutrition–Disease cycle with SDG 3) and **SDG 5** (sole national goal `<50` at `49`; female LFPR `40.0%`, unpaid care, safety) + note **SDG 10** (`67→65` sole decline).
-* **(c) [4M · BTL5]:** Design an engineer-enabled coupled solution: First-1,000-days fortified **PM POSHAN** + IoT cold chains (**SDG 2+4**), **eSanjeevani/ABHA** (**SDG 3**), and inclusive Telugu/offline/accessible digital + safe-transport/childcare platforms (**SDG 5+8+9+10**).
+* **(a) [5M · BTL3]:** Compare state vs. national 2023–24 / 2026 scorecards (`India 71, Telangana 74, Kerala/Uttarakhand 79, Bihar 57`; UN SDSN `94/167`; WIPO GII `38/139`; WEF Gender Gap `131/145`) + **Gini `25.5` vs. Top 1% `40%` wealth**.
+* **(b) [6M · BTL4]:** Apply **5-Step Gap Analysis** to **SDG 2** (`99.01%` NFSA yet `57%` women / `67.1%` children anemic + Malnutrition–Disease cycle with SDG 3) and **SDG 5** (`49` sole `<50`; FLFPR `40.0%`) + **SDG 10 (`67→65` sole decline)**.
+* **(c) [4M · BTL5]:** Engineer-enabled coupled solution: fortified **PM POSHAN** + IoT cold chains (`2+4`), **`eSanjeevani`/`ABHA`** (`3`), and inclusive Telugu/offline/accessible + safe-transport/childcare platforms (`5+8+9+10`).

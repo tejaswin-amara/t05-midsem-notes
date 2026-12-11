@@ -2,31 +2,31 @@
   "subject": "Insights to Sustainable Development Goals",
   "exam": "Mid-Term Examination (Tue, Dec 15, 2026 · 45 Marks · 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
-  "total_cards": 14,
+  "total_cards": 18,
   "cards": [
     {
       "id": "ISDG-CO1-01",
       "co": "CO1",
       "btl": 2,
-      "topic": "Brundtland Definition & Three Pillars",
-      "question": "State the 1987 Brundtland definition, explain intra- vs inter-generational equity, and name the three pillars (plus what happens if only two are balanced).",
-      "answer": "Development that meets the needs of the present without compromising the ability of future generations to meet their own needs (balances intragenerational equity for the poor today with intergenerational ecological limits). Three pillars: Environmental, Social, Economic (only 2 = Viable / Equitable / Bearable; all 3 = Sustainable)."
+      "topic": "Brundtland Definition, Six Core Principles & UN 2030 Principles",
+      "question": "State the 1987 Brundtland definition, list the 6 operational principles of sustainable development, and name the 3 UN 2030 Agenda guiding principles.",
+      "answer": "Brundtland (1987): 'Development that meets the needs of the present without compromising the ability of future generations to meet their own needs.' Six operational principles: Intergenerational Equity, Intragenerational Equity, Precautionary Principle, Polluter Pays, Integration, and Public Participation. Three UN 2030 principles: Universality (all 193 states), Indivisibility, and Leave No One Behind (LNOB)."
     },
     {
       "id": "ISDG-CO1-02",
       "co": "CO1",
       "btl": 2,
-      "topic": "Planetary Boundaries (7/9 Transgressed) & Weak vs Strong Sustainability",
-      "question": "Define Planetary Boundaries, state how many of the 9 boundaries are transgressed (including the 7th added in 2025), and contrast Weak vs Strong Sustainability.",
-      "answer": "Planetary Boundaries define 9 Earth-system thresholds for humanity's safe operating space. By 2025-2026, 7 of 9 are transgressed — Ocean Acidification was assessed as the 7th transgressed boundary in 2025 (only atmospheric aerosols and stratospheric ozone remain within safe limits). Weak sustainability assumes manufactured capital substitutes natural capital; Strong sustainability treats critical natural capital as irreplaceable."
+      "topic": "Three Pillars, Nested Model & Planetary Boundaries (7/9 Crossed)",
+      "question": "Explain the Three Pillars vs Nested Model of sustainability, and state how many of the 9 Planetary Boundaries are transgressed in the 2026 Potsdam Health Check.",
+      "answer": "Three Pillars balance Environmental (Planet), Social (People), and Economic (Prosperity); the Nested Model places Economy inside Society inside Environment. By 2026, 7 of 9 Planetary Boundaries are crossed — Ocean Acidification was assessed as the 7th transgressed boundary (only stratospheric ozone depletion and global atmospheric aerosols remain within safe limits)."
     },
     {
       "id": "ISDG-CO1-03",
       "co": "CO1",
       "btl": 2,
-      "topic": "UN Milestones & MDGs vs SDGs",
-      "question": "Trace the UN milestone timeline (1992-2024), compare MDGs vs SDGs on 4 dimensions, and state whether SDGs are legally binding.",
-      "answer": "Rio 1992 (Agenda 21) -> 2000 MDGs -> Rio+20 (2012) -> Sept 2015 SDGs (with Paris, Sendai, Addis Ababa) -> 2024 Pact for the Future. MDGs (8 goals, 2000-15, developing nations, top-down) vs SDGs (17 goals, 169 targets, ~231 indicators, universal 193 states, participatory, 3-pillar, LNOB). SDGs are NOT legally binding (monitored via HLPF & VNRs)."
+      "topic": "Road to the SDGs (1987 Brundtland, 1992 Rio, 8 MDGs -> 17 SDGs)",
+      "question": "Trace the evolution of the SDG concept across the 1987 Brundtland Report, 1992 Rio Earth Summit, 2000 MDGs, and 2015 SDGs.",
+      "answer": "1987 Brundtland Report ('Our Common Future') defined sustainable development; 1992 Rio Earth Summit launched Agenda 21, CBDR, and climate/biodiversity treaties; 2000-2015 8 MDGs (21 targets) targeted developing nations top-down; Sept 2015 17 SDGs (169 targets, 234 unique indicators) created a universal, participatory, 3-pillar framework for all 193 UN states built around LNOB (reviewed via HLPF & VNRs)."
     },
     {
       "id": "ISDG-CO1-04",
@@ -34,66 +34,98 @@
       "btl": 4,
       "topic": "Dam & Highway 3-Pillar Trade-Off Scenario",
       "question": "Audit a 600 MW dam + highway submerging 1,200 ha of forest and displacing 8 tribal villages across the 3 pillars and propose 4 mitigations.",
-      "answer": "Economic (+power/GDP) vs Environmental (-biodiversity/freshwater boundary, methane) vs Social (-displacement, violates LNOB). Mitigations: run-of-the-river design, wildlife overpasses, participatory land-for-land resettlement + skill/royalty sharing, and verified compensatory afforestation."
+      "answer": "Economic (+power/GDP) vs Environmental (-biodiversity/freshwater boundary, methane) vs Social (-displacement, violates LNOB & Public Participation). Mitigations: run-of-the-river design, wildlife overpasses, participatory land-for-land resettlement + skill/royalty sharing, and verified compensatory afforestation."
     },
     {
       "id": "ISDG-CO2-01",
       "co": "CO2",
       "btl": 2,
-      "topic": "5 Ps & SDG Wedding Cake Model",
-      "question": "Group the 17 SDGs into the 5 Ps and describe the 3 layers of the SDG Wedding Cake model.",
-      "answer": "5 Ps: People (1-5), Planet (6,12-15), Prosperity (7-11), Peace (16), Partnership (17). Wedding Cake: Biosphere base (6,13,14,15) -> Society middle (1-5,7,11,16) -> Economy top (8,9,10,12), vertically united by SDG 17. Takeaway: the economy depends on society, which depends on a stable biosphere."
+      "topic": "Main Objectives (5 Ps) & SDG Wedding Cake Model",
+      "question": "State the 5 Ps main objectives of the 17 SDGs and describe the 3 layers of the SDG Wedding Cake model.",
+      "answer": "5 Ps: People (1-5: end poverty/hunger, dignity), Planet (6,12-15: protect ecosystems/climate), Prosperity (7-11: inclusive economic progress), Peace (16: just/peaceful institutions), Partnership (17: finance/tech/global cooperation). Wedding Cake: Biosphere base (6,13,14,15) -> Society middle (1-5,7,11,16) -> Economy top (8,9,10,12), vertically united by SDG 17."
     },
     {
       "id": "ISDG-CO2-02",
       "co": "CO2",
       "btl": 3,
-      "topic": "Clean Energy Synergies & Trade-Offs",
-      "question": "Trace 4 synergies and 1 trade-off of deploying rural solar microgrids + PM Ujjwala LPG (SDG 7).",
-      "answer": "Synergies: SDG 3 (less indoor smoke + vaccine cold storage), SDG 4 (evening study + digital classrooms), SDG 5 (cuts women's 2.5x unpaid firewood drudgery), SDG 8/9 (micro-enterprise power), SDG 13 (lower emissions). Trade-off: end-of-life solar battery e-waste (SDG 12/15) and LPG refill affordability for poorest households."
+      "topic": "Priority Targets of First 7 Goals + SDGs 11 & 13",
+      "question": "State key targets for SDGs 1-7 plus SDGs 11 and 13, and distinguish numbered vs lettered targets.",
+      "answer": "Numbered targets (e.g. 6.1) state outcomes; lettered targets (6.a/6.b) state means of implementation. Key targets: 1.1 extreme poverty / 1.2 halve MPI / 1.3 social protection; 2.1 nutritious food / 2.2 end malnutrition / 2.4 sustainable farming; 3.1 MMR <70 / 3.2 U5MR <=25 / 3.3 epidemics / 3.8 UHC; 4.1 free quality K-12 / 4.4 skills / 4.5 equity; 5.1 non-discrimination / 5.2 violence / 5.3 child marriage / 5.4 unpaid care / 5.5 leadership; 6.1 safe water / 6.2 sanitation / 6.3 wastewater; 7.1 modern energy / 7.2 renewables / 7.3 efficiency; 11.1 housing / 11.2 public transport / 11.6 air & waste; 13.1 climate resilience / 13.2 national policy."
     },
     {
       "id": "ISDG-CO2-03",
       "co": "CO2",
+      "btl": 3,
+      "topic": "Clean Energy Synergies, Trade-Offs & Seven-Point Scale",
+      "question": "Score and trace 4 synergies and 1 trade-off of rural solar microgrids + PM Ujjwala LPG (SDG 7) using the Seven-Point Interaction Scale.",
+      "answer": "Synergies: SDG 3 (+2 Reinforcing: less indoor smoke + vaccine cold chains), SDG 4 (+1 Enabling: evening study + digital school), SDG 5 (+2 Reinforcing: cuts women's 2.5x unpaid firewood drudgery), SDG 13 (+2 Reinforcing: lower carbon). Trade-off: end-of-life solar battery e-waste (-1 Constraining / -2 Counteracting on SDG 12/15) and LPG refill affordability for poorest households."
+    },
+    {
+      "id": "ISDG-CO2-04",
+      "co": "CO2",
       "btl": 2,
-      "topic": "UN 2026 Progress & NITI Aayog Index Methodology",
-      "question": "Cite UN 2026 global SDG progress gaps, and explain NITI Aayog's SDG India Index indicator count, excluded goal, and 4 performance tiers.",
-      "answer": "UN 2026: only 36% of targets on track, 15% regressing, ~$4T annual developing-world financing gap, women do 2.5x unpaid care. NITI Aayog tracks 113 MoSPI NIF indicators across 16 SDGs (Goal 14 excluded — coastal states only). Tiers: Aspirant (0-49), Performer (50-64), Front Runner (65-99), Achiever (100)."
+      "topic": "Evaluation & Monitoring of SDGs (Indicators, Tiers, Pipeline & 2026 Stats)",
+      "question": "Explain how SDGs are evaluated globally and in India (indicator anatomy, Tier I vs II, 5-step data pipeline, NITI Aayog tiers, and UN 2026 progress).",
+      "answer": "17 Goals -> 169 Targets -> 234 unique indicators (251 listed). Indicator 6.1.1 = Goal 6, Target 6.1, Indicator 1. Tier I = agreed method + regular data in >=50% countries; Tier II = agreed method, sparse data. Pipeline: Local surveys -> MoSPI NIF -> NITI Aayog Index (113 indicators, 16 SDGs, Goal 14 excluded; Aspirant 0-49, Performer 50-64, Front Runner 65-99, Achiever 100) -> UN Agencies -> UN SDG Report, VNRs & HLPF. UN 2026: 36% on track, ~half stalling, 15% regressing."
     },
     {
       "id": "ISDG-CO3-01",
       "co": "CO3",
       "btl": 4,
-      "topic": "SDG India Index 2023-24 Overall & State Extremes",
-      "question": "Give India's overall SDG score trajectory (2018-2024), top/lowest states and UT, Front Runner count, and fastest-moving state.",
-      "answer": "Overall: 57 (2018) -> 66 (2020-21) -> 71 (2023-24). Top States: Kerala & Uttarakhand (79); Top UT: Chandigarh (77); Lowest States: Bihar (57), Jharkhand (62). 32 States/UTs are Front Runners (+10 new). Fastest mover (2018-24): Uttar Pradesh (+25), followed by J&K (+21) and Uttarakhand (+19)."
+      "topic": "SDG 4 vs SDG 5: Differences & Relationship",
+      "question": "Compare SDG 4 (Quality Education) and SDG 5 (Gender Equality) on focus and India scores, and explain their relationship.",
+      "answer": "Differences: SDG 4 targets universal learning access, foundational literacy, and skills for all learners (India score 61, 96.5% ANER, learning quality bottleneck); SDG 5 targets dismantling gender discrimination, violence, unpaid care, and exclusion of women/girls (India score 49, ONLY national goal <50; 40.0% FLFPR). Relationship (+3 Indivisible / +2 Reinforcing): keeping girls in school delays child marriage (4.1 <-> 5.3) and boosts female workforce/leadership participation, while gender barriers and unsafe transit block girls from completing school."
     },
     {
       "id": "ISDG-CO3-02",
       "co": "CO3",
       "btl": 4,
-      "topic": "SDG 1 (No Poverty) & SDG 2 (Hidden Hunger / NFHS-5)",
-      "question": "Cite India's verified SDG 1 and SDG 2 benchmarks, and explain with NFHS-5 anemia data why SDG 2 lags despite 99.01% NFSA coverage.",
-      "answer": "SDG 1 (60->72): MPI 24.8%->14.96%->11.28% (24.8 Cr lifted), 4 Cr+ PMAY, ₹34L Cr DBT, 99.7% MGNREGA. SDG 2 (Aspirant->Performer): 99.01% NFSA (80 Cr+), 3,052 kg/ha grain yield. Yet per NFHS-5, 57% of women (15-49 yrs) and 67.1% of children (6-59 mo) are anemic — calorie-focused grain coverage alone does not fix micronutrient deficiency."
+      "topic": "Relationship Between SDG 6 and SDG 3",
+      "question": "Explain the relationship between SDG 6 (Clean Water & Sanitation) and SDG 3 (Good Health & Well-Being) using the Wedding Cake and Indian programs.",
+      "answer": "SDG 6 sits in the Biosphere base directly supporting SDG 3 in the Society tier (+2 Reinforcing / +3 Indivisible). Safe water and sanitation prevent water-borne diseases (cholera, typhoid, diarrhea driving child mortality 3.2/3.3) and are indispensable for hospital infection control and safe childbirth (3.1). Jal Jeevan Mission and Swachh Bharat directly reduce disease burden and out-of-pocket medical poverty (SDG 6 -> SDG 3 -> SDG 1)."
     },
     {
       "id": "ISDG-CO3-03",
       "co": "CO3",
       "btl": 4,
-      "topic": "India SDG 3 (Health) & SDG 4 (Education Quality Gap)",
-      "question": "Cite India's verified 2023-24 benchmarks for SDG 3 and SDG 4 (including Goal 4's score of 61 and its core bottleneck).",
-      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 30 Cr+ Ayushman Bharat-PMJAY & 150k Ayushman Arogya Mandirs. SDG 4 (score 61, +4, Performer): elementary ANER 96.5%, PTR 18 (beats 30), 100% higher-ed parity — access is high, so learning quality is the primary bottleneck."
+      "topic": "SDG 2 vs SDG 3: Differences & Malnutrition-Disease Cycle",
+      "question": "Distinguish SDG 2 (Zero Hunger) from SDG 3 (Good Health) and explain their two-way relationship.",
+      "answer": "Differences: SDG 2 focuses on food security, ending stunting/wasting/anemia, and sustainable agriculture (99.01% NFSA, yet NFHS-5 shows 57% women & 67.1% children anemic); SDG 3 focuses on UHC, maternal/child survival, and disease control (30 Cr PMJAY, MMR 97, U5MR 32). Two-way relationship: malnutrition weakens immunity and raises maternal/child mortality (SDG 2 -> 3), while infections block nutrient absorption and sick workers lose food-purchasing income (SDG 3 -> 2)."
     },
     {
       "id": "ISDG-CO3-04",
       "co": "CO3",
       "btl": 4,
-      "topic": "Lagging SDG 5 (Sole National Goal Below 50)",
-      "question": "Which single SDG remains below 50 nationally in India (2023-24), and what key indicators explain its lag?",
-      "answer": "SDG 5 (Gender Equality) is the ONLY goal nationally below 50 (36 in 2018 -> 49 in 2023-24, Aspirant). Indicators: sex ratio at birth 929, female-to-male regular earnings 0.74->0.76, female-to-male LFPR 0.33->0.48, 53.9% women own/use mobile phones, 88.7% household decisions — held back by unpaid care, safety, and formal workforce barriers."
+      "topic": "Importance of Decent Work, Economic Growth & Equal Employment",
+      "question": "Explain why decent work, inclusive economic growth, and equal employment (SDGs 8, 5, 10) are critical to achieving the broader SDG agenda.",
+      "answer": "SDG 8 requires safe, fair-wage jobs and youth skilling (PLFS 2025 unemployment 3.1%, urban youth 13.6%), not exploitative informal work. Equal employment (SDG 5 FLFPR 40.0%; SDG 10 67->65 sole national decline) unlocks women's and marginalized groups' potential via childcare, safe transit, and financial inclusion (55.63% women PMJDY, 43 Cr Mudra loans). Decent wages pull households out of poverty (SDG 1) and fund nutrition (2), health (3), education (4), and green infrastructure (7/9/13)."
     },
     {
       "id": "ISDG-CO3-05",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "SDGs Associated with Poverty Reduction, Healthcare, and Education",
+      "question": "Map the primary and supporting SDGs along with key Indian initiatives for (1) Poverty Reduction, (2) Healthcare, and (3) Education.",
+      "answer": "(1) Poverty Reduction: Primary SDG 1 + SDGs 2, 5, 7, 8, 10 (DBT ₹34L Cr, PMAY 4 Cr, PMJDY, MGNREGA; MPI fell 29.2%->11.3%, 24.82 Cr lifted). (2) Healthcare: Primary SDG 3 + SDGs 2, 6, 7, 13 (Ayushman Bharat PM-JAY 30 Cr, eSanjeevani telemedicine, ABHA health ID, Ujjwala clean cooking). (3) Education: Primary SDG 4 + SDGs 5, 7, 8, 9, 10 (NEP 2020 50% GER by 2035, NIPUN Bharat, DIKSHA, SWAYAM, Telugu/offline accessible learning tools)."
+    },
+    {
+      "id": "ISDG-CO3-06",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "SDG India Index 2023-24 Overall & State Extremes",
+      "question": "Give India's overall SDG score trajectory (2018-2024), top/lowest states and UT, Front Runner count, and fastest-moving state.",
+      "answer": "Overall: 57 (2018) -> 66 (2020-21) -> 71 (2023-24). Top States: Kerala & Uttarakhand (79); Top UT: Chandigarh (77); Telangana: 74; Lowest States: Bihar (57), Jharkhand (62). 32 States/UTs are Front Runners (+10 new). Fastest mover (2018-24): Uttar Pradesh (+25), followed by J&K (+21) and Uttarakhand (+19)."
+    },
+    {
+      "id": "ISDG-CO3-07",
+      "co": "CO3",
+      "btl": 4,
+      "topic": "Inequality Lens (Consumption Gini vs Top 1% Wealth) & 2026 Scorecards",
+      "question": "Contrast India's World Bank Consumption Gini with Top 1% income/wealth concentration, and cite India's 2026 UN SDSN, WIPO GII, and WEF Gender Gap ranks.",
+      "answer": "World Bank Consumption Gini is 25.5 (2022-23, down from 28.8) because rich households save rather than consume all income, whereas WID shows the Top 1% holds ~22.6% of income and ~40% of wealth. 2026 Scorecards: UN SDSN 94/167 (score 68.3), WIPO Global Innovation Index 38/139, WEF Global Gender Gap 131/145 (64.5% closed)."
+    },
+    {
+      "id": "ISDG-CO3-08",
       "co": "CO3",
       "btl": 4,
       "topic": "SDG 10 — The ONLY Goal That Declined (67 -> 65)",
@@ -101,20 +133,20 @@
       "answer": "Goal 10 (Reduced Inequalities) was the ONLY goal to decrease, dropping from 67 (2020-21) to 65 (2023-24). Despite 45.61% women in Panchayati Raj and 28.57% SC/ST state assembly representation, wealth concentration and lower-spectrum employment/gender workforce gaps pulled the score down."
     },
     {
-      "id": "ISDG-CO3-06",
+      "id": "ISDG-CO3-09",
       "co": "CO3",
       "btl": 4,
-      "topic": "India SDG 8 (Decent Work) & SDG 9 (Infra)",
-      "question": "Cite India's verified 2023-24 benchmarks across SDG 8 and SDG 9.",
-      "answer": "SDG 8: GDP/capita growth 5.88%, unemployment down 6.2%->3.40%, LFPR up 53.6%->61.60%, 95.7% households banked, 55.63% PMJDY accounts held by women, 43 Cr Mudra loans (₹22.5L Cr). SDG 9 (41->61): 99.70% PMGSY all-weather rural roads, 93.3% mobile ownership, 95.08% villages 3G/4G, 97% mobile data cost drop."
+      "topic": "India SDG 3 (Health) & SDG 4 (Education Quality Gap)",
+      "question": "Cite India's verified 2023-24 benchmarks for SDG 3 and SDG 4 (including Goal 4's score of 61 and its core bottleneck).",
+      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 30 Cr+ Ayushman Bharat-PMJAY & 150k Ayushman Arogya Mandirs. SDG 4 (score 61, +4, Performer): elementary ANER 96.5%, PTR 18 (beats 30), 100% higher-ed parity — access is high, so learning quality is the primary bottleneck."
     },
     {
-      "id": "ISDG-CO3-07",
+      "id": "ISDG-CO3-10",
       "co": "CO3",
       "btl": 5,
-      "topic": "State Gap Intervention (SDG 2 & SDG 5)",
-      "question": "A Front-Runner state on SDG 1/3 lags on SDG 2 (52) and SDG 5 (46). Diagnose the structural gap and design a coupled multi-SDG intervention.",
-      "answer": "99% NFSA grain calories alone leave high anemia/stunting (SDG 2), and banking/education parity haven't closed formal female LFPR gaps (SDG 5). Intervention: pair micronutrient-fortified Anganwadi/mid-day meals (SDG 2+4) with women's SHG/Mudra micro-credit, safe rural transit/childcare, and digital upskilling (SDG 5+8+9+10)."
+      "topic": "State Gap Intervention (5-Step Gap Analysis on SDG 2 & SDG 5)",
+      "question": "A Front-Runner state on SDG 1/3 lags on SDG 2 (52) and SDG 5 (46). Apply the 5-step gap analysis method to design a coupled multi-SDG intervention.",
+      "answer": "99% NFSA grain calories alone leave high anemia/stunting (SDG 2), and banking/education parity haven't closed formal female LFPR gaps (40.0%, SDG 5). Intervention: pair micronutrient-fortified Anganwadi/PM POSHAN meals & IoT cold chains (SDG 2+4) with women's SHG/Mudra micro-credit, safe rural transit/childcare, and Telugu/accessible digital upskilling (SDG 5+8+9+10)."
     }
   ]
 }

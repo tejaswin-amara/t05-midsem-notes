@@ -198,15 +198,15 @@ flowchart LR
 * **Inequality lens:** World Bank **Consumption Gini is `25.5`** (`2022-23`, down from `28.8`) because wealthy households save much of their income. World Inequality Database shows the **top 1% holds ~22.6% of income and ~40% of wealth**. Always state whether a metric measures spending, income, or wealth.
 * **Four 2026 scorecards (never compare ranks across different indices):**
   * **NITI Aayog SDG India Index 2023-24:** **`71/100`** (`57 -> 66 -> 71`; 32 Front Runners; Top states Kerala and Uttarakhand `79`; Top UT Chandigarh `77`; Telangana `74`; Lowest Bihar `57`; Fastest UP `+25`).
-  * **UN SDSN Sustainable Development Report 2026:** **`94 / 167`** (score `68.3/100`).
-  * **WIPO Global Innovation Index 2026 (SDG 9):** **`38 / 139`**.
-  * **WEF Global Gender Gap Index 2026 (SDG 5):** **`131 / 145`** (`64.5%` closed).
+  * **UN SDSN Sustainable Development Report 2026:** **`94 / 169`** (official SDSN dashboard: Score `68.3/100`, Spillover Score `95.7`; note some Indian summaries cite `94 / 167`).
+  * **WIPO Global Innovation Index 2026 (SDG 9):** **`38 / 139`** (`#1` among 36 lower-middle-income economies, `#1` in Central and Southern Asia, `1st` globally in ICT services exports).
+  * **WEF Global Gender Gap Index 2026 (SDG 5):** **`131 / 145`** (**`64.5%` closed vs. `69.2%` global average**).
 * **5-step gap analysis (Session 13):** Pick one gap -> cite verified indicator -> trace root causes -> map linked SDGs -> propose multi-sector and engineering solutions.
 
 # KL University mid-term scenario playbook (3 x 15 marks)
 
 * **Q1 (CO1, 15M) - Hyderabad IT park or hydroelectric corridor:**
-  * **(a) [5M]** Audit economic gains (`+2,000` jobs/power) vs. environmental harm (land, biodiversity, freshwater boundaries — part of 7/9 crossed) and social displacement (LNOB violation). Apply all 6 core principles.
+  * **(a) [5M]** Audit economic gains (`+2,000` jobs/power) vs. environmental harm (land, biodiversity, freshwater boundaries, part of 7/9 crossed) and social displacement (LNOB violation). Apply all 6 core principles.
   * **(b) [6M]** Apply Kate Raworth's Doughnut (shortfall vs. overshoot), Weak vs. Strong sustainability, CBDR, and absolute decoupling tied to India's `500 GW` (2030) and Net-Zero (`2070`) targets.
   * **(c) [4M]** Redesign: brownfield site first / run-of-the-river hydro, protect mature trees, solar roofs + rainwater recharge, participatory land-for-land resettlement with skill/royalty sharing.
 * **Q2 (CO2, 15M) - Metro line or rural clean energy:**
@@ -214,6 +214,6 @@ flowchart LR
   * **(b) [6M]** Run 4-step analysis + 7-Point Scale: Solar + Ujjwala (`SDG 7`, India's #1 score `96`) -> `SDG 3` (`+2`), `SDG 4` (`+1`), `SDG 5` (`+2`), `SDG 13` (`+2`) vs. battery e-waste -> `SDG 12/15` (`-1/-2`). For a Metro (`11.2`), check affordable fares (`10`) and fair rehabilitation (`LNOB`).
   * **(c) [4M]** Decode `6.1.1`, contrast Tier I vs. II, trace the 5-step data pipeline, and define 3 disaggregated district indicators (bottom-20% refill/fare access, daily uptime, girls' secondary attendance).
 * **Q3 (CO3, 15M) - State People and Prosperity gap audit:**
-  * **(a) [5M]** Compare state vs. national 2023-24/2026 scorecards (`India 71, Telangana 74, Kerala/Uttarakhand 79, Bihar 57`; UN SDSN `94/167`; WIPO GII `38/139`; WEF Gender Gap `131/145`) and contrast Consumption Gini `25.5` vs. Top 1% `40%` wealth.
+  * **(a) [5M]** Compare state vs. national 2023-24/2026 scorecards (`India 71, Telangana 74, Kerala/Uttarakhand 79, Bihar 57`; UN SDSN `94/169`, spillover `95.7`; WIPO GII `38/139`; WEF Gender Gap `131/145`, `64.5%` vs. `69.2%` global avg) and contrast Consumption Gini `25.5` vs. Top 1% `40%` wealth.
   * **(b) [6M]** Apply 5-step gap analysis to **SDG 2** (`99.01%` NFSA yet `57%` women and `67.1%` children anemic + Malnutrition-Disease cycle with SDG 3), **SDG 5** (`49`, only goal `<50`, FLFPR `40.0%`, `+3` link with SDG 4), and **SDG 10** (`67 -> 65`, only goal to decline).
   * **(c) [4M]** Coupled engineering solution: First-1,000-days fortified PM POSHAN + IoT cold chains (`2, 4`), `eSanjeevani`/`ABHA` + Jal Jeevan (`3, 6`), and Telugu/offline/accessible job and safe-transport/childcare platforms (`5, 8, 9, 10, 11`).

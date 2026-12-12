@@ -1,6 +1,6 @@
 {
   "subject": "Generative AI and AI Platform Engineering",
-  "exam": "Mid-Term Examination (Mon, Dec 14, 2026 · 45 Marks · 3x15M Scenarios)",
+  "exam": "Mid-Term Examination (Mon, Dec 14, 2026, 45 Marks, 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
   "total_cards": 24,
   "cards": [
@@ -56,9 +56,9 @@
       "id": "GALE-CO1-07",
       "co": "CO1",
       "btl": 3,
-      "topic": "Provider-Agnostic Client, Backoff + Jitter & OWASP LLM10",
-      "question": "Which HTTP errors should an LLMProvider adapter retry vs fail fast on, compute capped waits (base=2s, cap=30s, a=0..5), explain why jitter is mandatory, and state how OWASP LLM10 is prevented.",
-      "answer": "Retry ONLY timeouts, HTTP 429, and HTTP 5xx; fail fast on 400/401/403 and context overflow. Waits: 2, 4, 8, 16, 30, 30s (total 90s); jitter prevents synchronized thundering-herd retries. Hash logs sha256(prompt)[:10] and enforce max_tokens + budget guards against OWASP LLM10 (Unbounded Consumption)."
+      "topic": "Provider-Agnostic Client, Backoff + Jitter & OWASP Unbounded Consumption",
+      "question": "Which HTTP errors should an LLMProvider adapter retry vs fail fast on, compute capped waits (base=2s, cap=30s, a=0..5), explain why jitter is mandatory, and state how OWASP LLM10:2025 (LLM06:2026) is prevented.",
+      "answer": "Retry ONLY timeouts, HTTP 429, and HTTP 5xx; fail fast on 400/401/403 and context overflow. Waits: 2, 4, 8, 16, 30, 30s (total 90s); jitter prevents synchronized thundering-herd retries. Hash logs sha256(prompt)[:10] and enforce max_tokens, token-aware cost caps, and agent circuit breakers against OWASP LLM10:2025 (moved to LLM06:2026 Unbounded Consumption)."
     },
     {
       "id": "GALE-CO1-08",
@@ -66,7 +66,7 @@
       "btl": 3,
       "topic": "ClaimEase fit_history Trimming & TripMate O(k^2) Savings",
       "question": "(1) Trace fit_history(500, [900,700,1200,800,600], 150, 800, 4096) and state 1 risk of dropping oldest turns. (2) For TripMate (k=10, m=300, system=500, i=1..10), compare full vs window=3 input tokens.",
-      "answer": "(1) Fixed = 1,450 (budget 2,646). Drop 900 (3,300) and 700 (2,600 <= 2,646) -> kept=[1200,800,600], used=4,050, spare=46. Risk: loses Turn-1 policy/claim ID -> fix with pinned summary. (2) Full = 5,000 + 300*55 = 21,500 tokens (O(k^2)); window=3 = 5,000 + 300*27 = 13,100 tokens -> 39.07% saving!"
+      "answer": "(1) Fixed = 1,450 (budget 2,646). Drop 900 (3,300) and 700 (2,600 <= 2,646) -> kept=[1200,800,600], used=4,050, spare=46. Risk: loses Turn-1 policy/claim ID -> fix with pinned summary. (2) Full = 5,000 + 300*55 = 21,500 tokens (O(k^2)); window=3 = 5,000 + 300*27 = 13,100 tokens -> 39.07% saving."
     },
     {
       "id": "GALE-CO1-09",
@@ -74,7 +74,7 @@
       "btl": 3,
       "topic": "7B/8B GPU Memory Math & Hybrid Local/Hosted Routing",
       "question": "Can a 7B FP16 model run on a 4 GB phone or 16 GB GPU, how does an 8B model fit a 24 GB GPU, and when should you use hybrid routing?",
-      "answer": "7B FP16 (2 B/param) = 14 GB weights alone: impossible on 4 GB phone, tight on 16 GB GPU (only 2 GB left for KV cache -> quantize INT4 3.5 GB). 8B on 24 GB GPU = 16 GB FP16 (8 GB free) or 4 GB INT4 -> great for private medical/claims data. Hybrid routing sends routine/privacy queries to local Ollama and hard reasoning to hosted APIs."
+      "answer": "7B FP16 (2 B/param) = 14 GB weights alone: impossible on 4 GB phone, tight on 16 GB GPU (only 2 GB left for KV cache -> quantize INT4 3.5 GB). 8B on 24 GB GPU = 16 GB FP16 (8 GB free) or 4 GB INT4 -> good fit for private medical/claims data. Hybrid routing sends routine/privacy queries to local Ollama and hard reasoning to hosted APIs."
     },
     {
       "id": "GALE-CO2-01",
@@ -82,7 +82,7 @@
       "btl": 3,
       "topic": "Scaled Dot-Product Attention, MHA Shapes & Weight Tying",
       "question": "For B=2, T=20, d_model=512, h=8: compute d_k, score matrix shape, and 1-block params (~12d^2), explain sqrt(d_k) scaling, and explain weight tying.",
-      "answer": "d_k = 64; score matrix shape is (2, 8, 20, 20) scaling O(T^2); 1 block ≈ 12*512^2 = 3.15M params (4d^2 attn + 8d^2 FFN). Dividing by sqrt(d_k) resets Var(q·k)=d_k back to 1 so softmax avoids saturation/vanishing gradients. Weight tying reuses E^T as W_out, saving 38.6M params (50,257*768) in GPT-2."
+      "answer": "d_k = 64; score matrix shape is (2, 8, 20, 20) scaling O(T^2); 1 block ~ 12*512^2 = 3.15M params (4d^2 attn + 8d^2 FFN). Dividing by sqrt(d_k) resets Var(q.k)=d_k back to 1 so softmax avoids saturation/vanishing gradients. Weight tying reuses E^T as W_out, saving 38.6M params (50,257*768) in GPT-2."
     },
     {
       "id": "GALE-CO2-02",
@@ -114,7 +114,7 @@
       "btl": 4,
       "topic": "Beam Search, HF Warper Order & Top-p Numerical",
       "question": "Contrast Greedy vs Beam Search, state HF's exact sampling warper order (and T=0.0 behavior), and compare top_k=3 vs top_p=0.85 on P=[0.5, 0.3, 0.1, 0.07, 0.03].",
-      "answer": "Beam Search keeps top B partial sequences by log-prob sum (great for translation/summary, bland for chat). HF do_sample=True order: Temperature -> TopH -> TopK -> TopP -> MinP -> Typical -> Epsilon -> Eta (T=0.0 raises ValueError -> use do_sample=False). On P, both top_k=3 and top_p=0.85 keep {0.5, 0.3, 0.1}."
+      "answer": "Beam Search keeps top B partial sequences by log-prob sum (good for translation/summary, bland for chat). HF do_sample=True order: Temperature -> TopH -> TopK -> TopP -> MinP -> Typical -> Epsilon -> Eta (T=0.0 raises ValueError -> use do_sample=False). On P, both top_k=3 and top_p=0.85 keep {0.5, 0.3, 0.1}."
     },
     {
       "id": "GALE-CO2-06",
@@ -130,7 +130,7 @@
       "btl": 4,
       "topic": "LoRA, QLoRA, Prompting vs RAG vs FT & Alignment",
       "question": "Write LoRA's formula and parameter savings for d=4096, r=8; contrast Prompting, RAG, and Fine-Tuning; and compare RLHF/PPO vs DPO.",
-      "answer": "LoRA: W_adapted = W + B·A (2*4096*8 = 65,536 vs 16.8M = 0.4%; QLoRA runs LoRA on 4-bit base). Prompting = cheap first attempt; RAG = fresh/private facts + citations; FT/SFT = style/format/tone. DPO optimizes closed-form loss directly on (chosen, rejected) pairs without RLHF/PPO's separate reward model (avoiding reward hacking/sycophancy)."
+      "answer": "LoRA: W_adapted = W + B*A (2*4096*8 = 65,536 vs 16.8M = 0.4%; QLoRA runs LoRA on 4-bit base). Prompting = cheap first attempt; RAG = fresh/private facts + citations; FT/SFT = style/format/tone. DPO optimizes closed-form loss directly on (chosen, rejected) pairs without RLHF/PPO's separate reward model (avoiding reward hacking/sycophancy)."
     },
     {
       "id": "GALE-CO2-08",
@@ -146,23 +146,23 @@
       "btl": 3,
       "topic": "One-Hot, BoW, TF-IDF Order Blindness & Word2Vec (Q22)",
       "question": "Identify two limitations of One-Hot/BoW/TF-IDF (illustrating with 'The student teaches the teacher' vs 'The teacher teaches the student'), and contrast Word2Vec CBOW vs Skip-gram.",
-      "answer": "Limitations: (1) high-dim sparse vectors with zero semantic similarity (One-Hot dot=0); (2) completely order-blind — both sentences yield IDENTICAL BoW/TF-IDF vectors (needs sequence-aware Transformers). Word2Vec: CBOW predicts center target word from context (faster, frequent words); Skip-gram predicts context from target word (better on small datasets & rare words)."
+      "answer": "Limitations: (1) high-dim sparse vectors with zero semantic similarity (One-Hot dot=0); (2) completely order-blind: both sentences yield IDENTICAL BoW/TF-IDF vectors (needs sequence-aware Transformers). Word2Vec: CBOW predicts center target word from context (faster, frequent words); Skip-gram predicts context from target word (better on small datasets & rare words)."
     },
     {
       "id": "GALE-CO3-02",
       "co": "CO3",
       "btl": 2,
-      "topic": "Sparse BM25 vs Dense Embeddings & Hybrid Search",
-      "question": "Give two cases where BM25/TF-IDF fails against dense embeddings, give dims of all-MiniLM-L6-v2 and all-mpnet-base-v2, and write both Min-Max Hybrid and RRF formulas.",
-      "answer": "BM25/TF-IDF scores 0 on 'medicine for hyperglycaemia' vs 'high blood sugar' and misranks 'stack overflow' for 'binary search overflow'. all-MiniLM-L6-v2 = 384-d (22.7M); all-mpnet-base-v2 = 768-d (109.5M). Min-Max Hybrid = alpha*dense + (1-alpha)*sp_norm; RRF(d) = sum_r 1/(60 + rank_r(d))."
+      "topic": "Sparse BM25 vs Dense Embeddings, Max Seq Length & Hybrid Search",
+      "question": "Give two cases where BM25/TF-IDF fails against dense embeddings, give dims and max_seq_length of all-MiniLM-L6-v2 and all-mpnet-base-v2, and write both Min-Max Hybrid and RRF formulas.",
+      "answer": "BM25/TF-IDF scores 0 on 'medicine for hyperglycaemia' vs 'high blood sugar' and misranks 'stack overflow' for 'binary search overflow'. all-MiniLM-L6-v2 = 384-d (22.7M, max_seq_length 256 tokens); all-mpnet-base-v2 = 768-d (109.5M, max_seq_length 384 tokens). Min-Max Hybrid = alpha*dense + (1-alpha)*sp_norm; RRF(d) = sum_r 1/(60 + rank_r(d))."
     },
     {
       "id": "GALE-CO3-03",
       "co": "CO3",
       "btl": 3,
-      "topic": "Overlapping Chunk-Count Formula & Small-to-Big (Q15)",
-      "question": "Compute chunk count for a 1,000-word handbook with C=200 words and overlap O=50 words, explain why overlap is used, and define Small-to-Big chunking.",
-      "answer": "Chunks = ceil((L-C)/(C-O)) + 1 = ceil(800/150) + 1 = 6 + 1 = 7 chunks. Overlap prevents boundary facts from being sliced in half. Small-to-Big embeds crisp small chunks for accurate retrieval while sending the larger parent paragraph from MongoDB to the LLM."
+      "topic": "Overlapping Chunk-Count Formula, Truncation Guard & Small-to-Big (Q15)",
+      "question": "Compute chunk count for a 1,000-word handbook with C=200 words and overlap O=50 words, explain why chunk size must respect embedder max_seq_length, and define Small-to-Big chunking.",
+      "answer": "Chunks = ceil((L-C)/(C-O)) + 1 = ceil(800/150) + 1 = 6 + 1 = 7 chunks. Overlap prevents boundary facts from being sliced in half, and keeping chunk token count <= embedder max_seq_length (180-220 tok for MiniLM-256) prevents silent truncation. Small-to-Big embeds short chunks for accurate retrieval while sending the larger parent paragraph from MongoDB to the LLM."
     },
     {
       "id": "GALE-CO3-04",

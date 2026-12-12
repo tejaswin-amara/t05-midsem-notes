@@ -1,6 +1,6 @@
 {
   "subject": "Insights to Sustainable Development Goals",
-  "exam": "Mid-Term Examination (Tue, Dec 15, 2026 · 45 Marks · 3x15M Scenarios)",
+  "exam": "Mid-Term Examination (Tue, Dec 15, 2026, 45 Marks, 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
   "total_cards": 18,
   "cards": [
@@ -18,7 +18,7 @@
       "btl": 2,
       "topic": "Three Pillars, Nested Model & Planetary Boundaries (7/9 Crossed)",
       "question": "Explain the Three Pillars vs Nested Model of sustainability, and state how many of the 9 Planetary Boundaries are transgressed in the 2026 Potsdam Health Check.",
-      "answer": "Three Pillars balance Environmental (Planet), Social (People), and Economic (Prosperity); the Nested Model places Economy inside Society inside Environment. By 2026, 7 of 9 Planetary Boundaries are crossed — Ocean Acidification was assessed as the 7th transgressed boundary (only stratospheric ozone depletion and global atmospheric aerosols remain within safe limits)."
+      "answer": "Three Pillars balance Environmental (Planet), Social (People), and Economic (Prosperity); the Nested Model places Economy inside Society inside Environment. By 2026, 7 of 9 Planetary Boundaries are crossed, with Ocean Acidification assessed as the 7th transgressed boundary (only stratospheric ozone depletion and global atmospheric aerosols remain within safe limits)."
     },
     {
       "id": "ISDG-CO1-03",
@@ -82,7 +82,7 @@
       "btl": 4,
       "topic": "Relationship Between SDG 6 and SDG 3",
       "question": "Explain the relationship between SDG 6 (Clean Water & Sanitation) and SDG 3 (Good Health & Well-Being) using the Wedding Cake and Indian programs.",
-      "answer": "SDG 6 sits in the Biosphere base directly supporting SDG 3 in the Society tier (+2 Reinforcing / +3 Indivisible). Safe water and sanitation prevent water-borne diseases (cholera, typhoid, diarrhea driving child mortality 3.2/3.3) and are indispensable for hospital infection control and safe childbirth (3.1). Jal Jeevan Mission and Swachh Bharat directly reduce disease burden and out-of-pocket medical poverty (SDG 6 -> SDG 3 -> SDG 1)."
+      "answer": "SDG 6 sits in the Biosphere base directly supporting SDG 3 in the Society tier (+2 Reinforcing / +3 Indivisible). Safe water and sanitation prevent water-borne diseases (cholera, typhoid, diarrhea driving child mortality 3.2/3.3) and are needed for hospital infection control and safe childbirth (3.1). Jal Jeevan Mission and Swachh Bharat directly reduce disease burden and out-of-pocket medical poverty (SDG 6 -> SDG 3 -> SDG 1)."
     },
     {
       "id": "ISDG-CO3-03",
@@ -106,7 +106,7 @@
       "btl": 4,
       "topic": "SDGs Associated with Poverty Reduction, Healthcare, and Education",
       "question": "Map the primary and supporting SDGs along with key Indian initiatives for (1) Poverty Reduction, (2) Healthcare, and (3) Education.",
-      "answer": "(1) Poverty Reduction: Primary SDG 1 + SDGs 2, 5, 7, 8, 10 (DBT ₹34L Cr, PMAY 4 Cr, PMJDY, MGNREGA; MPI fell 29.2%->11.3%, 24.82 Cr lifted). (2) Healthcare: Primary SDG 3 + SDGs 2, 6, 7, 13 (Ayushman Bharat PM-JAY 30 Cr, eSanjeevani telemedicine, ABHA health ID, Ujjwala clean cooking). (3) Education: Primary SDG 4 + SDGs 5, 7, 8, 9, 10 (NEP 2020 50% GER by 2035, NIPUN Bharat, DIKSHA, SWAYAM, Telugu/offline accessible learning tools)."
+      "answer": "(1) Poverty Reduction: Primary SDG 1 + SDGs 2, 5, 7, 8, 10 (DBT Rs 34L Cr, PMAY 4 Cr, PMJDY, MGNREGA; MPI fell 29.2%->11.3%, 24.82 Cr lifted). (2) Healthcare: Primary SDG 3 + SDGs 2, 6, 7, 13 (Ayushman Bharat PM-JAY 30 Cr, eSanjeevani telemedicine, ABHA health ID, Ujjwala clean cooking). (3) Education: Primary SDG 4 + SDGs 5, 7, 8, 9, 10 (NEP 2020 50% GER by 2035, NIPUN Bharat, DIKSHA, SWAYAM, Telugu/offline accessible learning tools)."
     },
     {
       "id": "ISDG-CO3-06",
@@ -122,13 +122,13 @@
       "btl": 4,
       "topic": "Inequality Lens (Consumption Gini vs Top 1% Wealth) & 2026 Scorecards",
       "question": "Contrast India's World Bank Consumption Gini with Top 1% income/wealth concentration, and cite India's 2026 UN SDSN, WIPO GII, and WEF Gender Gap ranks.",
-      "answer": "World Bank Consumption Gini is 25.5 (2022-23, down from 28.8) because rich households save rather than consume all income, whereas WID shows the Top 1% holds ~22.6% of income and ~40% of wealth. 2026 Scorecards: UN SDSN 94/167 (score 68.3), WIPO Global Innovation Index 38/139, WEF Global Gender Gap 131/145 (64.5% closed)."
+      "answer": "World Bank Consumption Gini is 25.5 (2022-23, down from 28.8) because rich households save rather than consume all income, whereas WID shows the Top 1% holds ~22.6% of income and ~40% of wealth. 2026 Scorecards: UN SDSN 94/169 (score 68.3, spillover 95.7; summaries sometimes cite 94/167), WIPO Global Innovation Index 38/139 (#1 lower-middle-income, #1 Central/Southern Asia, 1st ICT services exports), WEF Global Gender Gap 131/145 (64.5% closed vs 69.2% global avg)."
     },
     {
       "id": "ISDG-CO3-08",
       "co": "CO3",
       "btl": 4,
-      "topic": "SDG 10 — The ONLY Goal That Declined (67 -> 65)",
+      "topic": "SDG 10: The ONLY Goal That Declined (67 -> 65)",
       "question": "Which single SDG saw a score DECREASE in SDG India Index 2023-24, what were its scores, and what structural trend does it signal?",
       "answer": "Goal 10 (Reduced Inequalities) was the ONLY goal to decrease, dropping from 67 (2020-21) to 65 (2023-24). Despite 45.61% women in Panchayati Raj and 28.57% SC/ST state assembly representation, wealth concentration and lower-spectrum employment/gender workforce gaps pulled the score down."
     },
@@ -138,7 +138,7 @@
       "btl": 4,
       "topic": "India SDG 3 (Health) & SDG 4 (Education Quality Gap)",
       "question": "Cite India's verified 2023-24 benchmarks for SDG 3 and SDG 4 (including Goal 4's score of 61 and its core bottleneck).",
-      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 30 Cr+ Ayushman Bharat-PMJAY & 150k Ayushman Arogya Mandirs. SDG 4 (score 61, +4, Performer): elementary ANER 96.5%, PTR 18 (beats 30), 100% higher-ed parity — access is high, so learning quality is the primary bottleneck."
+      "answer": "SDG 3 (52->77): MMR 97, U5MR 36->32, 93.23% full immunization, 97.18% institutional births, 30 Cr+ Ayushman Bharat-PMJAY & 150k Ayushman Arogya Mandirs. SDG 4 (score 61, +4, Performer): elementary ANER 96.5%, PTR 18 (beats 30), 100% higher-ed parity; access is high, so learning quality is the primary bottleneck."
     },
     {
       "id": "ISDG-CO3-10",

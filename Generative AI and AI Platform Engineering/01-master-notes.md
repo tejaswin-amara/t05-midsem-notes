@@ -8,9 +8,9 @@
 
 | Module and sessions | CO | Topics |
 | :--- | :---: | :--- |
-| Module I (L1 to L5, S1 to S6) | CO1 | AI hierarchy, discriminative vs. generative, CLIP, autoregression, bigrams, softmax, cross-entropy loss, perplexity, 4 consequences of autoregression, closed API vs. open-weight, 7B/8B VRAM math, hallucinations/cutoffs/fabricated citations, `LLMProvider` retries + jitter, PII hashing, OWASP LLM10, prompting + `google-genai` JSON schema, Byte-BPE/WordPiece/SentencePiece, Telugu/Hindi fertility, `fit_history`, $O(k^2)$ chat growth, TPM capacity |
+| Module I (L1 to L5, S1 to S6) | CO1 | AI hierarchy, discriminative vs. generative, CLIP, autoregression, bigrams, softmax, cross-entropy loss, perplexity, 4 consequences of autoregression, closed API vs. open-weight, 7B/8B VRAM math, hallucinations/cutoffs/fabricated citations, `LLMProvider` retries + jitter, PII hashing, OWASP LLM10:2025 (`LLM06:2026`), prompting + `google-genai` JSON schema, Byte-BPE/WordPiece/SentencePiece, Telugu/Hindi fertility, `fit_history`, $O(k^2)$ chat growth, TPM capacity |
 | Module II (L6 to L10, S7 to S12) | CO2 | Transformers vs. RNNs, embeddings, weight tying, 5 positional encodings, Q/K/V self-attention, $\sqrt{d_k}$ scaling, causal/padding masks, teacher forcing, MHA shapes + $O(n^2)$ cost, heatmaps/sinks/entropy, Transformer block + full param math, BERT vs. GPT vs. T5, greedy/beam/temperature/top-$k$/top-$p$, exact HF warper order, scaling laws ($C \approx 6ND$), LoRA/QLoRA, prompting vs. RAG vs. FT, RLHF/PPO vs. DPO, `ADR-001` |
-| Module III (L11 to L15, S13 to S18) | CO3 | One-Hot/BoW/TF-IDF order blindness, Word2Vec (CBOW vs. Skip-gram), dense embeddings (`all-MiniLM-L6-v2`, `all-mpnet-base-v2`) vs. sparse BM25, cosine similarity by hand, hybrid search (Min-Max + RRF), ingestion/metadata, overlapping chunk formula, small-to-big, MongoDB vs. ChromaDB (HNSW defaults + mutability), FAISS IVF, Atlas Vector Search/`pgvector`, RAG refusal gate, 5 RAG failures, Hit Rate@$k$, MRR, NDCG@$k$, cross-encoder reranking |
+| Module III (L11 to L15, S13 to S18) | CO3 | One-Hot/BoW/TF-IDF order blindness, Word2Vec (CBOW vs. Skip-gram), dense embeddings (`all-MiniLM-L6-v2` 256-tok max, `all-mpnet-base-v2` 384-tok max) vs. sparse BM25, cosine similarity by hand, hybrid search (Min-Max + RRF), ingestion/metadata, overlapping chunk formula, small-to-big, MongoDB vs. ChromaDB (HNSW defaults + mutability), FAISS IVF, Atlas Vector Search/`pgvector`, RAG refusal gate, 5 RAG failures, Hit Rate@$k$, MRR, NDCG@$k$, cross-encoder reranking |
 
 # CO1: Module I - Generative AI, tokenization, and API engineering (15 marks)
 
@@ -98,6 +98,7 @@ flowchart LR
   * **Hierarchy:** Zero-shot (instructions only) < Few-shot (1 to 3 examples) < **System prompt + strict JSON schema** (best for extracting `{from, to, date, time_window, passengers}`).
 
 ```python
+# Uses google-genai (current SDK, replacing deprecated google-generativeai)
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
@@ -127,7 +128,7 @@ response = client.models.generate_content(
   * **Provider-agnostic adapter (`LLMProvider`):** Hides hosted APIs and local Ollama behind one Python protocol for **hybrid routing** (private/routine queries -> local Ollama; hard queries -> frontier API).
   * **Smart retries vs. fail-fast:** Retry ONLY **timeouts, `HTTP 429`, `HTTP 5xx`** via $\text{wait}_a = \min(\text{cap},\; \text{base} \times 2^a) + \text{jitter}$ (`base=2 s, cap=30 s, a=0..5` -> `2, 4, 8, 16, 30, 30` = `90 s`; jitter prevents synchronized thundering-herd retries). Fail fast on `400`, `401`, `403`, or context overflow.
   * **12-factor secrets and five data classes:** Secrets live strictly in `.env`/vaults, never Git or logs. Classes: `Public`, `Internal`, `Personal` (consent, erasable, log only `sha256(prompt)[:10]`), `Sensitive` (never collect), `Secret`.
-  * **Golden Question Set + OWASP LLM10:** Fixed 20+ question benchmark (`eval/golden_set.json`) re-run every release. Always pass `max_tokens` + budget guards to prevent **OWASP GenAI LLM10 (Unbounded Consumption)**.
+  * **Golden Question Set + OWASP Unbounded Consumption:** Fixed 20+ question benchmark (`eval/golden_set.json`) re-run every release. Always pass `max_tokens` + budget guards against **OWASP LLM10:2025** (which moved to **LLM06:2026** in the 2026 edition, adding token-aware spending caps and agent-level circuit breakers).
 
 ```python
 from typing import Protocol
@@ -150,7 +151,7 @@ def capped_backoff_with_jitter(attempt: int, base: float = 2.0, cap: float = 30.
 | Algorithm | Vocabulary rule | Marker | Unknown words | Verified models |
 | :--- | :--- | :---: | :--- | :--- |
 | Byte-Level BPE | Bottom-up from 256 raw UTF-8 bytes; merges highest-frequency pair | Leading space `Ġ` | Never emits `<unk>` (byte fallback) | GPT-2 Small (`124M` tied / `137M` safetensors, `n_layer=12, n_head=12, n_embd=768, n_ctx=1024, vocab=50,257`), GPT-4o, Llama, Qwen, Gemma |
-| WordPiece | Bottom-up; merges pair maximizing $\frac{\text{freq}(ab)}{\text{freq}(a)\cdot\text{freq}(b)}$; greedy longest-match encoding | Continuation `##` | Emits `[UNK]` | BERT (`110.1M`), DistilBERT, mBERT |
+| WordPiece | Bottom-up; merges pair maximizing $\frac{\text{freq}(ab)}{\text{freq}(a)\cdot\text{freq}(b)}$; greedy longest-match encoding | Continuation `##` | Emits `[UNK]` | BERT (`110.1M`, `max_position_embeddings=512`), DistilBERT, mBERT |
 | SentencePiece | Raw character stream (no whitespace pre-split); Unigram prunes top-down | Explicit space `▁` (U+2581) | Viterbi split + optional byte fallback | T5 (`222.9M`), mT5, Flan-T5 |
 
 * **Worked BPE merges by hand (DSA Tutor Q1):**
@@ -255,7 +256,7 @@ Output  <-- (+) <-- FFN (8d^2: 4d GELU or 8/3d SwiGLU per token) <-- LN <------+
 
 | Family | Mask and attention | Pre-training task | Canonical model | Best role |
 | :--- | :--- | :--- | :--- | :--- |
-| Encoder-only | Bidirectional | Masked LM (`[MASK]`) | BERT-base (`110.1M`) | Classification, NER, RAG embeddings |
+| Encoder-only | Bidirectional | Masked LM (`[MASK]`) | BERT-base (`110.1M`, `512` max tokens) | Classification, NER, RAG embeddings |
 | Decoder-only | Causal | Causal LM (next token) | GPT-2 (`124M`), Llama | Chat, code, hints, KV-cache serving |
 | Encoder-decoder | Bidir encoder + causal cross-attention decoder | Span corruption | T5-base (`222.9M`), Flan-T5 | Translation, faithful summarization |
 
@@ -298,7 +299,10 @@ Skip-gram (Target -> Context): ["learns"]         --> Embedding     --> Softmax 
 * **RAG concept:** Converts a closed-book LLM into an open-book responder by retrieving approved passages `[S1], [S2]` and requiring grounded citations.
 * **Sparse vs. dense trade-off:**
   * **Sparse (TF-IDF / BM25):** Exact term matching (BM25 adds TF saturation $k_1$ and length norm $b$). Wins exact drug doses, error codes (`HTTP 429`), and G.O. numbers. Fails zero-overlap synonyms (`"hyperglycaemia"` scores `0` in MediFind Q7; `"binary search overflow"` ranks `"Stack Overflow"` #1).
-  * **Dense (Sentence-Transformers):** `all-MiniLM-L6-v2` (`22.7M`, `384-d`) and `all-mpnet-base-v2` (`109.5M`, `768-d`) capture conceptual meaning via $\cos(\mathbf{u},\mathbf{v}) = \frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}$.
+  * **Dense (Sentence-Transformers — verified `sentence_bert_config.json` limits):**
+    * **`all-MiniLM-L6-v2`:** `22.7M` params, `384-d`, **`max_seq_length = 256` tokens** (feeding 300 to 500 token chunks silently truncates up to ~50% of every chunk).
+    * **`all-mpnet-base-v2`:** `109.5M` params, `768-d`, **`max_seq_length = 384` tokens**.
+    * Compares vectors via $\cos(\mathbf{u},\mathbf{v}) = \frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}$.
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -321,12 +325,12 @@ scores = model.similarity(query_emb, doc_embs)  # Pairwise cosine similarity
 flowchart TD
     Raw["Raw Docs (PDF / MD / HTML)"] --> Clean["1. Extract and Clean<br/>(Strip boilerplate, normalize UTF-8, dedupe)"]
     Clean --> Meta["2. Metadata Tagging<br/>(doc_id, content_sha, dept, year, section, language)"]
-    Meta --> Chunk["3. Overlapping Chunks<br/>(300 to 500 tok, 10 to 20% overlap; Small-to-Big)"]
+    Meta --> Chunk["3. Overlapping Chunks<br/>(<= embedder max_seq_length: 180 to 220 tok for MiniLM-256;<br/>10 to 20% overlap; Small-to-Big parent links)"]
     Chunk --> Mongo["MongoDB (System of Record)<br/>Canonical docs, profiles, audit logs,<br/>idempotent updates via content_sha"]
     Chunk --> Chroma["ChromaDB (Vector Store)<br/>Embeddings + HNSW (explicit space='cosine')"]
 ```
 
-* **Overlapping chunk formula (Q15):** $\text{Chunks} = \lceil \frac{L - C}{C - O} \rceil + 1$. For `L = 1,000`, `C = 200`, `O = 50` (stride `150`) -> **`7` chunks**. Overlap protects facts across boundaries; **small-to-big** embeds small chunks for sharp search and passes the larger parent paragraph from MongoDB into the prompt.
+* **Chunk sizing rule & overlapping chunk formula (Q15):** Always keep chunk token length `<=` the embedding model's `max_seq_length` (`180 to 220` tokens for `all-MiniLM-L6-v2` with `256` max, or `<= 350` for `all-mpnet-base-v2` with `384` max) so trailing text is never silently truncated. Formula: $\text{Chunks} = \lceil \frac{L - C}{C - O} \rceil + 1$. For `L = 1,000` words, `C = 200`, `O = 50` (stride `150`) -> **`7` chunks**. Overlap protects facts across boundaries; **small-to-big** embeds short chunks inside `max_seq_length` and passes the larger parent paragraph from MongoDB into the LLM prompt.
 * **ChromaDB HNSW rules (verified against `chroma-core/chroma`):**
   * Configure via `configuration={"hnsw": {...}}` on creation (`get_or_create_collection` ignores `configuration` if the collection already exists).
   * Exact defaults: **`space = "l2"`** (always override to `"cosine"` for text RAG), `max_neighbors = 16`, `ef_construction = 100`, `ef_search = 100`.
@@ -358,7 +362,7 @@ flowchart LR
 ```
 
 * **Five RAG failure modes:**
-  1. **Retrieval miss:** Fix chunking, hybrid search, or `ef_search`.
+  1. **Retrieval miss:** Fix chunking (respecting embedder `max_seq_length`), hybrid search, or `ef_search`.
   2. **Lost-in-the-middle / truncation:** Rerank and keep $k \in [3, 5]$.
   3. **Ungrounded generation:** Lower $T$ and enforce strict citation instructions.
   4. **Missing refusal** (answering `"Who won IPL 2026?"` from memory): Enforce similarity threshold gate.
@@ -372,7 +376,7 @@ flowchart LR
 
 * **Q1 (CO1, 15M) - Bilingual AI tutor (500 EN `1.0x`, 500 TE `1.83x`, 40 calls/mo, EN `800 in + 200 out` @ `$2.50/$10` per M, `100k TPM`):**
   * **(a) [6M]** EN = `$0.0040/call` (`$80/mo`); TE = `1,830 tok` = `$0.00732/call` (`$146.40/mo`); total = **`$226.40/mo`** (+41.5% over naive `$160`). Peak 60 RPM TE = `109,800 TPM > 100k` -> `HTTP 429`.
-  * **(b) [5M]** 3-byte UTF-8 + English BPE merges cause `1.83x` penalty. Wrap in `LLMProvider`: retry only `429/5xx/timeout` via capped backoff + jitter, fail fast `400/401/403`, cap `max_tokens` (OWASP LLM10), log `sha256[:10]`, pin rolling summary.
+  * **(b) [5M]** 3-byte UTF-8 + English BPE merges cause `1.83x` penalty. Wrap in `LLMProvider`: retry only `429/5xx/timeout` via capped backoff + jitter, fail fast `400/401/403`, cap `max_tokens` (OWASP LLM10:2025 / `LLM06:2026`), log `sha256[:10]`, pin rolling summary.
   * **(c) [4M]** Hybrid route routine/private queries to local quantized Ollama (`7B INT4 = 3.5 GB`) and hard queries to hosted API; validate on fixed `v0.1` Golden Set.
 * **Q2 (CO2, 15M) - BloomLens attention, decoding, and `ADR-001` (`d=512, h=8, B=2, T=20`, logits `A:4, B:3, C:2, D:0`, `top_p=0.90`):**
   * **(a) [5M]** $d_k = 64$, scores `(2, 8, 20, 20)` ($O(T^2)$), one block $\approx 3.15\text{M}$ params. Show $\sqrt{64}=8$ resets dot-product variance `64 -> 1` and causal mask enables parallel teacher forcing.
@@ -380,5 +384,5 @@ flowchart LR
   * **(c) [4M]** Sweep `(T, top_p)` on Golden Set, lock `ADR-001` (`T=0.2, top_p=0.9, max_tokens=400`), apply cheapest-first ladder: prompting -> RAG -> SFT/LoRA (`0.4%`) -> DPO.
 * **Q3 (CO3, 15M) - Cited course RAG (`Q1=[1], Q2=[3], Q3=[none], Q4=[1,2]` at $k=3$; graded `[2, 0, 1]`):**
   * **(a) [5M]** $\text{Hit Rate}@3 = \mathbf{0.75}$; $\text{MRR}@3 = \mathbf{0.583}$; $\text{DCG}@3 = 3.500$, $\text{IDCG}@3 = 3.631$, $\text{NDCG}@3 = \mathbf{0.964}$.
-  * **(b) [6M]** Fix BM25 traps with `all-MiniLM-L6-v2` (384-d) + Hybrid RRF/Min-Max, MongoDB (`content_sha`), Chroma (`space="cosine"`), refusal gate, and programmatic `[S#]` citation checks.
+  * **(b) [6M]** Fix BM25 traps with `all-MiniLM-L6-v2` (384-d, `<= 256`-tok chunks to prevent silent truncation) + Hybrid RRF/Min-Max, MongoDB (`content_sha`), Chroma (`space="cosine"`), refusal gate, and programmatic `[S#]` citation checks.
   * **(c) [4M]** Contrast MongoDB+Chroma vs. Atlas Vector Search/`pgvector`, HNSW vs. IVF+PQ, and cross-encoder reranking (MRR/NDCG) vs. raising $k$ (Recall/Hit Rate).

@@ -4,7 +4,7 @@
 
 # T05 Mid-Semester Notes
 
-**Structured, exam-focused Zero-to-Hero study notes, visual diagrams, cheat sheets, and active-recall banks for KLEF Y25 B.Tech CSIT (T05) Mid-Semester Exams (Dec 14–18, 2026 · CO1–CO3).**
+**Exam-focused point-wise study guides, visual diagrams, one-page cheat sheets, and active-recall flashcards for KLEF Y25 B.Tech CSIT (T05) Mid-Semester Exams (Dec 14 to Dec 18, 2026, CO1 to CO3).**
 
 <p>
   <a href="https://github.com/tejaswin-amara/t05-midsem-notes/commits">
@@ -32,27 +32,23 @@
 
 </div>
 
----
-
 ## Overview
 
-`t05-midsem-notes` is a centralized, verified academic knowledge base built for fast, deep mid-semester exam preparation. Every subject's `01-master-notes.md` is mapped 1-to-1 against official KL University Course Handouts, lecture decks, question banks, and primary technical docs (PyTorch, Hugging Face, ChromaDB, IETF RFCs, AWS/Cloudflare Docs, NVIDIA Triton/TensorRT, and NITI Aayog/UN 2026 reports).
+`t05-midsem-notes` collects all five Trimester T05 mid-semester subjects in one repository. Each subject's `01-master-notes.md` maps directly to official KL University course handouts, lecture decks, lab guides, question banks, and upstream documentation (PyTorch, Hugging Face, ChromaDB, vLLM, Triton, IETF RFCs, AWS, Azure, GCP, Cloudflare, OWASP, NITI Aayog, SDSN, WIPO, and WEF).
 
 > [!TIP]
-> **Navigate faster on GitHub:** Press `t` anywhere in this repository to jump straight to a file by name, `/` to search across all notes, or `.` to browse everything inside the web editor.
+> **Navigate faster on GitHub:** Press `t` anywhere in this repository to jump to a file by name, `/` to search across all notes, or `.` to browse inside the web editor.
 
-| Focus Area | What You Get |
+| Focus area | What is included |
 | :--- | :--- |
-| **Zero-to-Hero Visual Notes** | Plain-English analogies, GitHub-native Mermaid & ASCII visuals, and step-by-step whiteboard numericals |
-| **CFAI Exam Blueprint** | Calibrated to **45 marks · 90 min · 3 × 15-mark scenarios** (`Q1=CO1`, `Q2=CO2`, `Q3=CO3`) with ascending BTL sub-parts (`(a) Apply → (b) Analyse → (c) Evaluate/Code`) |
-| **3-Tier Study Kit** | `01-master-notes.md` (complete guide) · `02-cheatsheet-1page.md` (exam-morning blitz) · `03-recall-bank.json` (**104 flashcards**) |
-| **Offline Ready** | Clone once and read seamlessly in VS Code, Obsidian, or any Markdown/PDF viewer |
+| Point-wise visual notes | Plain-English explanations, Mermaid and ASCII diagrams, and step-by-step worked numericals |
+| CFAI exam blueprint | Structured for 45 marks in 90 minutes across three 15-mark scenarios (`Q1 = CO1`, `Q2 = CO2`, `Q3 = CO3`) with ascending BTL parts (`Apply -> Analyse -> Evaluate/Code`) |
+| Three-tier study kit | `01-master-notes.md` (complete guide), `02-cheatsheet-1page.md` (exam-morning summary), `03-recall-bank.json` (104 flashcards) |
+| Offline ready | Clone once to read in VS Code, Obsidian, or any Markdown viewer |
 
----
+## Exam schedule and repository index
 
-## Exam Schedule & Repository Index
-
-| # | Exam Date (10:00–11:30 AM IST) | Subject | Credits | Recall Cards | Study Files |
+| # | Exam date (10:00 to 11:30 AM IST) | Subject | Credits | Recall cards | Study files |
 | :-: | :--- | :--- | :--- | :-: | :--- |
 | 1 | **Mon, Dec 14, 2026** | **Generative AI and AI Platform Engineering** | 4 · PCC | **24** | [`01-master-notes.md`](./Generative%20AI%20and%20AI%20Platform%20Engineering/01-master-notes.md) · [`02-cheatsheet-1page.md`](./Generative%20AI%20and%20AI%20Platform%20Engineering/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./Generative%20AI%20and%20AI%20Platform%20Engineering/03-recall-bank.json) |
 | 2 | **Tue, Dec 15, 2026** | **Insights to Sustainable Development Goals** | 0 · AUC | **18** | [`01-master-notes.md`](./Insights%20to%20Sustainable%20Development%20Goals/01-master-notes.md) · [`02-cheatsheet-1page.md`](./Insights%20to%20Sustainable%20Development%20Goals/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./Insights%20to%20Sustainable%20Development%20Goals/03-recall-bank.json) |
@@ -61,80 +57,55 @@
 | 5 | **Fri, Dec 18, 2026** | **Cloud Infrastructure and Services** | 4 · PCC | **22** | [`01-master-notes.md`](./Cloud%20Infrastructure%20and%20Services/01-master-notes.md) · [`02-cheatsheet-1page.md`](./Cloud%20Infrastructure%20and%20Services/02-cheatsheet-1page.md) · [`03-recall-bank.json`](./Cloud%20Infrastructure%20and%20Services/03-recall-bank.json) |
 
 > [!IMPORTANT]
-> **Exam Rubric Rule:** *0 marks for unsupported assertions* — always lead with the final verdict/number, followed by step-by-step arithmetic, trace tables, or labelled diagrams. See [`RESOURCE-ORCHESTRATION-PLAN.md`](./RESOURCE-ORCHESTRATION-PLAN.md) for the 6-day revision sprint.
+> **Exam rubric rule:** Unsupported claims earn zero marks. Always lead with the final answer or number, followed by step-by-step arithmetic, trace tables, or labelled diagrams. See [`RESOURCE-ORCHESTRATION-PLAN.md`](./RESOURCE-ORCHESTRATION-PLAN.md) for the Dec 12 to Dec 18 revision sprint.
 
----
+## How to use
 
-## How to Use
+### Option 1: Read directly on GitHub
 
-### Option 1 — Read Directly on GitHub
+Open any subject folder above to view Markdown notes, Mermaid diagrams, and cheat sheets in your browser with no setup.
 
-Browse the folders above to view Markdown notes, Mermaid diagrams, and cheat sheets right in your browser with zero setup.
-
-### Option 2 — Clone for Offline Study
-
-Keep a local copy synced with the latest updates before exam day:
+### Option 2: Clone for offline study
 
 ```bash
 git clone https://github.com/tejaswin-amara/t05-midsem-notes.git
 cd t05-midsem-notes
 ```
 
-Pull the latest additions and fixes anytime:
+Pull updates anytime:
 
 ```bash
 git pull
 ```
 
-### Option 3 — Download as a ZIP
-
-No Git installed? Grab a full snapshot of the repository in one click:
+### Option 3: Download as a ZIP
 
 - **[Download Latest Notes (.zip)](https://github.com/tejaswin-amara/t05-midsem-notes/archive/refs/heads/main.zip)**
+- **Obsidian:** Open the cloned folder as a vault for backlinks and full-text search.
+- **VS Code:** Press `Ctrl+Shift+V` (or `Cmd+Shift+V` on macOS) for live Markdown preview.
+- **Typora / MarkText:** Distraction-free reading and PDF export for printing.
 
-- **Obsidian:** Open the cloned folder as a vault for instant backlinks, graph navigation, and full-text search.
-- **VS Code:** Open the folder and press `Ctrl+Shift+V` (or `Cmd+Shift+V` on macOS) for live Markdown preview.
-- **Typora / MarkText:** Distraction-free reading and clean PDF export for printing.
-
----
-
-## Study Workflow
+## Study workflow
 
 ```mermaid
 flowchart LR
     A[Sync Latest Notes] --> B[Skim Core Concepts]
-    B --> C[Review Formulas & Examples]
-    C --> D[Drill Recall Bank & Scenarios]
-    D --> E[Spot Gaps & Re-Read]
+    B --> C[Review Formulas and Examples]
+    C --> D[Drill Recall Bank and Scenarios]
+    D --> E[Spot Gaps and Re-Read]
 ```
 
 > [!NOTE]
-> Track recent additions and last-minute fixes on the [Commits](https://github.com/tejaswin-amara/t05-midsem-notes/commits) page before starting your final revision pass.
-
----
+> Check the [Commits](https://github.com/tejaswin-amara/t05-midsem-notes/commits) page before exam morning to verify you have the latest corrections.
 
 ## Contributing
 
-Spotted a typo, unclear explanation, or missing topic? Contributions from classmates and reviewers are welcome.
+Spotted a typo, calculation bug, or missing syllabus point?
 
 1. **[Fork the repository](https://github.com/tejaswin-amara/t05-midsem-notes/fork)** to your GitHub account.
-2. Create a dedicated branch for your edit:
-
-   ```bash
-   git checkout -b fix/clarify-notes
-   ```
-
-3. Commit your changes with a clear message:
-
-   ```bash
-   git commit -m "Fix typo and clarify derivation"
-   ```
-
-4. Push your branch and **[open a Pull Request](https://github.com/tejaswin-amara/t05-midsem-notes/pulls)**.
-
-Short on time? **[Open an Issue](https://github.com/tejaswin-amara/t05-midsem-notes/issues/new)** with the filename and section that needs attention.
-
----
+2. Create a branch: `git checkout -b fix/clarify-notes`.
+3. Commit your changes: `git commit -m "Fix typo and clarify derivation"`.
+4. Push and **[open a Pull Request](https://github.com/tejaswin-amara/t05-midsem-notes/pulls)**, or **[open an Issue](https://github.com/tejaswin-amara/t05-midsem-notes/issues/new)**.
 
 ## Maintainer
 

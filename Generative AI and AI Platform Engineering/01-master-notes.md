@@ -299,7 +299,7 @@ Skip-gram (Target -> Context): ["learns"]         --> Embedding     --> Softmax 
 * **RAG concept:** Converts a closed-book LLM into an open-book responder by retrieving approved passages `[S1], [S2]` and requiring grounded citations.
 * **Sparse vs. dense trade-off:**
   * **Sparse (TF-IDF / BM25):** Exact term matching (BM25 adds TF saturation $k_1$ and length norm $b$). Wins exact drug doses, error codes (`HTTP 429`), and G.O. numbers. Fails zero-overlap synonyms (`"hyperglycaemia"` scores `0` in MediFind Q7; `"binary search overflow"` ranks `"Stack Overflow"` #1).
-  * **Dense (Sentence-Transformers — verified `sentence_bert_config.json` limits):**
+  * **Dense (Sentence-Transformers, verified `sentence_bert_config.json` limits):**
     * **`all-MiniLM-L6-v2`:** `22.7M` params, `384-d`, **`max_seq_length = 256` tokens** (feeding 300 to 500 token chunks silently truncates up to ~50% of every chunk).
     * **`all-mpnet-base-v2`:** `109.5M` params, `768-d`, **`max_seq_length = 384` tokens**.
     * Compares vectors via $\cos(\mathbf{u},\mathbf{v}) = \frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}$.

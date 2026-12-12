@@ -11,7 +11,7 @@
 | :---: | :--- | :--- |
 | CO1 (L1 to L4) | 1. Cloud service models · 2. Shared responsibility · 3. Deployment models · 4. Total cost of ownership (TCO) | NIST 5 traits, Popek-Goldberg virtualization, CPU steal (`%st`) + Case Study 1.2 (`t3.medium`), global infra, multi-tier HTTP trace + distributed critical path, AWS 6 pillars, migration 7 Rs, Tri-Cloud parity |
 | CO2 (L5 to L8) | 1. Auto-scaling · 2. Serverless computing · 3. Purchasing models | Workload placement vs. compute sizing, machine families, `p95` capacity planning, 3-AZ `N+1` sizing, Kubernetes reconciliation loop + HPA/VPA/CA, Case Studies 2.1 & 2.2 |
-| CO3 (L9 to L12) | 1. CIDR + Tri-Cloud reservations · 2. Four worked subnetting problems · 3. Network ACLs (NACL) · 4. Load balancing · 5. DNS + failover math | Public vs. private subnets (IGW & NAT GW), Gateway vs. Interface VPC Endpoints (Case Study 3.2), stateful Azure NSG & GCP Firewall caveat, `resolve -> route -> reach -> respond` diagnostics |
+| CO3 (L9 to L12) | 1. CIDR + Tri-Cloud reservations · 2. Four worked subnetting problems · 3. Network ACLs (NACL + 20/40 rule quota) · 4. Load balancing · 5. DNS + failover math | Public vs. private subnets (IGW & NAT GW), Gateway vs. Interface VPC Endpoints (Case Study 3.2), stateful Azure NSG & GCP Firewall caveat, `resolve -> route -> reach -> respond` diagnostics |
 
 # CO1: Module M1 - Cloud foundations, TCO, and shared responsibility (15 marks)
 
@@ -183,7 +183,10 @@ flowchart LR
     Trap -- "Out 1024-65535" --> OK["Delivered"]
 ```
 
-* **NACL mechanics (AWS Docs):** Separate Inbound/Outbound rules numbered `1` to `32766`, evaluated ascending where **first match wins** (implicit `* DENY ALL`; space rules by 100 so `Rule 50: DENY` fits above `Rule 100: ALLOW`). Default NACL allows all; custom NACL denies all. Skips intra-subnet traffic and **cannot block AWS DNS (`.2`), DHCP, EC2 IMDS, ECS metadata, Time Sync, or VPC router**.
+* **NACL mechanics & quotas (AWS VPC Docs):**
+  * Separate Inbound/Outbound rules numbered `1` to `32766`, evaluated ascending where **first match wins** (implicit `* DENY ALL`; space rules by 100 so `Rule 50: DENY` fits above `Rule 100: ALLOW`).
+  * **Rule quota:** Default **20 inbound / 20 outbound rules per NACL**, adjustable up to a hard maximum of **40 inbound / 40 outbound** (performance impact past 20). To block **50+ rogue IPs**, use **AWS WAF** or **AWS Network Firewall** instead of a NACL.
+  * Default NACL allows all; custom NACL denies all. Skips intra-subnet traffic and **cannot block AWS DNS (`.2`), DHCP, EC2 IMDS, ECS metadata, Time Sync, or VPC router**.
 * **SG vs. NACL + Tri-Cloud caveat:**
   * **SG:** Stateful, ENI-level, Allow-only, evaluates all rules, accepts CIDRs or other SG IDs, filters intra-subnet.
   * **NACL:** Stateless (**Return-Rule Trap:** allow Outbound TCP `1024-65535`), subnet-level, Allow + Explicit Deny, ascending first-match, CIDRs only.
@@ -219,5 +222,5 @@ flowchart LR
   * **(c) [4M]** Mixed K8s fleet: 10 steady nodes -> SP/RI (watch FinOps Compute SP Lambda `~17%` vs. EC2 `~75%` trap), 6 dinner-surge nodes -> On-Demand, overnight batch -> Spot (90% off).
 * **Q3 (CO3, 15M) - Multi-AZ VPC subnetting, NACL trap, endpoints, and Route 53 failover:**
   * **(a) [5M]** 6-step CIDR audit on `172.16.0.0/16` (`S2=172.16.20.128/25` overlaps `S1=172.16.20.0/24`; `S4=172.16.22.0/23` = `507` AWS -> move `S2` to `172.16.24.0/25`) + AWS `/16-/28` vs. Azure/GCP `/29`.
-  * **(b) [6M]** Fix NACL checkout timeout (`Outbound TCP 1024-65535`), cut NAT bills with free S3 Gateway Endpoint + CloudWatch Interface Endpoint, diagnose port 3306 `Connection Refused` vs. `Timeout`.
+  * **(b) [6M]** Fix NACL checkout timeout (`Outbound TCP 1024-65535`; note 20/40 NACL rule quota -> use WAF/Network Firewall for 50+ rogue IPs), cut NAT bills with free S3 Gateway Endpoint + CloudWatch Interface Endpoint, diagnose port 3306 `Connection Refused` vs. `Timeout`.
   * **(c) [4M]** Route 53 failover lower bound `(30s x 3) + 300s = 390 s` -> lower TTL to `60s` (`150s`) or front with proxied L7 Edge LB (plus Alias or Cloudflare apex CNAME Flattening); verify with `dig` and `curl -Iv`.

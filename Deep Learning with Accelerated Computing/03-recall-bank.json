@@ -1,6 +1,6 @@
 {
   "subject": "Deep Learning with Accelerated Computing",
-  "exam": "Mid-Term Examination (Thu, Dec 17, 2026 · 45 Marks · 3x15M Scenarios)",
+  "exam": "Mid-Term Examination (Thu, Dec 17, 2026, 45 Marks, 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
   "total_cards": 18,
   "cards": [
@@ -80,9 +80,9 @@
       "id": "DLAC-CO2-06",
       "co": "CO2",
       "btl": 3,
-      "topic": "ONNX Export (dynamo=True), TensorRT 4 Pillars & Triton Batching",
-      "question": "How does modern PyTorch export & verify ONNX, name the 4 TensorRT optimizations, and state Triton's dynamic-batching auto-enable & preferred_batch_size rules.",
-      "answer": "torch.onnx.export(..., dynamo=True, dynamic_shapes=...) + torch.onnx.verification.verify_onnx_program(). TensorRT 4 pillars: Layer Fusion (Conv+BN+ReLU), Precision Opt, Kernel Auto-Selection, Memory Opt (+ optimization profiles). Triton auto-enables dynamic batching for TRT when max_batch_size > 1 & no scheduler set; skip preferred_batch_size unless multi-profile TRT."
+      "topic": "ONNX Export (dynamo=True), TensorRT 4 Pillars, Triton & vLLM PagedAttention",
+      "question": "How does modern PyTorch export & verify ONNX, name the 4 TensorRT optimizations, state Triton's dynamic-batching rules, and explain how vLLM combines continuous batching with PagedAttention.",
+      "answer": "torch.onnx.export(..., dynamo=True, dynamic_shapes=...) + torch.onnx.verification.verify_onnx_program(). TensorRT 4 pillars: Layer Fusion (Conv+BN+ReLU), Precision Opt, Kernel Auto-Selection, Memory Opt (+ optimization profiles). Triton: max_batch_size is a ceiling, preferred_batch_size triggers immediate dispatch (skip for single-profile TRT), max_queue_delay_microseconds bounds extra wait. vLLM pairs iteration-level continuous batching + chunked prefill with PagedAttention (non-contiguous KV-cache blocks via block tables to avoid VRAM fragmentation)."
     },
     {
       "id": "DLAC-CO3-01",
@@ -113,8 +113,8 @@
       "co": "CO3",
       "btl": 4,
       "topic": "3-Way GPU Memory Toolkit (AMP vs Accumulation vs Checkpointing)",
-      "question": "Compare AMP, Gradient Accumulation, and Gradient Checkpointing (torch.utils.checkpoint.checkpoint(..., use_reentrant=False)) by memory target and compute trade-off.",
-      "answer": "AMP cuts precision VRAM & speeds Tensor Cores; Gradient Accumulation simulates large effective batches (micro*accum*N_GPUs) at small VRAM; Gradient Checkpointing discards intermediate activations in forward and recomputes them in backward (huge activation VRAM savings at ~20-30% extra compute; use_reentrant=False is the modern standard)."
+      "question": "Compare AMP, Gradient Accumulation, and Gradient Checkpointing (torch.utils.checkpoint.checkpoint(..., use_reentrant=False, preserve_rng_state=True)) by memory target, compute trade-off, and RNG caveat.",
+      "answer": "AMP cuts precision VRAM & speeds Tensor Cores; Gradient Accumulation simulates large effective batches (micro*accum*N_GPUs) at small VRAM; Gradient Checkpointing discards intermediate activations in forward and recomputes them in backward (huge activation VRAM savings at ~20-30% extra compute). Always pass use_reentrant=False explicitly (omitting warns/deprecates); preserve_rng_state=True keeps dropout deterministic on CPU + one inferred accelerator (do not move tensors across devices inside fn)."
     },
     {
       "id": "DLAC-CO3-05",

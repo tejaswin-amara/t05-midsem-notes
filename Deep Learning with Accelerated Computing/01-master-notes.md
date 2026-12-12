@@ -9,8 +9,8 @@
 | Sessions | CO | Topics covered |
 | :--- | :---: | :--- |
 | M1-S1 to S4 | CO1 | DLAC profiling rule, VisionPort 8-stage stack + tensor shapes per stage, confidence threshold + NMS, 6 codebase modules + COCO JSON, `.pt`/`.onnx`/`.plan` non-interchangeability, training vs. inference, GPU economics (`H100`, `A100`, `L40S`, `RTX 4090`) + throughput/$, Amdahl's Law, tail latency (`p50=8ms`, `p99=190ms`), DLAC vs. NLPL/GALE vs. EATM |
-| M2-S5 to S8 | CO2 | Inference-cost equation, 7 core + LLM serving formulas (`TTFT + (N-1)*TPOT`, `1/TPOT`, energy `Wh`/`inf/J`, concurrency), 3 deployment constraint numericals (7B on 16 GB GPU -> INT8, 100-tok `<3s`, `1M x 300` in 8h = `10,417 tok/s`), affine quantization `(S, Z, q, x_hat)`, per-channel vs. per-tensor, Dynamic vs. Static PTQ vs. QAT (STE), structured vs. unstructured pruning (`2:4` Tensor Cores), distillation + 5 official recipes, `torch.onnx.export(..., dynamo=True)` + `verify_onnx_program`, TensorRT 4 pillars + opt profiles, static vs. Triton dynamic vs. vLLM continuous batching |
-| M3-S9 to S12 | CO3 | PyTorch autograd (`requires_grad`, dynamic DAG, `grad_fn`, `MSELoss=5.6667`, `zero_grad`, `detach()`, `no_grad()`, `inference_mode()`, custom `autograd.Function`), SGD+Momentum, AdamW (decoupled decay), Lion (1 state), LR schedules + 6 scenarios + 4-step exam formula, 3-way GPU memory toolkit (AMP vs. accumulation vs. gradient checkpointing `use_reentrant=False`), verified AMP + `unscale_()` clipping loop, PyTorch DDP 6-step workflow (`init_process_group`, `LOCAL_RANK`, `DistributedSampler.set_epoch()`, `bucket_cap_mb`, `gradient_as_bucket_view=True`) vs. `DataParallel`, 4-GPU traffic-signal scenario (`51,200` imgs, `200` steps/epoch), full vs. sharded checkpointing + atomic `os.replace(tmp, CKPT)` |
+| M2-S5 to S8 | CO2 | Inference-cost equation, 7 core + LLM serving formulas (`TTFT + (N-1)*TPOT`, `1/TPOT`, energy `Wh`/`inf/J`, concurrency), 3 deployment constraint numericals (7B on 16 GB GPU -> INT8, 100-tok `<3s`, `1M x 300` in 8h = `10,417 tok/s`), affine quantization `(S, Z, q, x_hat)`, per-channel vs. per-tensor, Dynamic vs. Static PTQ vs. QAT (STE), structured vs. unstructured pruning (`2:4` Tensor Cores), distillation + 5 official recipes, `torch.onnx.export(..., dynamo=True)` + `verify_onnx_program`, TensorRT 4 pillars + opt profiles, static vs. Triton dynamic vs. vLLM continuous batching (PagedAttention + chunked prefill) |
+| M3-S9 to S12 | CO3 | PyTorch autograd (`requires_grad`, dynamic DAG, `grad_fn`, `MSELoss=5.6667`, `zero_grad`, `detach()`, `no_grad()`, `inference_mode()`, custom `autograd.Function`), SGD+Momentum, AdamW (decoupled decay), Lion (1 state), LR schedules + 6 scenarios + 4-step exam formula, 3-way GPU memory toolkit (AMP vs. accumulation vs. gradient checkpointing `use_reentrant=False` + `preserve_rng_state=True`), verified AMP + `unscale_()` clipping loop, PyTorch DDP 6-step workflow (`init_process_group`, `LOCAL_RANK`, `DistributedSampler.set_epoch()`, `bucket_cap_mb`, `gradient_as_bucket_view=True`) vs. `DataParallel`, 4-GPU traffic-signal scenario (`51,200` imgs, `200` steps/epoch), full vs. sharded checkpointing + atomic `os.replace(tmp, CKPT)` |
 
 # CO1: Module M1 - The deep learning system as a whole (15 marks)
 
@@ -96,7 +96,7 @@ flowchart TD
   * **Distillation loss:** $\mathcal{L}_{\text{distill}} = \alpha\,\mathcal{L}_{\text{CE}}(y, \sigma(z_s)) + (1 - \alpha)\,T^2\,\text{KL}(\sigma(z_t / T)\,\|\,\sigma(z_s / T))$.
   * **Five official recipes (`M2-S7`):** Mobile (Quant+Distill), Autonomous Vehicle (Struct Prune+FP16/INT8+FT), Medical (Mild Struct Prune+Distill), IoT Agri (Distill+INT8), LLM (INT8/INT4 Quant).
 
-## 3. ONNX (`dynamo=True`), TensorRT, and Triton batching (`M2-S8`)
+## 3. ONNX (`dynamo=True`), TensorRT, and Triton / vLLM batching (`M2-S8`)
 
 ```mermaid
 flowchart LR
@@ -106,10 +106,10 @@ flowchart LR
 ```
 
 * **ONNX & TensorRT:** Export with `torch.onnx.export(..., dynamo=True, dynamic_shapes=...)` and verify via `verify_onnx_program()`. TensorRT fuses `Conv + BN + ReLU` into one kernel (keeping intermediates in SRAM/registers instead of 3 HBM round trips) and uses optimization profiles (`min / opt / max`) for dynamic batch sizes.
-* **Batching modes (verified via `triton-inference-server/server`):**
+* **Batching modes (verified via `triton-inference-server/server` and `vllm-project/vllm`):**
   * **Static:** Fixed batch $B$.
   * **Triton dynamic:** `max_batch_size` is a ceiling (not a wait target); `preferred_batch_size` triggers immediate dispatch (omit for single-profile TensorRT); `max_queue_delay_microseconds` bounds extra wait when no preferred size forms.
-  * **vLLM continuous:** Iteration-level scheduling swapping finished LLM replies out every single token step.
+  * **vLLM continuous batching + PagedAttention:** Combines **iteration-level scheduling with chunked prefill** (mixing prefill chunks and decode steps in one shared token budget, swapping finished replies out every step) with **PagedAttention** (storing KV-cache in non-contiguous fixed-size blocks via block tables to eliminate contiguous max-length VRAM fragmentation).
 
 # CO3: Module M3 - Training deep networks (15 marks)
 
@@ -130,7 +130,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | AMP (`torch.amp`) | Precision VRAM | FP16/BF16 forward + FP32 master weights (FP16 5-bit exp needs `GradScaler`; BF16 8-bit exp needs none) | Often faster via Tensor Cores; call `scaler.unscale_(opt)` once before `clip_grad_norm_` |
 | Gradient accumulation | Micro-batch activations | Divide micro-batch loss by $k$, sum `.grad`, step once ($\text{Eff} = \text{micro} \times \text{accum} \times N_{\text{GPUs}}$) | Keep scale constant across all $k$ micro-batches |
-| Gradient checkpointing | Deep intermediate activations | Discard forward activations; recompute during backward (`checkpoint(fn, x, use_reentrant=False)`) | Adds ~20 to 30% compute for large activation VRAM savings |
+| Gradient checkpointing | Deep intermediate activations | Discard forward activations; recompute during backward (`checkpoint(fn, x, use_reentrant=False, preserve_rng_state=True)`) | Adds ~20 to 30% compute; explicitly pass `use_reentrant=False` (omitting triggers deprecation warning/future error); `preserve_rng_state=True` stashes CPU + one accelerator RNG for reproducible dropout (do not move tensors across devices inside `fn`) |
 
 ```python
 scaler = torch.amp.GradScaler("cuda")
@@ -179,8 +179,8 @@ flowchart LR
 * **Q2 (CO2, 15M) - 7B serving constraints & autonomous detector compression:**
   * **(a) [5M]** 7B on 16 GB GPU (`2 GB` overhead, `14 GB` free): FP32 `28 GB` OOM, FP16 `14 GB` (`0 GB` KV), **INT8 `7 GB` (`7 GB` KV, default)**. `100` tokens @ `TTFT=200ms, TPOT=20ms` = `2,180 ms` (FP16) vs. `1,190 ms` (INT8). Affine check: `x=0.5 -> Z=128, q=192, x_hat=0.502`.
   * **(b) [6M]** Detector dropping `95% -> 90% < 94%` under Static INT8 PTQ -> structured pruning + QAT with STE (recovers `>= 94%`).
-  * **(c) [4M]** `torch.onnx.export(..., dynamo=True, dynamic_shapes=...)` + `verify_onnx_program` -> TensorRT (`Conv+BN+ReLU` fusion + opt profiles); keep `max_queue_delay_microseconds` tiny for vehicle safety.
+  * **(c) [4M]** `torch.onnx.export(..., dynamo=True, dynamic_shapes=...)` + `verify_onnx_program` -> TensorRT (`Conv+BN+ReLU` fusion + opt profiles); keep `max_queue_delay_microseconds` tiny for vehicle safety; for LLM serving use vLLM continuous batching + PagedAttention.
 * **Q3 (CO3, 15M) - 4-GPU reproducible AMP, checkpointing, and DDP training:**
-  * **(a) [5M]** `51,200` imgs, `4` GPUs, `global=256`, `micro=16` -> `accum = 4`, `12,800` imgs/rank, `200` steps/epoch. Contrast AMP, accumulation, and checkpointing (`use_reentrant=False`).
+  * **(a) [5M]** `51,200` imgs, `4` GPUs, `global=256`, `micro=16` -> `accum = 4`, `12,800` imgs/rank, `200` steps/epoch. Contrast AMP, accumulation, and checkpointing (`use_reentrant=False`, `preserve_rng_state=True`).
   * **(b) [6M]** Verified AMP loop (`scaler.unscale_(opt)` once before `clip_grad_norm_`, `backward()` outside `autocast`) + `AdamW + Warmup -> Cosine` via 4-step formula.
   * **(c) [4M]** Migrate `DataParallel` -> `DDP` (`DistributedSampler.set_epoch()`, `bucket_cap_mb`, `gradient_as_bucket_view=True`) + Rank-0 atomic `os.replace(tmp, CKPT)`.

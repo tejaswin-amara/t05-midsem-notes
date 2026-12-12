@@ -1,6 +1,6 @@
 {
   "subject": "Computer Networks and Network Programming",
-  "exam": "Mid-Term Examination (Wed, Dec 16, 2026 · 45 Marks · 3x15M Scenarios)",
+  "exam": "Mid-Term Examination (Wed, Dec 16, 2026, 45 Marks, 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
   "total_cards": 22,
   "cards": [
@@ -26,7 +26,7 @@
       "btl": 3,
       "topic": "Series Links, Min-Cut, Little's Law & BDP",
       "question": "Series links 100/50/80 Mbps carry 40 Mbps; L=200 pkts, lambda=100 pkt/s, RTT=20 ms. Compute bottleneck utilization, average sojourn time W, and BDP (also 1 Gbps @ 120 ms with 64 KB window).",
-      "answer": "Min-cut = 50 Mbps -> rho = 80% (M/M/1 knee); W = 200/100 = 2.0 s; BDP (20ms RTT) = 125 KB (250 KB if one-way). For 1 Gbps @ 120 ms: BDP = 15 MB; unscaled 64 KB window caps speed at (65,536*8)/0.120 = 4.37 Mbps (0.44% util!)."
+      "answer": "Min-cut = 50 Mbps -> rho = 80% (M/M/1 knee); W = 200/100 = 2.0 s; BDP (20ms RTT) = 125 KB (250 KB if one-way). For 1 Gbps @ 120 ms: BDP = 15 MB; unscaled 64 KB window caps speed at (65,536*8)/0.120 = 4.37 Mbps (0.44% util)."
     },
     {
       "id": "CNNP-CO1-04",
@@ -58,7 +58,7 @@
       "btl": 4,
       "topic": "Server vs Network Timeouts PBQ ('Service Fine Until It Wasn't')",
       "question": "Users see intermittent timeouts while server CPU, RAM, and app errors look normal. State the 3 checks that isolate server vs network faults.",
-      "answer": "(1) Capture simultaneously at client & server (SYN reaches server + SYN-ACK sent but never arrives = return path; handshake finishes + nothing follows = server fault). (2) Read accept-queue & listen-overflow counters (ss -lnt) — discarded handshakes look like packet loss to clients. (3) Check firewall/NAT conntrack table utilization — a full table drops new connections while existing ones continue."
+      "answer": "(1) Capture simultaneously at client & server (SYN reaches server + SYN-ACK sent but never arrives = return path; handshake finishes + nothing follows = server fault). (2) Read accept-queue & listen-overflow counters (ss -lnt); discarded handshakes look like packet loss to clients. (3) Check firewall/NAT conntrack table utilization; a full table drops new connections while existing ones continue."
     },
     {
       "id": "CNNP-CO2-03",
@@ -74,21 +74,21 @@
       "btl": 4,
       "topic": "C10K RAM & Backpressure Numerical (Module-2 Q5)",
       "question": "Compare 10,000 threads (1 MB stack) vs epoll (16 KB); compute time for 5 Mbps producer vs 2 Mbps client to fill a 4 MB watermark and hourly OOM burn for 500 slow clients.",
-      "answer": "10k threads = 10 GB vs epoll = 160 MB (62.5x less RAM; select caps at 1,024; ET must drain to EAGAIN). Excess = 3 Mbps = 375 KB/s -> fills 4 MB in 4000/375 = 10.67 s (pause EPOLLIN / watch EPOLLOUT). Without backpressure, 500 clients * 375 KB/s * 3600 s = 675 GB/hr OOM!"
+      "answer": "10k threads = 10 GB vs epoll = 160 MB (62.5x less RAM; select caps at 1,024; ET must drain to EAGAIN). Excess = 3 Mbps = 375 KB/s -> fills 4 MB in 4000/375 = 10.67 s (pause EPOLLIN / watch EPOLLOUT). Without backpressure, 500 clients * 375 KB/s * 3600 s = 675 GB/hr OOM."
     },
     {
       "id": "CNNP-CO2-05",
       "co": "CO2",
       "btl": 3,
-      "topic": "Lab 9/10 TCP Stack, Wrap-Safe Seq & Exact rto.c Trace",
-      "question": "How does tcp10.c compare 32-bit sequence numbers safely across wrap-around, and trace RFC 6298 rto.c from init=1000ms through samples 100ms, 140ms, and timeout 1 (with Karn's rule)?",
-      "answer": "Wrap-safe comparison uses signed difference (int32_t)(ack - snd_una) > 0. rto.c: 100ms -> srtt=100, rttvar=50, rto=300ms; 140ms -> srtt=105, rttvar=47.5, rto=295ms; timeout doubles RTO (clamped [200ms, 60s]); Karn's rule skips rto_sample() when s->retx == 1."
+      "topic": "Lab 9/10 TCP Stack, Wrap-Safe Seq & RFC 6298 vs Linux/rto.c Trace",
+      "question": "How does tcp10.c compare 32-bit sequence numbers safely across wrap-around, distinguish RFC 6298's RTO_MIN from Linux/Lab 10 rto.c, and trace rto.c from init=1000ms through samples 100ms, 140ms, and timeout 1 (with Karn's rule)?",
+      "answer": "Wrap-safe comparison uses signed difference (int32_t)(ack - snd_una) > 0. RFC 6298 specifies RTO_MIN = 1 s (INIT=1 s, MAX>=60 s), whereas Linux (TCP_RTO_MIN=200 ms, MAX=120 s) and Lab 10 rto.c (MIN=200 ms, MAX=60 s) relax the floor to 200 ms. Trace: 100ms -> srtt=100, rttvar=50, rto=300ms; 140ms -> srtt=105, rttvar=47.5, rto=295ms; timeout doubles RTO; Karn's rule skips rto_sample() when s->retx == 1."
     },
     {
       "id": "CNNP-CO2-06",
       "co": "CO2",
       "btl": 4,
-      "topic": "TCP Window Scale (RFC 7323) — 'Transfer at 13 Mbit/s'",
+      "topic": "TCP Window Scale (RFC 7323): 'Transfer at 13 Mbit/s'",
       "question": "Why can a 1 Gbit/s link with 40 ms RTT stall at ~13.1 Mbit/s, and when is TCP Window Scaling negotiated?",
       "answer": "An unscaled 16-bit TCP receive window maxes at 65,535 B -> (65,535 * 8) / 0.040 s = 13.11 Mbit/s (far below the 5 MB BDP). TCP Window Scaling (RFC 7323) is negotiated ONLY during the initial SYN handshake; if omitted or stripped, the connection is permanently capped."
     },
@@ -96,7 +96,7 @@
       "id": "CNNP-CO2-07",
       "co": "CO2",
       "btl": 4,
-      "topic": "TCP Reno cwnd/ssthresh Trace (RTT 1–15) & CC Families",
+      "topic": "TCP Reno cwnd/ssthresh Trace (RTT 1-15) & CC Families",
       "question": "Trace TCP Reno (cwnd=1, ss=16) with 3 dup ACKs at RTT 8 and timeout at RTT 13, and contrast Tahoe, Reno, CUBIC, BBR, and ECN.",
       "answer": "SS: 1,2,4,8,16 -> CA: 17,18,19 -> 3 dup ACKs (ss=9, cwnd=9) -> CA: 10,11,12,13,14 -> Timeout (ss=7, cwnd=1) -> SS: 2,4. Tahoe resets to 1 on any loss; Reno halves on 3 dup ACKs; CUBIC scales high-BDP; BBR models BW & min-RTT (beats loss-based on wireless); ECN marks before drop."
     },
@@ -170,7 +170,7 @@
       "btl": 4,
       "topic": "PAT, FHRP Asymmetric Trap, BGP Policy & Overlay MTU",
       "question": "Why does HSRP without uplink tracking break dual-ISP PAT failover, how does BGP steer primary/backup ISP paths, and how do you fix VXLAN/IPsec MTU stalls?",
-      "answer": "If HSRP stays on R1 while BGP routes inbound via R2, R2's stateful PAT/firewall drops asymmetric return packets -> couple HSRP/VRRP tracking to ISP/BGP health! BGP uses higher Local Preference (outbound) and AS-Path Prepending / MED (inbound). VXLAN (+50 B) / IPsec shrink MTU -> apply TCP MSS clamping (MTU-40) + PMTUD."
+      "answer": "If HSRP stays on R1 while BGP routes inbound via R2, R2's stateful PAT/firewall drops asymmetric return packets -> couple HSRP/VRRP tracking to ISP/BGP health. BGP uses higher Local Preference (outbound) and AS-Path Prepending / MED (inbound). VXLAN (+50 B) / IPsec shrink MTU -> apply TCP MSS clamping (MTU-40) + PMTUD."
     },
     {
       "id": "CNNP-CO2-09",
@@ -178,7 +178,7 @@
       "btl": 3,
       "topic": "Mathis RTT Unfairness & 'The Upgrade That Made It Slower'",
       "question": "Write the Mathis throughput bound explaining RTT unfairness, and give 3 causes of an upgrade making network performance slower.",
-      "answer": "Mathis: Throughput ~ MSS / (RTT * sqrt(p)) -> a 10ms flow grabs ~10x bandwidth of a 100ms flow sharing the same bottleneck! 'Upgrade made it slower': oversized new router buffers (bufferbloat), Nagle + Delayed ACK interaction, or adding an overlay tunnel without adjusting MTU/MSS."
+      "answer": "Mathis: Throughput ~ MSS / (RTT * sqrt(p)) -> a 10ms flow grabs ~10x bandwidth of a 100ms flow sharing the same bottleneck. 'Upgrade made it slower': oversized new router buffers (bufferbloat), Nagle + Delayed ACK interaction, or adding an overlay tunnel without adjusting MTU/MSS."
     }
   ]
 }

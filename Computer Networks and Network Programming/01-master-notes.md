@@ -9,7 +9,7 @@
 | Module and weeks | CO | Topics covered |
 | :--- | :---: | :--- |
 | Module 1 (W01 to W02) | CO1 | Internet tier hierarchy, circuit vs. packet switching (statistical multiplexing), OSI vs. TCP/IP, encapsulation overhead (`58 B` TCP/IPv4/Eth, IPv6 `40 B`), MTU and silent black holes (1.2 MB transfer), 4-term delay equation, min-cut throughput, 3-point packet captures, Little's Law, M/M/1 80% knee, buffer fill time, multi-link delivery, BDP and window cap, VoIP percentiles (`p50`/`p95`/`p99`) + adaptive jitter buffers, bufferbloat (`240 ms` @ 0% loss) + AQM (`RED`, `CoDel`, `FQ-CoDel`), CNNP vs. CDIS vs. SDSR |
-| Module 2 (W04 to W07, W09/10 Labs) | CO2 | POSIX sockets (`SOCK_STREAM` vs. `SOCK_DGRAM`), `listen()` SYN/Accept queues, TCP framing, 6 classic socket bugs, server vs. network timeout PBQ, HTTP/1.1 RTT math, DNS-only vs. proxied L7 failover (Cloudflare CNAME Flattening + Zero-Downtime Failover), C10K concurrency (`Threads` vs. `select` vs. `poll` vs. `epoll`/`kqueue`, LT vs. ET) + backpressure math, Lab 9/10 C TCP stack (`tun0`, states, hex flags, wrap-safe arithmetic, `tc netem`), TCP `TIME_WAIT`, Seq/ACK reassembly, RFC 6298 `rto.c` exact trace + Karn's rule, Window Scale (RFC 7323, 13 Mbit/s), Oct 1986 collapse, TCP Reno RTT 1 to 15 trace, Tahoe vs. Reno vs. CUBIC vs. BBR vs. ECN, Mathis RTT unfairness, TLS 1.3 troubleshooting, 1 MB interop gate |
+| Module 2 (W04 to W07, W09/10 Labs) | CO2 | POSIX sockets (`SOCK_STREAM` vs. `SOCK_DGRAM`), `listen()` SYN/Accept queues, TCP framing, 6 classic socket bugs, server vs. network timeout PBQ, HTTP/1.1 RTT math, DNS-only vs. proxied L7 failover (Cloudflare CNAME Flattening + Zero-Downtime Failover), C10K concurrency (`Threads` vs. `select` vs. `poll` vs. `epoll`/`kqueue`, LT vs. ET) + backpressure math, Lab 9/10 C TCP stack (`tun0`, states, hex flags, wrap-safe arithmetic, `tc netem`), TCP `TIME_WAIT`, Seq/ACK reassembly, RFC 6298 (`1 s` floor) vs. Linux/Lab 10 `rto.c` (`200 ms` floor) trace + Karn's rule, Window Scale (RFC 7323, 13 Mbit/s), Oct 1986 collapse, TCP Reno RTT 1 to 15 trace, Tahoe vs. Reno vs. CUBIC vs. BBR vs. ECN, Mathis RTT unfairness, TLS 1.3 troubleshooting, 1 MB interop gate |
 | Module 3 (W03 and W08) | CO3 | IPv4 CIDR + VLSM (+60% growth, FLSM waste), route summarization ("summary never advertised" + `Null0`), IPv6 (`/48 -> /64` = `65,536`, compression, multicast NDP, NAT64), DHCPv4 DORA + relay (`giaddr`, `hops`, Option 82), no-IP debug order, 5 DNS zone types, control vs. data plane, LPM, ARP, DV count-to-infinity (+3 mitigations), OSPF (5 packets, 7 states, DR/BDR `15 -> 9`, multi-area LSA Types 1/2/3, cost formula, sub-5s + BFD), route selection (`LPM -> AD -> Metric`), NAT/PAT + Twice NAT, FHRP (HSRP/VRRP + uplink tracking), BGP dual-uplink policy, VXLAN/IPsec overlays + MSS clamping, merger collision |
 
 # CO1: Module 1 - The network as a measured system (15 marks)
@@ -116,10 +116,11 @@ stateDiagram-v2
   * Flag masks: `FIN=0x01`, `SYN=0x02`, `RST=0x04`, `PSH=0x08`, `ACK=0x10` (`SYN|ACK=0x12`, `PSH|ACK=0x18`, `FIN|ACK=0x11`).
   * Wrap-safe 32-bit sequence check: **`(int32_t)(ack - c.snd_una) > 0`**.
 * **Seq/ACK reassembly (`Module-2 Q6`):** ISN `5000`/`9000`; 4 x `1,000 B` (`5001-9000`); Seg 2 drops -> Seg 3 & 4 emit dup ACK `6001`; retransmitted Seg 2 yields cumulative **ACK `9001`**.
-* **Exact Lab 10 `rto.c` trace (RFC 6298: `INIT=1000`, `MIN=200`, `MAX=60000 ms`):**
-  * 1st sample $R$: `SRTT = R`, `RTTVAR = R/2`, `RTO = clamp(SRTT + 4*RTTVAR)`.
-  * Later samples: $\text{SRTT}=\frac{7}{8}\text{SRTT}+\frac{1}{8}R$, $\text{RTTVAR}=\frac{3}{4}\text{RTTVAR}+\frac{1}{4}|\text{SRTT}-R|$, $\text{RTO}=\text{SRTT}+\max(G, 4\cdot\text{RTTVAR})$.
-  * Trace: `100 ms -> 100/50/300 ms` · `140 ms -> 105/47.5/295 ms` · `60 ms -> 99.375/46.875/286.875 ms` · Timeout 1 -> **`573.750 ms`** · Timeout 2 -> **`1147.500 ms`**.
+* **RTO bounds (RFC 6298 standard vs. Linux & Lab 10 `rto.c`):**
+  * **RFC 6298 standard:** `RTO_INIT = 1 s`, **`RTO_MIN = 1 s` (`1,000 ms` floor)**, `RTO_MAX >= 60 s`.
+  * **Linux & KL Lab 10 `rto.c`:** Relax the floor to **`RTO_MIN = 200 ms`** for modern low-RTT networks (`TCP_RTO_MAX = 120 s` in Linux; `RTO_MAX = 60,000 ms` in Lab 10 `rto.c`).
+  * **Estimator equations:** 1st sample $R$: `SRTT = R`, `RTTVAR = R/2`, `RTO = clamp(SRTT + 4*RTTVAR)`. Later samples: $\text{SRTT}=\frac{7}{8}\text{SRTT}+\frac{1}{8}R$, $\text{RTTVAR}=\frac{3}{4}\text{RTTVAR}+\frac{1}{4}|\text{SRTT}-R|$, $\text{RTO}=\text{SRTT}+\max(G, 4\cdot\text{RTTVAR})$.
+  * **Exact Lab 10 `rto.c` trace (`INIT=1000`, `MIN=200`, `MAX=60000 ms`):** `100 ms -> 100/50/300 ms` · `140 ms -> 105/47.5/295 ms` · `60 ms -> 99.375/46.875/286.875 ms` · Timeout 1 -> **`573.750 ms`** · Timeout 2 -> **`1147.500 ms`** (1 ms sample clamps to `200 ms` in Lab 10 / `1,000 ms` under strict RFC 6298).
   * **Karn's rule:** Skip `rto_sample()` whenever `s->retx == 1`.
 * **Window Scale (RFC 7323, "13 Mbit/s") & "upgrade made it slower":**
   * Window Scale is negotiated ONLY in SYN; unscaled `65,535 B` @ `40 ms` caps a `1 Gbps` pipe at **`13.11 Mbps`**.
@@ -169,7 +170,7 @@ flowchart LR
   * Data centre (`200 Mbps`, `120 Mbps`, `1,000 B`, queue `50`): `60%` util, $\lambda = 15,000\text{ pkt/s}$, $W_q = 3.33\text{ ms}$.
 * **Q2 (CO2, 15M) - C10K streaming proxy, Lab 10 TCP, and bank TLS 1.3:**
   * **(a) [5M]** `10k` threads (`10 GB`) vs. `epoll` (`160 MB`); excess `375 KB/s` fills `4 MB` in `10.67 s` (`500` clients = `675 GB/hr` OOM) -> `EPOLLIN`/`EPOLLOUT` watermark backpressure.
-  * **(b) [6M]** TCP Reno RTT 1 to 15 trace (`1..19 -> 9..14 -> 1..4`), RFC 6298 `rto.c` (`1000 -> 300 -> 295 -> 286.875 -> 573.750`), Karn's rule (`retx == 1`), wrap-safe `(int32_t)(ack - snd_una) > 0`, SYN-only Window Scale (`13.11 Mbps`).
+  * **(b) [6M]** TCP Reno RTT 1 to 15 trace (`1..19 -> 9..14 -> 1..4`), RFC 6298 (`1 s` floor) vs. Lab 10 `rto.c` (`200 ms` floor: `1000 -> 300 -> 295 -> 286.875 -> 573.750`), Karn's rule (`retx == 1`), wrap-safe `(int32_t)(ack - snd_una) > 0`, SYN-only Window Scale (`13.11 Mbps`).
   * **(c) [4M]** Fix bank TLS 1.3 errors: intermediate CA chain, root domain in SAN (+ SNI), TLS 1.2 for legacy terminal, proxied L7 LB over DNS-only failover.
 * **Q3 (CO3, 15M) - Campus VLSM, multi-area OSPF, and dual-ISP failover:**
   * **(a) [5M]** `10.20.0.0/22` VLSM (`100->/25, 60->/26, 50->/26, 28->/27, 20->/27, 12->/28, P2P->/30`, summary `10.20.0.0/23` + `Null0`); merger collision (`10.0.60-119/24` = 60 segments, `180` vs. `390` person-days; moving all of B to `10.1.0.0/16` keeps single-route summarization).

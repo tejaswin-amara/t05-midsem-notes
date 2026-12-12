@@ -1,6 +1,6 @@
 {
   "subject": "Cloud Infrastructure and Services",
-  "exam": "Mid-Term Examination (Fri, Dec 18, 2026 · 45 Marks · 3x15M Scenarios)",
+  "exam": "Mid-Term Examination (Fri, Dec 18, 2026, 45 Marks, 3x15M Scenarios)",
   "scope": ["CO1", "CO2", "CO3"],
   "total_cards": 22,
   "cards": [
@@ -18,7 +18,7 @@
       "btl": 2,
       "topic": "Deployment Models ('Places to Stay') & Cloud Bursting",
       "question": "List the 5 cloud deployment models with a real-world use case for each, explain Sovereign Regions, and clarify why cloud bursting is NOT a 6th deployment model.",
-      "answer": "Public (startup web app — hotel), Private (bank core ledger — own house), Community (4 hospitals + health authority — gated society), Hybrid (on-prem patient DB + AWS portal — house + hotel rooms), Multi-Cloud (AWS infra + GCP BigQuery — multiple hotel chains). Sovereign Regions enforce strict national data-residency law. Cloud bursting is an elasticity behavior inside a Hybrid Cloud, not a deployment model."
+      "answer": "Public (startup web app, hotel), Private (bank core ledger, own house), Community (4 hospitals + health authority, gated society), Hybrid (on-prem patient DB + AWS portal, house + hotel rooms), Multi-Cloud (AWS infra + GCP BigQuery, multiple hotel chains). Sovereign Regions enforce strict national data-residency law. Cloud bursting is an elasticity behavior inside a Hybrid Cloud, not a deployment model."
     },
     {
       "id": "CIS-CO1-03",
@@ -34,7 +34,7 @@
       "btl": 3,
       "topic": "TCO Direct vs Indirect Costs & Breakeven Numericals",
       "question": "List 3 direct and 3 indirect TCO costs. Compute (1) 24/7 and 12h/day breakeven for a $250k server ($0.60/hr power) vs $30.60/hr cloud (730 h/mo), and (2) crossover year for $1.2M/yr on-prem vs $0.9M/yr cloud + $0.6M migration.",
-      "answer": "Direct: hardware/cloud compute, licenses, power/cooling/egress. Indirect: downtime losses, staff maintenance hours, migration/slow time-to-market. (1) 24/7 net premium = $30/hr -> 250k/30 = 8,333.3 hrs = 11.42 months (12h/day = 22.83–23.3 months). (2) Yr1 $1.2M vs $1.5M; Yr2 $2.4M vs $2.4M (breakeven); Year 3 $3.6M vs $3.3M (Cloud wins from Year 3)."
+      "answer": "Direct: hardware/cloud compute, licenses, power/cooling/egress. Indirect: downtime losses, staff maintenance hours, migration/slow time-to-market. (1) 24/7 net premium = $30/hr -> 250k/30 = 8,333.3 hrs = 11.42 months (12h/day = 22.83 to 23.3 months). (2) Yr1 $1.2M vs $1.5M; Yr2 $2.4M vs $2.4M (breakeven); Year 3 $3.6M vs $3.3M (Cloud wins from Year 3)."
     },
     {
       "id": "CIS-CO1-05",
@@ -58,7 +58,7 @@
       "btl": 3,
       "topic": "Auto-Scaling: 4 Policies, Availability-First & Warm-Up Trap",
       "question": "Compare the 4 auto-scaling policies, explain Target Tracking's availability-first rule, and explain why reactive scaling fails when warm-up (3 min) > ramp (1 min).",
-      "answer": "Target Tracking (thermostat; scales out if ANY policy triggers and rounds fractional VMs up, scales in only if ALL agree), Step Scaling, Scheduled (known calendar spikes), Predictive (ML >=1 day). When warm-up > ramp, no reactive policy wins — use Scheduled/Predictive scaling, Warm Pool, SQS buffer, or pre-baked AMI."
+      "answer": "Target Tracking (thermostat; scales out if ANY policy triggers and rounds fractional VMs up, scales in only if ALL agree), Step Scaling, Scheduled (known calendar spikes), Predictive (ML >=1 day). When warm-up > ramp, no reactive policy wins; use Scheduled/Predictive scaling, Warm Pool, SQS buffer, or pre-baked AMI."
     },
     {
       "id": "CIS-CO2-02",
@@ -90,7 +90,7 @@
       "btl": 4,
       "topic": "Purchasing Models, Reservation Vacancy & FinOps SP Trap",
       "question": "Assign purchasing models to a K8s fleet (10 steady nodes, 6 dinner-surge nodes, overnight batch), explain Reservation Vacancy, and explain the Compute SP account-affinity trap.",
-      "answer": "10 steady nodes -> SP/RI (up to 72% off); 6 dinner-surge nodes -> On-Demand; overnight batch -> Spot (up to 90% off, ~2-min reclaim; avoids 20h/day Reservation Vacancy!). FinOps trap: a Compute SP applies in its purchasing account first, risking ~17% Lambda eating discounts meant for ~75% EC2 in another account."
+      "answer": "10 steady nodes -> SP/RI (up to 72% off); 6 dinner-surge nodes -> On-Demand; overnight batch -> Spot (up to 90% off, ~2-min reclaim; avoids 20h/day Reservation Vacancy). FinOps trap: a Compute SP applies in its purchasing account first, risking ~17% Lambda eating discounts meant for ~75% EC2 in another account."
     },
     {
       "id": "CIS-CO2-06",
@@ -105,8 +105,8 @@
       "co": "CO3",
       "btl": 3,
       "topic": "CIDR Formulas & Tri-Cloud Subnet Reservations/Minimums",
-      "question": "Compare subnet IP reservations and minimum allowed prefix sizes across AWS, Azure, and GCP, and state AWS usable counts for /23, /24, /25, /26, /27, /28, and /29.",
-      "answer": "AWS reserves 5 IPs (.0, .1, .2, .3, broadcast) with min /28 (11 usable; /29 and /30 REJECTED!). Azure reserves 5 IPs with min /29 (3 usable). GCP reserves 4 IPs (first 2 + last 2) with min /29 (4 usable; /24=252). AWS usable: /23=507, /24=251, /25=123, /26=59, /27=27, /28=11."
+      "question": "Compare subnet IP reservations and minimum allowed prefix sizes across AWS (IPv4 & IPv6), Azure, and GCP, and state AWS usable counts for /23 through /29.",
+      "answer": "AWS allows IPv4 /16 to /28 (reserves 5 IPs: .0, .1, .2, .3, broadcast; /29 and /30 REJECTED; BYOIP can use all IPs) and IPv6 /44 to /64 in /4 steps (also reserves 5 addresses). Azure reserves 5 IPs with min /29 (3 usable). GCP reserves 4 IPs (first 2 + last 2) with min /29 (4 usable; /24=252). AWS usable: /23=507, /24=251, /25=123, /26=59, /27=27, /28=11."
     },
     {
       "id": "CIS-CO3-02",
@@ -122,7 +122,7 @@
       "btl": 3,
       "topic": "Official Problem-2 (172.16.0.0/16 with /23 Subnet)",
       "question": "Audit S1=172.16.20.0/24, S2=172.16.20.128/25, S3=172.16.21.0/24, S4=172.16.22.0/23: give S4's mask/range/AWS usable count, identify the conflict, and fix it.",
-      "answer": "S4 (/23): mask 255.255.254.0, 512 total, 510 trad / 507 AWS usable, range 172.16.22.0–172.16.23.255. Conflict: S2 (.20.128–.20.255) overlaps inside S1 (.20.0–.20.255)! Fix: relocate S2 to 172.16.24.0/25 (.24.0–.24.127)."
+      "answer": "S4 (/23): mask 255.255.254.0, 512 total, 510 trad / 507 AWS usable, range 172.16.22.0 to 172.16.23.255. Conflict: S2 (.20.128-.20.255) overlaps inside S1 (.20.0-.20.255). Fix: relocate S2 to 172.16.24.0/25 (.24.0-.24.127)."
     },
     {
       "id": "CIS-CO3-04",
@@ -144,9 +144,9 @@
       "id": "CIS-CO3-06",
       "co": "CO3",
       "btl": 4,
-      "topic": "NACL Evaluation, Limitations & Return-Rule Trap",
-      "question": "How are NACL rules evaluated (including rule range & services NACLs cannot block), and trace why allowing only Inbound+Outbound TCP 443 breaks browser 198.51.100.25:51514 checkout.",
-      "answer": "Stateless subnet filters numbered 1-32766 evaluated ascending (first match wins, implicit * DENY; cannot block AWS DNS .2, DHCP, IMDS, or VPC router). Server replies go from port 443 to client ephemeral port 51514, which hits * DENY unless Outbound TCP 1024-65535 is explicitly allowed."
+      "topic": "NACL Evaluation, 20/40 Rule Quota, Limitations & Return-Rule Trap",
+      "question": "How are NACL rules evaluated (including rule range, 20/40 rule quota, and services NACLs cannot block), what should you use to block 50+ rogue IPs, and why does allowing only Inbound+Outbound TCP 443 break browser checkout?",
+      "answer": "Stateless subnet filters numbered 1-32766 evaluated ascending (first match wins, implicit * DENY; cannot block AWS DNS .2, DHCP, IMDS, or VPC router). AWS enforces a quota of 20 default / 40 max rules per direction -> use AWS WAF or AWS Network Firewall to block 50+ rogue IPs. Server replies go from port 443 to client ephemeral port (e.g., 51514), hitting * DENY unless Outbound TCP 1024-65535 is allowed."
     },
     {
       "id": "CIS-CO3-07",
@@ -178,7 +178,7 @@
       "btl": 4,
       "topic": "Case Study 3.2: Gateway/Interface Endpoints & Connection Refused",
       "question": "How do you eliminate high NAT bills for S3 reads AND CloudWatch logs from private EC2, and what does 'Connection Refused' on DB port 3306 prove under resolve->route->reach->respond?",
-      "answer": "Attach a free S3 Gateway Endpoint (route table) for S3 and a CloudWatch Interface Endpoint (PrivateLink ENI) for CloudWatch logs. 'Connection Refused' proves DNS, routing, SG, and NACL all worked — the DB service on port 3306 is stopped or blocked by the OS local firewall (unlike 'Timeout' = silent firewall/route drop)."
+      "answer": "Attach a free S3 Gateway Endpoint (route table) for S3 and a CloudWatch Interface Endpoint (PrivateLink ENI) for CloudWatch logs. 'Connection Refused' proves DNS, routing, SG, and NACL all worked; the DB service on port 3306 is stopped or blocked by the OS local firewall (unlike 'Timeout' = silent firewall/route drop)."
     }
   ]
 }
